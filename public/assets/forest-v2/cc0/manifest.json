@@ -1,0 +1,288 @@
+{
+  "provider": "Poly Haven",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "fetchedAt": "2026-12-02T21:56:54.097Z",
+  "textures": [
+    {
+      "id": "bark_brown_01",
+      "name": "Bark Brown 01",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/bark_brown_01",
+      "files": {
+        "Diffuse": {
+          "path": "art/v2/textures-cc0/bark_brown_01/bark_brown_01_Diffuse_1k.jpg",
+          "bytes": 729893,
+          "md5": "b6d5dcde10b7cd1b36d70cd33a34724a"
+        },
+        "nor_gl": {
+          "path": "art/v2/textures-cc0/bark_brown_01/bark_brown_01_nor_gl_1k.jpg",
+          "bytes": 1226534,
+          "md5": "8ae9907be7ce562c11aab619615d30d4"
+        },
+        "Rough": {
+          "path": "art/v2/textures-cc0/bark_brown_01/bark_brown_01_Rough_1k.jpg",
+          "bytes": 201307,
+          "md5": "b7a1aa42ecf0b30aba7f587769d13910"
+        },
+        "arm": {
+          "path": "art/v2/textures-cc0/bark_brown_01/bark_brown_01_arm_1k.jpg",
+          "bytes": 236289,
+          "md5": "8a9f4eac0bf3165ae2901c1509c7d3e2"
+        }
+      }
+    },
+    {
+      "id": "bark_willow",
+      "name": "Bark Willow",
+      "authors": [
+        "Dario Barresi",
+        "Dimitrios Savva"
+      ],
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/bark_willow",
+      "files": {
+        "Diffuse": {
+          "path": "art/v2/textures-cc0/bark_willow/bark_willow_Diffuse_1k.jpg",
+          "bytes": 779438,
+          "md5": "792d4f8467fe360092eee335ee60b698"
+        },
+        "nor_gl": {
+          "path": "art/v2/textures-cc0/bark_willow/bark_willow_nor_gl_1k.jpg",
+          "bytes": 1438304,
+          "md5": "91ffa6e3a1ba8cccb714908ef50122d5"
+        },
+        "Rough": {
+          "path": "art/v2/textures-cc0/bark_willow/bark_willow_Rough_1k.jpg",
+          "bytes": 372597,
+          "md5": "794115a3942e6e435274aabfa0967818"
+        },
+        "arm": {
+          "path": "art/v2/textures-cc0/bark_willow/bark_willow_arm_1k.jpg",
+          "bytes": 979678,
+          "md5": "ddd1bf8fc7ec3f332738696eeb222b85"
+        }
+      }
+    },
+    {
+      "id": "dark_rock",
+      "name": "Dark Rock",
+      "authors": [
+        "Amal Kumar"
+      ],
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/dark_rock",
+      "files": {
+        "Diffuse": {
+          "path": "art/v2/textures-cc0/dark_rock/dark_rock_Diffuse_1k.jpg",
+          "bytes": 533128,
+          "md5": "ee1bf662b14c31830e0683197f6a4c65"
+        },
+        "nor_gl": {
+          "path": "art/v2/textures-cc0/dark_rock/dark_rock_nor_gl_1k.jpg",
+          "bytes": 1006770,
+          "md5": "ec29e852e783b353c06b630121f5d61c"
+        },
+        "Rough": {
+          "path": "art/v2/textures-cc0/dark_rock/dark_rock_Rough_1k.jpg",
+          "bytes": 585646,
+          "md5": "f5cbeea4aef60c1bab872c6f02a3c52e"
+        },
+        "arm": {
+          "path": "art/v2/textures-cc0/dark_rock/dark_rock_arm_1k.jpg",
+          "bytes": 695979,
+          "md5": "3f8428428560f43e80a84ccb70d87632"
+        }
+      }
+    },
+    {
+      "id": "aerial_grass_rock",
+      "name": "Aerial Grass Rock",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/aerial_grass_rock",
+      "files": {
+        "Diffuse": {
+          "path": "art/v2/textures-cc0/aerial_grass_rock/aerial_grass_rock_Diffuse_1k.jpg",
+          "bytes": 666655,
+          "md5": "e920ce36afd0abff000b8366d3d768d3"
+        },
+        "nor_gl": {
+          "path": "art/v2/textures-cc0/aerial_grass_rock/aerial_grass_rock_nor_gl_1k.jpg",
+          "bytes": 904956,
+          "md5": "c8aa4c4f09b113cc7edef89ddeaccad9"
+        },
+        "Rough": {
+          "path": "art/v2/textures-cc0/aerial_grass_rock/aerial_grass_rock_Rough_1k.jpg",
+          "bytes": 362214,
+          "md5": "f78c5cdc565f990299ae7c5a81f68cf7"
+        },
+        "arm": {
+          "path": "art/v2/textures-cc0/aerial_grass_rock/aerial_grass_rock_arm_1k.jpg",
+          "bytes": 216829,
+          "md5": "1f37fdb9b46b7fe34932ed9aa77df0bf"
+        }
+      }
+    },
+    {
+      "id": "brown_mud_leaves_01",
+      "name": "Brown Mud Leaves 01",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/brown_mud_leaves_01",
+      "files": {
+        "Diffuse": {
+          "path": "art/v2/textures-cc0/brown_mud_leaves_01/brown_mud_leaves_01_Diffuse_1k.jpg",
+          "bytes": 1206953,
+          "md5": "5340848384f9bb19bfa6e7ac459683d7"
+        },
+        "nor_gl": {
+          "path": "art/v2/textures-cc0/brown_mud_leaves_01/brown_mud_leaves_01_nor_gl_1k.jpg",
+          "bytes": 1486072,
+          "md5": "3698df51ef8262ddf2248ffca1e73196"
+        },
+        "Rough": {
+          "path": "art/v2/textures-cc0/brown_mud_leaves_01/brown_mud_leaves_01_Rough_1k.jpg",
+          "bytes": 644332,
+          "md5": "3896f151d1b1de421a61c3c5d9a742b0"
+        },
+        "arm": {
+          "path": "art/v2/textures-cc0/brown_mud_leaves_01/brown_mud_leaves_01_arm_1k.jpg",
+          "bytes": 953367,
+          "md5": "9d2a6f3c244c177503c5e441fad91a6e"
+        }
+      }
+    },
+    {
+      "id": "brown_leather",
+      "name": "Brown Leather",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/brown_leather",
+      "files": {
+        "Diffuse": {
+          "path": "art/v2/textures-cc0/brown_leather/brown_leather_Diffuse_1k.jpg",
+          "bytes": 503348,
+          "md5": "080b3bf1372766ff2c7ff121ed07b5e8"
+        },
+        "nor_gl": {
+          "path": "art/v2/textures-cc0/brown_leather/brown_leather_nor_gl_1k.jpg",
+          "bytes": 863280,
+          "md5": "b63ae0121a415c23d74eed0b07fc6065"
+        },
+        "Rough": {
+          "path": "art/v2/textures-cc0/brown_leather/brown_leather_Rough_1k.jpg",
+          "bytes": 686142,
+          "md5": "0f3a0148c8d2d25fbeca67e64e79bca0"
+        },
+        "arm": {
+          "path": "art/v2/textures-cc0/brown_leather/brown_leather_arm_1k.jpg",
+          "bytes": 436931,
+          "md5": "40778465932d0a0816a9fbdab00e2a5d"
+        }
+      }
+    },
+    {
+      "id": "cotton_jersey",
+      "name": "Cotton Jersey",
+      "authors": [
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/cotton_jersey",
+      "files": {
+        "Diffuse": {
+          "path": "art/v2/textures-cc0/cotton_jersey/cotton_jersey_Diffuse_1k.jpg",
+          "bytes": 581360,
+          "md5": "d2f4493fdd48634b50d40f810ce9deb7"
+        },
+        "nor_gl": {
+          "path": "art/v2/textures-cc0/cotton_jersey/cotton_jersey_nor_gl_1k.jpg",
+          "bytes": 678670,
+          "md5": "2dcc9dda3b726477f607c808e52f1833"
+        },
+        "Rough": {
+          "path": "art/v2/textures-cc0/cotton_jersey/cotton_jersey_Rough_1k.jpg",
+          "bytes": 865264,
+          "md5": "ac691d215d3aca34dcd6ea2d03937286"
+        },
+        "arm": {
+          "path": "art/v2/textures-cc0/cotton_jersey/cotton_jersey_arm_1k.jpg",
+          "bytes": 976674,
+          "md5": "f568748c335892e00b767565a3d5b6ae"
+        }
+      }
+    }
+  ],
+  "models": [
+    {
+      "id": "jacaranda_tree",
+      "name": "Jacaranda Tree",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/jacaranda_tree",
+      "gltfPath": "art/v2/models-cc0/jacaranda_tree/jacaranda_tree_1k.gltf",
+      "totalBytes": 214609299
+    },
+    {
+      "id": "island_tree_01",
+      "name": "Island Tree 01",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/island_tree_01",
+      "gltfPath": "art/v2/models-cc0/island_tree_01/island_tree_01_1k.gltf",
+      "totalBytes": 66337268
+    },
+    {
+      "id": "anthurium_botany_01",
+      "name": "Anthurium Botany 01",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/anthurium_botany_01",
+      "gltfPath": "art/v2/models-cc0/anthurium_botany_01/anthurium_botany_01_1k.gltf",
+      "totalBytes": 3240341
+    },
+    {
+      "id": "calathea_orbifolia_01",
+      "name": "Calathea Orbifolia 01",
+      "authors": [
+        "Rob Tuytel",
+        "Rico Cilliers"
+      ],
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/calathea_orbifolia_01",
+      "gltfPath": "art/v2/models-cc0/calathea_orbifolia_01/calathea_orbifolia_01_1k.gltf",
+      "totalBytes": 1876209
+    },
+    {
+      "id": "dead_tree_trunk",
+      "name": "Dead Tree Trunk",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/dead_tree_trunk",
+      "gltfPath": "art/v2/models-cc0/dead_tree_trunk/dead_tree_trunk_1k.gltf",
+      "totalBytes": 4787539
+    }
+  ]
+}
