@@ -1,15 +1,40 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Component, Suspense, useEffect, useMemo, useRef } from 'react';
+import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
 import { ForestCinematicAssets, ForestNature, StylizedForestTrees } from './ForestCinematicAssets';
-import { Color, Float32BufferAttribute, MathUtils, Object3D, PlaneGeometry, Shape, ShapeGeometry, Vector3 } from 'three';
+import type { GuardianAnimState } from './ForestCinematicAssets';
+import { AtlanticFireflies, CanopySunbeams, CombatMagicEffects, SpiritPulseWave } from './ForestMagicFX';
+import type { CombatFxEvent } from './ForestMagicFX';
+import { ACESFilmicToneMapping, Color, Float32BufferAttribute, MathUtils, Object3D, PlaneGeometry, Shape, ShapeGeometry, Vector3 } from 'three';
 import type { Group, InstancedMesh } from 'three';
 
 import { ForestProfiler } from './ForestProfiler';
 import { forestHeight, canStand } from '../lib/forestNavigation';
 
 export type ForestPosition = { x: number; z: number };
-type Props = { checkpoint?: ForestPosition; position: ForestPosition; moving: boolean; onNavigate: (position: ForestPosition) => void; low?: boolean; report?: (value: string) => void; sprinting?: boolean; active?: boolean; interacting?: boolean; paused?: boolean; portalReached: boolean };
+type Props = {
+  checkpoint?: ForestPosition;
+  completedCheckpoints?: ForestPosition[];
+  position: ForestPosition;
+  moving: boolean;
+  onNavigate: (position: ForestPosition) => void;
+  low?: boolean;
+  reducedMotion?: boolean;
+  report?: (value: string) => void;
+  sprinting?: boolean;
+  active?: boolean;
+  interacting?: boolean;
+  paused?: boolean;
+  portalReached: boolean;
+  showGuardian?: boolean;
+  bossActive?: boolean;
+  bossHp?: number;
+  guardianAnim?: GuardianAnimState;
+  pulseId?: number;
+  pulseBoost?: number;
+  combatEvent?: CombatFxEvent | null;
+  discoveredRelics?: string[];
+};
 
 const treeLocations: [number, number, number][] = Array.from({ length: 85 }, (_, i) => {
   const angle = i * 2.399963229728653;
@@ -402,29 +427,63 @@ function Portal({ active }: { active: boolean }) {
   </group>;
 }
 
-function FollowCamera({ position }: { position: ForestPosition; moving: boolean }) {
+function FollowCamera({
+  position,
+  bossActive = false,
+  combatEvent = null,
+  reducedMotion = false,
+}: {
+  position: ForestPosition;
+  moving: boolean;
+  bossActive?: boolean;
+  combatEvent?: CombatFxEvent | null;
+  reducedMotion?: boolean;
+}) {
   const { camera } = useThree();
   const lookAt = useRef(new Vector3(0, 1.6, -4));
   const initialized = useRef(false);
-  useFrame((_, delta) => {
+  const shake = useRef(0);
+  const lastEventId = useRef(0);
+  useFrame(({ clock }, delta) => {
+    if (combatEvent && combatEvent.id !== lastEventId.current) {
+      lastEventId.current = combatEvent.id;
+      if (!reducedMotion) {
+        shake.current = combatEvent.kind === 'counter' ? 0.24 : combatEvent.kind === 'attack' ? 0.12 : 0.08;
+      }
+    }
+    shake.current = Math.max(0, shake.current - delta * 0.72);
+
     // Fixed forward-facing chase camera: the portal is at negative Z.
     // Do not spin the camera when the player strafes or reverses.
     // That previously placed foreground trees between the player and the lens.
-    let distance = 3.5;
+    let distance = bossActive ? 4.3 : 3.5;
     for (let step = .5; step < distance; step += .5) {
       if (!canStand(position.x, position.z + step)) distance = Math.max(1.1, step - .5);
     }
     const altitude = forestHeight(position.x, position.z);
-    const cameraGoal = new Vector3(position.x + .61, altitude + 1.82, position.z + distance);
-    const targetGoal = new Vector3(position.x + .61, altitude + 1.25, position.z - 2.0);
+    const cameraGoal = new Vector3(
+      position.x + (bossActive ? 0.75 : 0.61),
+      altitude + (bossActive ? 2.15 : 1.82),
+      position.z + distance,
+    );
+    const targetGoal = new Vector3(
+      bossActive ? position.x * 0.35 : position.x + 0.61,
+      altitude + (bossActive ? 1.85 : 1.25),
+      bossActive ? -22.2 : position.z - 2.0,
+    );
     if (!initialized.current) {
       camera.position.copy(cameraGoal);
       lookAt.current.copy(targetGoal);
       initialized.current = true;
     } else {
-      const follow = 1 - Math.exp(-delta * 3.5);
+      const follow = 1 - Math.exp(-delta * 3.8);
       camera.position.lerp(cameraGoal, follow);
       lookAt.current.lerp(targetGoal, follow);
+    }
+    if (shake.current > 0.002) {
+      const t = clock.elapsedTime * 42;
+      camera.position.x += Math.sin(t) * shake.current;
+      camera.position.y += Math.cos(t * 1.3) * shake.current * 0.65;
     }
     camera.lookAt(lookAt.current);
   });
@@ -801,17 +860,34 @@ function Forest({ position, moving, onNavigate, portalReached, stylizedReady }: 
 /** The cinematic scene is opt-in and is only mounted after all licensed GLB assets exist. */
 function CinematicForest(props: Props) {
   return <>
-    <color attach="background" args={['#b5d4cf']}/>
-    <fog attach="fog" args={['#95ad95', 11, 74]}/>
-    <hemisphereLight args={['#e5eddb', '#8c785c', 1.55]}/>
-    <directionalLight position={[9, 13, 8]} color="#ffe4b8" intensity={2.15}/>
-    {props.checkpoint && <group position={[props.checkpoint.x, .04, props.checkpoint.z]}>
-      <mesh rotation={[-Math.PI / 2,0,0]}><ringGeometry args={[.7,.83,48]}/><meshBasicMaterial color="#ffd875" side={2}/></mesh>
-      <mesh position={[0,1.3,0]}><octahedronGeometry args={[.25]}/><meshStandardMaterial color="#ffc659" emissive="#c28120"/></mesh>
-    </group>}
-    <ForestCinematicAssets {...props} active={Boolean(props.active)}/>
+    <color attach="background" args={['#a9cfc8']}/>
+    <fog attach="fog" args={['#8fb29d', 14, 78]}/>
+    <hemisphereLight args={['#f3fae8', '#7d6e52', 1.78]}/>
+    <directionalLight position={[8, 13, 11]} color="#ffe7bc" intensity={2.25}/>
+    <ForestCinematicAssets
+      {...props}
+      active={Boolean(props.active)}
+      completedCheckpoints={props.completedCheckpoints}
+      showGuardian={props.showGuardian}
+      bossActive={props.bossActive}
+      bossHp={props.bossHp}
+      guardianAnim={props.guardianAnim}
+      pulseBoost={props.pulseBoost ?? 0}
+      combatEvent={props.combatEvent}
+      discoveredRelics={props.discoveredRelics}
+    />
+    <CanopySunbeams low={props.low}/>
+    <AtlanticFireflies low={props.low} reducedMotion={props.reducedMotion} pulseBoost={props.pulseBoost ?? 0}/>
+    <SpiritPulseWave pulseId={props.pulseId ?? 0} origin={props.position} target={props.checkpoint ?? { x: 0, z: -24 }}/>
+    <CombatMagicEffects event={props.combatEvent ?? null}/>
     <ExplorerContactShadow position={props.position}/>
-    <FollowCamera position={props.position} moving={props.moving}/>
+    <FollowCamera
+      position={props.position}
+      moving={props.moving}
+      bossActive={props.bossActive}
+      combatEvent={props.combatEvent}
+      reducedMotion={props.reducedMotion}
+    />
   </>;
 }
 
@@ -835,10 +911,30 @@ class ForestRenderBoundary extends Component<{ children: ReactNode }, { failed: 
 
 export function Forest3D(props: Props) {
   const classic = new URLSearchParams(window.location.search).get('floresta') === 'classica';
+  const [softwareGpu, setSoftwareGpu] = useState(false);
+  const adaptiveLow = Boolean(props.low || softwareGpu);
+  const dpr: number | [number, number] = props.low || softwareGpu ? 0.75 : [1, 1.25];
   return <ForestRenderBoundary>
-    <Canvas shadows={classic} frameloop={props.paused ? 'demand' : 'always'} dpr={props.low ? .75 : [1, 1.25]} camera={{ position: [0, 3, 13], fov: 57, near: 0.1, far: 110 }} style={{ width: '100%', height: '100%', touchAction: 'none' }}>
+    <Canvas
+      shadows={classic}
+      frameloop={props.paused ? 'demand' : 'always'}
+      dpr={dpr}
+      gl={{ antialias: !adaptiveLow, toneMapping: ACESFilmicToneMapping, toneMappingExposure: 1.06 }}
+      onCreated={({ gl }) => {
+        try {
+          const ctx = gl.getContext();
+          const ext = ctx.getExtension('WEBGL_debug_renderer_info');
+          const rendererName = ext ? String(ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '') : '';
+          if (/swiftshader|llvmpipe|software|microsoft basic render/i.test(rendererName)) {
+            setSoftwareGpu(true);
+          }
+        } catch {}
+      }}
+      camera={{ position: [0, 3, 13], fov: 57, near: 0.1, far: 110 }}
+      style={{ width: '100%', height: '100%', touchAction: 'none' }}
+    >
       {props.report && <ForestProfiler report={props.report}/>}
-      {classic && !props.checkpoint ? <Forest {...props} stylizedReady/> : <Suspense fallback={null}><CinematicForest {...props}/></Suspense>}
+      {classic && !props.checkpoint ? <Forest {...props} stylizedReady/> : <Suspense fallback={null}><CinematicForest {...props} low={adaptiveLow}/></Suspense>}
     </Canvas>
   </ForestRenderBoundary>;
 }

@@ -7,6 +7,9 @@ const required = {
   'environment.glb': [],
   'portal.glb': [],
   'spirit.glb': ['idle'],
+  'guardian.glb': ['Idle', 'Telegraph', 'Hit', 'Purify'],
+  'shrine.glb': ['Idle'],
+  'relic.glb': ['Idle'],
 };
 let failures = 0;
 for (const [filename, clips] of Object.entries(required)) {

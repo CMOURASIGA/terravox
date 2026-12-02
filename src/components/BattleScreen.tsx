@@ -1,9 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, CircleHelp, Footprints, Heart, Loader2, Lock, MapPin, Shield, Sparkles, Swords, X } from 'lucide-react';
 import { PlayerProfile } from '../types';
 import { checkAnswer, fetchTerritoryQuestions, SourcedQuestion } from '../lib/questionSource';
 import { brazilTrailQuestions } from '../lib/brazilTrailQuestions';
+import { forestAudio } from '../lib/forestAudio';
+import type { ForestRelic } from '../lib/brazilRelics';
+import { progressRepository, type BrazilJournal } from '../lib/progressRepository';
 import { Arena3DPreview } from './Arena3DPreview';
+import type { GuardianAnimState } from './ForestCinematicAssets';
+import type { CombatFxEvent } from './ForestMagicFX';
 
 interface BattleScreenProps { territoryId: string; profile: PlayerProfile; onWin: (territory: string, xp: number, coins: number) => void; onLeave: () => void; }
 
@@ -302,13 +307,10 @@ export function BattleScreen({ territoryId, profile, onWin, onLeave }: BattleScr
     { left: '39%', bottom: '62%' },
     { left: '79%', bottom: '72%' },
   ];
-  const storageKey = `terravox.route.${profile.name.trim().toLowerCase()}.${territoryId}`;
-  const [savedRoute] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(storageKey) || '{}') as { pathStep?: number; bossHp?: number; playerHp?: number }; } catch { return {}; }
-  });
-  const [pathStep, setPathStep] = useState(savedRoute.pathStep ?? 0);
-  const [bossHp, setBossHp] = useState(savedRoute.bossHp ?? 100);
-  const [playerHp, setPlayerHp] = useState(savedRoute.playerHp ?? 100);
+  const [savedRoute] = useState(() => progressRepository.loadRoute(profile.name, territoryId));
+  const [pathStep, setPathStep] = useState(savedRoute.pathStep);
+  const [bossHp, setBossHp] = useState(savedRoute.bossHp);
+  const [playerHp, setPlayerHp] = useState(savedRoute.playerHp);
   const [modal, setModal] = useState<'path' | 'boss' | null>(null);
   const [feedback, setFeedback] = useState('Siga a trilha. Cada marco traz uma descoberta, uma ação ou um desafio de conhecimento.');
   const [won, setWon] = useState(savedRoute.bossHp === 0);
@@ -316,11 +318,27 @@ export function BattleScreen({ territoryId, profile, onWin, onLeave }: BattleScr
   const [loadingQuestions, setLoadingQuestions] = useState(true);
   const [questions, setQuestions] = useState<SourcedQuestion[]>([]);
   const [request, setRequest] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [lastExplanation, setLastExplanation] = useState<{ topic: string; text: string } | null>(null);
+  const [combatEvent, setCombatEvent] = useState<CombatFxEvent | null>(null);
+  const [guardianAnim, setGuardianAnim] = useState<GuardianAnimState>(savedRoute.bossHp === 0 ? 'purify' : 'vigil');
+  const [damageFlash, setDamageFlash] = useState<{ id: number; kind: 'hit' | 'player-hurt'; amount: number } | null>(null);
+  const [journal, setJournal] = useState<BrazilJournal>(() => progressRepository.loadJournal(profile.name));
+  const fxSeq = useRef(0);
+  const rewardClaimed = useRef(false);
+
+  const nextFxId = () => {
+    fxSeq.current += 1;
+    return fxSeq.current;
+  };
 
   useEffect(() => {
-    if (won) { localStorage.removeItem(storageKey); return; }
-    localStorage.setItem(storageKey, JSON.stringify({ pathStep, bossHp, playerHp }));
-  }, [bossHp, pathStep, playerHp, storageKey, won]);
+    if (won) {
+      progressRepository.clearRoute(profile.name, territoryId);
+      return;
+    }
+    progressRepository.saveRoute(profile.name, territoryId, { pathStep, bossHp, playerHp });
+  }, [bossHp, pathStep, playerHp, profile.name, territoryId, won]);
 
   useEffect(() => {
     let cancelled = false;
@@ -356,6 +374,54 @@ export function BattleScreen({ territoryId, profile, onWin, onLeave }: BattleScr
     challenges: marcoLabels.slice(0, questions.length).map((label, index): Marco => ({ ...label, question: questions[index] })),
   };
 
+  const checkpointZ = (stepIndex: number) => 5.0 - stepIndex * 2.45;
+
+  const recordLearning = (topic: string, question: SourcedQuestion, explanation: string, nextStreak: number) => {
+    setJournal((prev) => {
+      const hasEntry = prev.learnedEntries.some((entry) => entry.id === question.id);
+      const learnedEntries =
+        explanation && !hasEntry
+          ? [
+              {
+                id: question.id,
+                territoryId,
+                topic,
+                prompt: question.prompt,
+                explanation,
+                discoveredAt: new Date().toISOString(),
+              },
+              ...prev.learnedEntries,
+            ].slice(0, 40)
+          : prev.learnedEntries;
+      const updated: BrazilJournal = {
+        ...prev,
+        learnedEntries,
+        bestStreak: Math.max(prev.bestStreak, nextStreak),
+        totalCorrect: prev.totalCorrect + 1,
+        totalAttempts: prev.totalAttempts + 1,
+      };
+      progressRepository.saveJournal(profile.name, updated);
+      return updated;
+    });
+  };
+
+  const recordMiss = () => {
+    setJournal((prev) => {
+      const updated = { ...prev, totalAttempts: prev.totalAttempts + 1 };
+      progressRepository.saveJournal(profile.name, updated);
+      return updated;
+    });
+  };
+
+  const handleCollectRelic = (relic: ForestRelic) => {
+    setJournal((prev) => {
+      if (prev.discoveredRelics.includes(relic.id)) return prev;
+      const updated = { ...prev, discoveredRelics: [...prev.discoveredRelics, relic.id] };
+      progressRepository.saveJournal(profile.name, updated);
+      return updated;
+    });
+  };
+
   if (loadingQuestions && territoryId !== 'brasil') {
     return (
       <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center text-white">
@@ -381,56 +447,132 @@ export function BattleScreen({ territoryId, profile, onWin, onLeave }: BattleScr
   };
   const answerPath = async (option: string): Promise<boolean> => {
     const current = adventure.challenges[pathStep];
-    const correct = (await checkAnswer(current.question, option)).correct;
-    if (!correct) {
+    const outcome = await checkAnswer(current.question, option);
+    const zHere = checkpointZ(pathStep);
+    if (!outcome.correct) {
       const nextHp = Math.max(0, playerHp - 20);
       setPlayerHp(nextHp);
+      setStreak(0);
+      recordMiss();
+      forestAudio.playGuardianCounter();
+      const id = nextFxId();
+      setCombatEvent({ id, kind: 'counter', from: { x: 1.25, z: zHere }, to: { x: 0, z: zHere + 1.4 } });
+      setDamageFlash({ id, kind: 'player-hurt', amount: 20 });
       setFeedback(nextHp ? 'Resposta incorreta. Você perdeu 20 de energia. Tente novamente para seguir pela trilha.' : 'Sua energia acabou. Você voltou ao último marco seguro.');
       if (!nextHp) { setPathStep(Math.max(0, pathStep - 1)); setPlayerHp(100); setModal(null); }
       return false;
     }
     const next = pathStep + 1;
-    setPathStep(next); setModal(null);
-    setFeedback(next === adventure.challenges.length ? 'Você chegou ao Guardião. Use o que descobriu no território para enfraquecê-lo.' : 'Desafio concluído! O explorador avançou até o próximo marco.');
+    const nextStreak = streak + 1;
+    setStreak(nextStreak);
+    setPathStep(next);
+    setModal(null);
+    forestAudio.playKnowledgeAttack();
+    const id = nextFxId();
+    setCombatEvent({ id, kind: 'attack', from: { x: 0, z: zHere + 1.4 }, to: { x: 1.25, z: zHere } });
+    setDamageFlash({ id, kind: 'hit', amount: 10 });
+    const explanation = outcome.explanation || current.question.explanation || '';
+    if (explanation) setLastExplanation({ topic: current.topic, text: explanation });
+    recordLearning(current.topic, current.question, explanation, nextStreak);
+    setFeedback(next === adventure.challenges.length ? 'Você chegou ao Guardião das Raízes! Use o conhecimento da floresta para purificá-lo.' : 'Marco iluminado! O beija-luz guia o caminho até o próximo desafio.');
     return true;
   };
   const answerBoss = async (option: string): Promise<boolean> => {
     const current = adventure.challenges[(100 - bossHp) / 25];
-    const { correct } = await checkAnswer(current.question, option);
-    if (!correct) {
+    const outcome = await checkAnswer(current.question, option);
+    if (!outcome.correct) {
       const nextHp = Math.max(0, playerHp - 15);
       setPlayerHp(nextHp);
+      setStreak(0);
+      recordMiss();
+      forestAudio.playGuardianCounter();
+      setGuardianAnim('telegraph');
+      window.setTimeout(() => setGuardianAnim('battle'), 1300);
+      const id = nextFxId();
+      setCombatEvent({ id, kind: 'counter', from: { x: 0, z: -22.4 }, to: { x: 0, z: -19.8 } });
+      setDamageFlash({ id, kind: 'player-hurt', amount: 15 });
       setFeedback(nextHp ? 'O Guardião contra-atacou. Reveja as pistas da missão e tente novamente.' : 'Sua energia acabou. Você retornou ao início do confronto.');
       if (!nextHp) { setBossHp(100); setPlayerHp(100); setModal(null); }
       return false;
     }
     const next = Math.max(0, bossHp - 25);
-    setBossHp(next); setModal(null);
-    if (!next) { localStorage.removeItem(storageKey); setWon(true); setFeedback('Excelente. O Guardião perdeu toda a energia.'); }
-    else setFeedback('Ataque de conhecimento certeiro! O Guardião perdeu 25 pontos de energia.');
+    const nextStreak = streak + 1;
+    setStreak(nextStreak);
+    setBossHp(next);
+    setModal(null);
+    const explanation = outcome.explanation || current.question.explanation || '';
+    if (explanation) setLastExplanation({ topic: 'Guardião das Raízes', text: explanation });
+    recordLearning('Guardião das Raízes', current.question, explanation, nextStreak);
+    const id = nextFxId();
+    if (!next) {
+      progressRepository.clearRoute(profile.name, territoryId);
+      forestAudio.playPortalAwaken();
+      setGuardianAnim('purify');
+      setCombatEvent({ id, kind: 'purify', from: { x: 0, z: -19.8 }, to: { x: 0, z: -22.4 } });
+      setWon(true);
+      setFeedback('Excelente! O Guardião das Raízes foi purificado e o Portal das Águas despertou.');
+    } else {
+      forestAudio.playKnowledgeAttack();
+      setGuardianAnim('hit');
+      window.setTimeout(() => setGuardianAnim('battle'), 1050);
+      setCombatEvent({ id, kind: 'attack', from: { x: 0, z: -19.8 }, to: { x: 0, z: -22.4 } });
+      setDamageFlash({ id, kind: 'hit', amount: 25 });
+      setFeedback(
+        next <= 50
+          ? 'Ataque de conhecimento certeiro (-25)! O Guardião despertou a Fase 2.'
+          : 'Ataque de conhecimento certeiro! O Guardião perdeu 25 pontos de energia.',
+      );
+    }
     return true;
   };
 
   const isBoss = pathStep >= adventure.challenges.length;
   const progressLabel = isBoss ? `Guardião: ${4 - bossHp / 25}/4 ataques de conhecimento` : `Trilha: ${pathStep}/${adventure.challenges.length} marcos`;
 
+  const claimVictoryReward = () => {
+    if (rewardClaimed.current) return;
+    rewardClaimed.current = true;
+    onWin(territoryId, 150, 40);
+  };
+
   const dialogs = <>
     {modal === 'path' && <MissionChallengeModal mode={pathStep % 4} eyebrow={adventure.challenges[pathStep].topic} title={adventure.challenges[pathStep].name} prompt={adventure.challenges[pathStep].question.prompt} options={adventure.challenges[pathStep].question.options} onAnswer={answerPath} />}
-    {modal === 'boss' && <MissionChallengeModal mode={0} eyebrow="ATAQUE DE CONHECIMENTO" title="Enfrente o Guardião" prompt={adventure.challenges[(100 - bossHp) / 25].question.prompt} options={adventure.challenges[(100 - bossHp) / 25].question.options} onAnswer={answerBoss} />}
-    {won && <div className="absolute inset-0 z-50 grid place-items-center bg-[#071528]/70 p-5 backdrop-blur-sm"><section className="w-full max-w-sm rounded-[2rem] border-2 border-emerald-200 bg-gradient-to-br from-emerald-500 to-cyan-700 p-8 text-center shadow-2xl"><Sparkles className="mx-auto h-12 w-12 text-yellow-100"/><h2 className="mt-3 text-3xl font-black">Território restaurado!</h2><p className="my-4 font-medium">Você explorou a trilha, conquistou pistas e usou o conhecimento do território para vencer o Guardião.</p><button onClick={() => onWin(territoryId, 150, 40)} className="w-full rounded-xl bg-yellow-200 py-4 font-black text-slate-950">COLETAR +150 XP</button></section></div>}
+    {modal === 'boss' && <MissionChallengeModal mode={0} eyebrow={`ATAQUE DE CONHECIMENTO · FASE ${bossHp <= 50 ? 2 : 1}`} title="Enfrente o Guardião das Raízes" prompt={adventure.challenges[(100 - bossHp) / 25].question.prompt} options={adventure.challenges[(100 - bossHp) / 25].question.options} onAnswer={answerBoss} />}
+    {won && <div className="absolute inset-0 z-50 grid place-items-center bg-[#071528]/75 p-5 text-white backdrop-blur-sm"><section className="w-full max-w-sm rounded-[2rem] border-2 border-emerald-200 bg-gradient-to-br from-emerald-600 to-cyan-800 p-8 text-center text-white shadow-2xl"><Sparkles className="mx-auto h-12 w-12 text-yellow-100"/><h2 className="mt-3 text-3xl font-black">Território restaurado!</h2><p className="my-4 font-medium">Você explorou a trilha, iluminou os Marcos do Saber e purificou o Guardião das Raízes.</p><div className="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-black/25 p-3 text-xs font-bold"><div><p className="text-emerald-200">SEMENTES DE LUZ</p><p className="mt-0.5 text-base font-black text-white">{journal.discoveredRelics.length}/5</p></div><div><p className="text-amber-200">MELHOR SEQUÊNCIA</p><p className="mt-0.5 text-base font-black text-white">{Math.max(journal.bestStreak, streak)}</p></div></div><button onClick={claimVictoryReward} className="w-full rounded-xl bg-yellow-200 py-4 font-black text-slate-950 shadow-lg hover:bg-yellow-100">COLETAR +150 XP</button></section></div>}
   </>;
   if (territoryId === 'brasil') {
     const ready = adventure.challenges.length >= MIN_MARCOS;
-    const z = isBoss ? -24 : 5 - pathStep * 28 / Math.max(1, adventure.challenges.length);
-    return <div className="relative">
+    const z = isBoss ? -19.8 : checkpointZ(pathStep);
+    const completedTargets = Array.from({ length: Math.min(pathStep, adventure.challenges.length) }, (_, idx) => ({
+      x: 0,
+      z: checkpointZ(idx),
+    }));
+    return <div className="relative text-white">
       <Arena3DPreview onBack={onLeave} mission={{
-        title: adventure.title, target: { x: 0, z },
+        title: adventure.title,
+        target: { x: 0, z },
+        completedTargets,
         objective: loadingQuestions ? 'Carregando desafios…' : !ready ? 'Desafios indisponíveis' :
           isBoss ? adventure.portal : adventure.challenges[pathStep].name,
         action: isBoss ? 'Enfrentar o Guardião' : 'Responder desafio',
         progress: ready ? progressLabel : 'Explore a floresta enquanto aguarda',
-        energy: playerHp, feedback, ready, busy: Boolean(modal || won), boss: ready && isBoss,
-        activate: openNextChallenge, retry: !ready && !loadingQuestions ? () => setRequest(n => n + 1) : undefined
+        energy: playerHp,
+        bossHp,
+        streak,
+        feedback,
+        lastExplanation,
+        combatEvent,
+        guardianAnim: won ? 'purify' : isBoss ? (guardianAnim === 'vigil' ? 'battle' : guardianAnim) : 'vigil',
+        damageFlash,
+        ready,
+        busy: Boolean(modal || won),
+        boss: ready && isBoss,
+        activate: openNextChallenge,
+        retry: !ready && !loadingQuestions ? () => setRequest(n => n + 1) : undefined,
+        playerName: profile.name,
+        learnedEntries: journal.learnedEntries,
+        discoveredRelics: journal.discoveredRelics,
+        onCollectRelic: handleCollectRelic,
       }}/>
       {dialogs}
     </div>;
@@ -489,5 +631,5 @@ function MissionChallengeModal({ mode, eyebrow, title, prompt, options, onAnswer
   };
   const labels = ['PERGUNTA RÁPIDA', 'INVESTIGUE A PISTA', 'MONTE A ESTRATÉGIA', 'ESCOLHA O RECURSO'];
   const instructions = [prompt, prompt, sequenceReady ? prompt : 'Organize a estratégia do explorador: primeiro observe, depois pense e então proteja.', prompt];
-  return <div className="absolute inset-0 z-40 flex items-center justify-center overflow-y-auto bg-[#071528]/80 p-3 backdrop-blur-sm sm:p-4"><section role="dialog" aria-modal="true" aria-labelledby="terravox-challenge-title" className="max-h-[calc(100dvh-1.5rem)] w-full max-w-xl overflow-y-auto overscroll-contain rounded-[2rem] border-2 border-yellow-200/70 bg-[linear-gradient(135deg,#174054,#3b1b68)] p-5 text-center shadow-2xl [scrollbar-color:#67e8f9_#24375b] [scrollbar-width:thin] sm:max-h-[calc(100dvh-2rem)] sm:p-7"><Shield className="mx-auto h-8 w-8 text-yellow-200 sm:h-9 sm:w-9"/><p className="mt-2 text-xs font-black tracking-[.2em] text-yellow-200">{eyebrow} · {labels[mode]}</p><h2 id="terravox-challenge-title" className="mt-2 text-xl font-black sm:text-2xl">{title}</h2><p className="my-4 text-base font-bold leading-relaxed sm:my-5 sm:text-lg">{instructions[mode]}</p>{mode === 1 && <div className="mb-4 rounded-2xl border border-cyan-100/40 bg-cyan-300/10 p-4 text-left"><p className="text-xs font-black tracking-[.16em] text-cyan-100">PISTA ENCONTRADA</p><p className="mt-2 text-sm text-slate-100">Leia a pergunta acima e investigue as alternativas para encontrar a resposta correta.</p></div>}{mode === 2 && !sequenceReady && <><div className="mb-4 min-h-14 rounded-2xl border border-cyan-100/40 bg-slate-950/35 p-3 text-sm font-black text-cyan-100">{sequence.length ? sequence.map((word, index) => <span key={`${word}-${index}`} className="mr-2 inline-block rounded-lg bg-cyan-400/20 px-2 py-1">{index + 1}. {word}</span>) : 'Toque nas ações na ordem correta'}</div><div className="grid grid-cols-3 gap-2">{['PROTEGER', 'OBSERVAR', 'PENSAR'].map(word => <button key={word} disabled={sequence.includes(word) || checking} onClick={() => addWord(word)} className="rounded-xl border border-white/20 bg-white/10 p-3 text-xs font-black transition hover:border-yellow-200 hover:bg-yellow-200 hover:text-slate-950 disabled:opacity-35">{word}</button>)}</div></>}{checking && <div className="my-4 flex items-center justify-center gap-2 text-sm font-bold text-cyan-100"><Loader2 className="h-4 w-4 animate-spin" /> Verificando resposta...</div>}{error && <div role="alert" className="my-4 rounded-xl border border-rose-200/70 bg-rose-950/65 px-4 py-3 text-left text-sm font-bold text-rose-50">{error}</div>}{(mode !== 2 || sequenceReady) && <div className="grid gap-3 sm:grid-cols-2">{options.map(option => <button key={option} disabled={checking} onClick={() => choose(option)} className="rounded-xl border border-white/20 bg-white/10 p-3 text-left text-sm font-bold transition hover:scale-[1.02] hover:border-yellow-200 hover:bg-yellow-200 hover:text-slate-950 disabled:opacity-50 sm:p-4">{option}</button>)}</div>}</section></div>;
+  return <div className="absolute inset-0 z-40 flex items-center justify-center overflow-y-auto bg-[#071528]/80 p-3 text-white backdrop-blur-sm sm:p-4"><section role="dialog" aria-modal="true" aria-labelledby="terravox-challenge-title" className="max-h-[calc(100dvh-1.5rem)] w-full max-w-xl overflow-y-auto overscroll-contain rounded-[2rem] border-2 border-yellow-200/70 bg-[linear-gradient(135deg,#174054,#3b1b68)] p-5 text-center text-white shadow-2xl [scrollbar-color:#67e8f9_#24375b] [scrollbar-width:thin] sm:max-h-[calc(100dvh-2rem)] sm:p-7"><Shield className="mx-auto h-8 w-8 text-yellow-200 sm:h-9 sm:w-9"/><p className="mt-2 text-xs font-black tracking-[.2em] text-yellow-200">{eyebrow} · {labels[mode]}</p><h2 id="terravox-challenge-title" className="mt-2 text-xl font-black sm:text-2xl">{title}</h2><p className="my-4 text-base font-bold leading-relaxed sm:my-5 sm:text-lg">{instructions[mode]}</p>{mode === 1 && <div className="mb-4 rounded-2xl border border-cyan-100/40 bg-cyan-300/10 p-4 text-left"><p className="text-xs font-black tracking-[.16em] text-cyan-100">PISTA ENCONTRADA</p><p className="mt-2 text-sm text-slate-100">Leia a pergunta acima e investigue as alternativas para encontrar a resposta correta.</p></div>}{mode === 2 && !sequenceReady && <><div className="mb-4 min-h-14 rounded-2xl border border-cyan-100/40 bg-slate-950/35 p-3 text-sm font-black text-cyan-100">{sequence.length ? sequence.map((word, index) => <span key={`${word}-${index}`} className="mr-2 inline-block rounded-lg bg-cyan-400/20 px-2 py-1">{index + 1}. {word}</span>) : 'Toque nas ações na ordem correta'}</div><div className="grid grid-cols-3 gap-2">{['PROTEGER', 'OBSERVAR', 'PENSAR'].map(word => <button key={word} disabled={sequence.includes(word) || checking} onClick={() => addWord(word)} className="rounded-xl border border-white/20 bg-white/10 p-3 text-xs font-black transition hover:border-yellow-200 hover:bg-yellow-200 hover:text-slate-950 disabled:opacity-35">{word}</button>)}</div></>}{checking && <div className="my-4 flex items-center justify-center gap-2 text-sm font-bold text-cyan-100"><Loader2 className="h-4 w-4 animate-spin" /> Verificando resposta...</div>}{error && <div role="alert" className="my-4 rounded-xl border border-rose-200/70 bg-rose-950/65 px-4 py-3 text-left text-sm font-bold text-rose-50">{error}</div>}{(mode !== 2 || sequenceReady) && <div className="grid gap-3 sm:grid-cols-2">{options.map(option => <button key={option} disabled={checking} onClick={() => choose(option)} className="rounded-xl border border-white/20 bg-white/10 p-3 text-left text-sm font-bold transition hover:scale-[1.02] hover:border-yellow-200 hover:bg-yellow-200 hover:text-slate-950 disabled:opacity-50 sm:p-4">{option}</button>)}</div>}</section></div>;
 }

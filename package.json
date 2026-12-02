@@ -9,6 +9,10 @@
     "start": "node dist/server.cjs",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit -p tsconfig.game.json",
+    "validate:assets": "node scripts/validate-forest-v2-assets.mjs",
+    "test:core": "tsx scripts/test-core-systems.mjs",
+    "test:smoke": "node scripts/smoke-local-build.mjs",
+    "package:offline": "node scripts/build-offline-package.mjs",
     "test:game-preview": "node scripts/smoke-game-preview.mjs"
   },
   "dependencies": {

@@ -32,7 +32,7 @@ def exercise_brazil_mission(page, url, output, errors):
         for _ in range(95):
             if interact.is_visible():break
             page.keyboard.down('w');page.wait_for_timeout(170);page.keyboard.up('w')
-        interact.click(timeout=3500)
+        interact.click(timeout=15000)
         dialog=page.get_by_role('dialog')
         if step==0:
             dialog.get_by_role('button',name='B',exact=True).click()

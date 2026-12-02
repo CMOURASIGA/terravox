@@ -6,3 +6,5 @@ coverage/
 *.log
 .env*
 !.env.example
+offline-preview/
+dist-package/

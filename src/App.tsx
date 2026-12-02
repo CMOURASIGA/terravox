@@ -5,6 +5,7 @@ import { ExpeditionScreen } from './components/ExpeditionScreen';
 import { BattleScreen } from './components/BattleScreen';
 import { Arena3DPreview } from './components/Arena3DPreview';
 import { PassportScreen } from './components/PassportScreen';
+import { progressRepository } from './lib/progressRepository';
 import { Camera, Check, Play, Share2 } from 'lucide-react';
 
 const AVATARS = ['🦊', '🐯', '🐼', '🦁', '🦉', '🐸', '🧙', '🧭'];
@@ -56,16 +57,15 @@ export default function App() {
   const [inputAvatar, setInputAvatar] = useState('🦊');
 
   useEffect(() => {
-    const lastPlayer = localStorage.getItem('terravox.last-player');
-    if (!lastPlayer) return;
-    try { setProfile(normalizeProfile(JSON.parse(lastPlayer))); setGameState('MAP'); } catch { localStorage.removeItem('terravox.last-player'); }
+    const lastPlayer = progressRepository.loadLastPlayer();
+    if (!lastPlayer || !lastPlayer.name) return;
+    setProfile(normalizeProfile(lastPlayer));
+    setGameState('MAP');
   }, []);
 
   useEffect(() => {
     if (!profile.name) return;
-    const saved = JSON.stringify(profile);
-    localStorage.setItem(`terravox.profile.${profile.name.trim().toLowerCase()}`, saved);
-    localStorage.setItem('terravox.last-player', saved);
+    progressRepository.saveProfile(profile);
   }, [profile]);
 
   const readAvatar = (event: ChangeEvent<HTMLInputElement>, setter = setInputAvatar) => {
@@ -80,8 +80,8 @@ export default function App() {
     e.preventDefault();
     const name = inputName.trim();
     if (!name) return;
-    const stored = localStorage.getItem(`terravox.profile.${name.toLowerCase()}`);
-    const next = stored ? normalizeProfile(JSON.parse(stored)) : { ...emptyProfile(), name, avatar: inputAvatar };
+    const stored = progressRepository.loadProfile(name);
+    const next = stored ? normalizeProfile(stored) : { ...emptyProfile(), name, avatar: inputAvatar };
     setProfile(next); setGameState('MAP');
   };
 
@@ -101,7 +101,13 @@ export default function App() {
     });
     setGameState('MAP'); setActiveTerritory(null);
   };
-  const logout = () => { localStorage.removeItem('terravox.last-player'); setProfile(emptyProfile()); setInputName(''); setInputAvatar('🦊'); setActiveTerritory(null); setGameState('LOGIN'); };
+  const handleResetProgress = () => {
+    progressRepository.resetProfile(profile.name);
+    const fresh = { ...emptyProfile(), name: profile.name, avatar: profile.avatar };
+    setProfile(fresh);
+    progressRepository.saveProfile(fresh);
+  };
+  const logout = () => { progressRepository.clearLastPlayer(); setProfile(emptyProfile()); setInputName(''); setInputAvatar('🦊'); setActiveTerritory(null); setGameState('LOGIN'); };
 
   if (gameState === 'LOGIN') return <LoginScreen name={inputName} avatar={inputAvatar} onName={setInputName} onAvatar={setInputAvatar} onUpload={readAvatar} onSubmit={handleLogin} />;
   if (gameState === 'PROFILE') return <ProfileEditor profile={profile} onSave={(next) => { setProfile(next); setGameState('MAP'); }} onCancel={() => setGameState('MAP')} onUpload={readAvatar} />;
@@ -109,7 +115,7 @@ export default function App() {
   if (gameState === 'ARENA_3D') return <Arena3DPreview onBack={() => setGameState('MAP')} />;
   if (gameState === 'EXPEDITION' && activeTerritory) return <ExpeditionScreen territoryId={activeTerritory} onComplete={handleExpeditionComplete} onCancel={() => { setGameState('MAP'); setActiveTerritory(null); }} />;
   if (gameState === 'BATTLE' && activeTerritory) return <BattleScreen territoryId={activeTerritory} profile={profile} onWin={handleBattleWin} onLeave={() => { setGameState('MAP'); setActiveTerritory(null); }} />;
-  if (gameState === 'PASSPORT') return <PassportScreen profile={profile} onBack={() => setGameState('MAP')} onEditProfile={() => setGameState('PROFILE')} />;
+  if (gameState === 'PASSPORT') return <PassportScreen profile={profile} onBack={() => setGameState('MAP')} onEditProfile={() => setGameState('PROFILE')} onResetProgress={handleResetProgress} />;
   return null;
 }
 

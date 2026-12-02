@@ -4,8 +4,7 @@
 
 ## Legenda
 - `[x]` Concluído e validado
-- `[/]` Em andamento
-- `[ ]` Pendente
+- `[/]` Em validação final
 
 ## Épico 1 — Setup, Governança e Diagnóstico
 - [x] Confirmar acesso aos repositórios `CMOURASIGA/terravox` (`develop`, `astra/game-experience`) e `CMOURASIGA/terravox-blender-mcp`
@@ -15,35 +14,37 @@
 - [x] Criar e manter arquivos de continuidade (`AGENTS.md`, `BACKLOG.md`, `CHECKPOINT.md`, `BLOQUEIOS.md`, `STATUS-DESENVOLVIMENTO.md`, `RELATORIO-HOMOLOGACAO.md`, `INVENTARIO-ASSETS.md`)
 
 ## Épico 2 — Produção de Assets 3D Originais (Blender CLI — Qualidade Kena)
-- [/] Produzir `public/assets/forest-v2/guardian.glb` — Guardião das Raízes 3D esculpido em Blender com armadura e animações (`Idle`, `Telegraph`, `Hit`, `Purify`)
-- [/] Produzir `public/assets/forest-v2/shrine.glb` — Marco do Saber 3D (totem de pedra com musgo, runas douradas e cristal flutuante animado) substituindo o marcador geométrico provisório
-- [/] Produzir `public/assets/forest-v2/relic.glb` — Semente de Luz 3D (colecionável orgânico bioluminescente da Mata Atlântica)
-- [ ] Atualizar `scripts/validate-forest-v2-assets.mjs` para validar todos os GLBs e clipes obrigatórios
+- [x] Produzir `public/assets/forest-v2/guardian.glb` — Guardião das Raízes 3D esculpido em Blender com armadura (7 ossos) e 4 animações (`Idle`, `Telegraph`, `Hit`, `Purify`)
+- [x] Produzir `public/assets/forest-v2/shrine.glb` — Marco do Saber 3D (totem de pedra com musgo, runas douradas e cristal flutuante animado) substituindo o marcador geométrico provisório
+- [x] Produzir `public/assets/forest-v2/relic.glb` — Semente de Luz 3D (colecionável orgânico bioluminescente da Mata Atlântica)
+- [x] Atualizar `scripts/validate-forest-v2-assets.mjs` para validar todos os 7 GLBs e 12 clipes obrigatórios
 
 ## Épico 3 — Direção de Arte, Iluminação, Atmosfera e Magia 3D
-- [ ] Aprimorar iluminação cinematográfica em `Forest3D.tsx` (ACESFilmic tone mapping, key/fill/rim para rosto e manto de Iara, coerência de luz/sombra)
-- [ ] Adicionar raios de sol volumétricos (god-rays) na copa e partículas de vaga-lumes/pólen dourado (baixo custo de draw calls)
-- [ ] Implementar rastro luminoso e comportamento expressivo do Beija-luz (guia para o marco ativo, mergulho em ataques de conhecimento, reação ao Pulso Espiritual)
-- [ ] Implementar **Pulso Espiritual (`Q`)** — onda mágica bioluminescente no terreno que ilumina a trilha e destaca marcos/relíquias próximas
-- [ ] Integrar `guardian.glb`, `shrine.glb` (marcos concluídos/ativos/futuros) e `relic.glb` (5 Sementes de Luz com lore da Mata Atlântica) na cena 3D
+- [x] Aprimorar iluminação cinematográfica em `Forest3D.tsx` (`ACESFilmicToneMapping`, balanço de luz/sombra legível no rosto e manto de Iara, qualidade adaptativa P9 para GPU software/baixa)
+- [x] Adicionar raios de sol volumétricos (`CanopySunbeams`) e partículas de vaga-lumes/pólen dourado (`AtlanticFireflies`, 1 draw call)
+- [x] Implementar comportamento expressivo do Beija-luz (halo espiritual, guia para o marco ativo ao pulsar, mergulho ofensivo em ataques de conhecimento)
+- [x] Implementar **Pulso Espiritual (`Q`)** — onda mágica bioluminescente no terreno + pilar guia + detecção ampliada de Sementes de Luz
+- [x] Integrar `guardian.glb`, `shrine.glb` (marcos ativos e purificados em esmeralda) e `relic.glb` (5 Sementes de Luz com lore da Mata Atlântica) na cena 3D
 
 ## Épico 4 — Combate Educacional 3D, Missões e Game Feel
-- [ ] Integrar confronto 3D ao vivo contra o Guardião das Raízes (barra de vida do Guardião, Fase 1 / Fase 2, telegraphs, raio mágico de conhecimento, contra-ataque, recuo, números de dano e purificação final)
-- [ ] Exibir explicações educacionais ("Sabedoria da Floresta") e combo streak após respostas sem quebrar fluxo de acessibilidade/testes
-- [ ] Garantir carregamento instantâneo offline das 10 perguntas da trilha do Brasil preservando integração com banco/API quando disponível
-- [ ] Preservar 100% da gamificação original (10 níveis, 40 territórios, XP, moedas, passaporte e replay sem duplicidade)
+- [x] Integrar confronto 3D ao vivo contra o Guardião das Raízes (barra de vida do Guardião, Fase 1 / Fase 2, telegraphs, ataque mágico, contra-ataque, recuo, tremor controlado e purificação)
+- [x] Exibir explicações educacionais ("Sabedoria da Floresta") e sequência de acertos após respostas sem bloquear fluxo de acessibilidade/testes
+- [x] Corrigir contraste WCAG dos modais de desafio e vitória na trilha 3D do Brasil (`text-white` explícito)
+- [x] Garantir carregamento offline imediato das 10 perguntas da trilha do Brasil preservando integração com banco/API quando disponível
+- [x] Preservar 100% da gamificação original (10 níveis, 40 territórios, XP, moedas, passaporte e recompensa idempotente sem duplicidade)
 
 ## Épico 5 — Áudio Procedural Offline & Acessibilidade
-- [ ] Criar motor de áudio Web Audio API (`src/lib/forestAudio.ts`) 100% offline: paisagem sonora da Mata Atlântica, tema do Guardião, passos sincronizados, Pulso Espiritual, magia, impactos, portal e vitória
-- [ ] Controles de mute, volume e movimento reduzido (`reducedMotion`) no HUD e menu de pausa, respeitando autoplay do navegador
-- [ ] Aprimorar controles touch/mobile (D-Pad + botões de Pulso Espiritual e Interagir)
+- [x] Criar motor de áudio Web Audio API (`src/lib/forestAudio.ts`) 100% offline: paisagem sonora da Mata Atlântica, pulso do Guardião, passos sincronizados, Pulso Espiritual, magia, impactos, portal e vitória
+- [x] Controles de mute (`M`), volume e movimento reduzido (`reducedMotion`) no HUD e menu de pausa, respeitando autoplay do navegador
+- [x] Aprimorar controles touch/mobile (D-Pad + botões `PULSO` e `ATIVAR` + cabeçalho responsivo 390×844 sem cortes)
 
 ## Épico 6 — Persistência Versionada e Diário de Descobertas
-- [ ] Implementar `src/lib/progressRepository.ts` (`ProgressRepository` + `LocalStorageProgressRepository`) com versionamento de schema, recuperação de dados corrompidos, configurações e Diário da Floresta
-- [ ] Integrar Diário de Descobertas no HUD 3D e no `PassportScreen.tsx` + opção de reset com confirmação
+- [x] Implementar `src/lib/progressRepository.ts` (`ProgressRepository` + `LocalStorageProgressRepository` v2) com recuperação de JSON corrompido, configurações e Diário da Floresta
+- [x] Integrar Diário da Floresta no HUD 3D (`J`) e no `PassportScreen.tsx` + opção de reset com confirmação
+- [x] Criar e executar suíte de testes unitários (`scripts/test-core-systems.mjs` / `npm run test:core`)
 
 ## Épico 7 — QA Automatizado, Evidências Visuais e Pacote Offline/Windows
-- [ ] Executar suíte completa: validação GLB, `npm run lint`, `npm run build`, `smoke-local-build.mjs`, `test-forest-browser.py` (livre e `--mission`)
-- [ ] Capturar e inspecionar visualmente evidências reais (entrada, pulso mágico, marco, desafio, Guardião 3D, combate, vitória, mobile, mapa, passaporte)
-- [ ] Gerar e validar pacote offline jogável (Web + Windows `.cmd` + `.sh` + ZIP)
-- [ ] Publicar `MANUAL-INSTALACAO.md`, `RELATORIO-TECNICO.md`, `RELATORIO-HOMOLOGACAO.md` e `INVENTARIO-ASSETS.md` finais e sincronizar commits no GitHub
+- [x] Executar suíte completa: validação GLB (`7/7`), `npm run lint`, `npm run test:core`, `npm run build`, `smoke-local-build.mjs` (`24/24`), `test-forest-browser.py` (livre e `--mission`), `qa-visual-homologacao.py` (100% offline, 11 capturas reais)
+- [x] Validar capturas visuais finais pós-polimento (contraste dos modais, orbe mágico refinado, cabeçalho mobile 390px, selo do portal) e reempacotar pacote offline/Windows final
+- [x] Produzir `MANUAL-INSTALACAO.md`, `RELATORIO-TECNICO.md` e `INVENTARIO-ASSETS.md`
+- [x] Finalizar `RELATORIO-HOMOLOGACAO.md`, `CHECKPOINT.md` e sincronizar commit final no GitHub (`work/antigravity-terravox-game`)
