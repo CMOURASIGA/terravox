@@ -1,18 +1,17 @@
-# STATUS-DESENVOLVIMENTO.md — TerraVox (Floresta do Brasil 3D)
+# STATUS DE DESENVOLVIMENTO — TerraVox (OS-TVX-002)
 
-Última atualização: 2026-12-02 | Branch: `work/antigravity-terravox-game`
+> **Data:** 2026-12-02
+> **Branch:** `work/antigravity-terravox-art-gameplay-v2` (base: `3abf58d`)
+> **Status Global:** `EM RECONSTRUÇÃO ATIVA (OS-TVX-002)` — GATE 01 entregue (`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`)
 
-## Resumo Executivo
+## Resumo por Disciplina
 
-Todas as funcionalidades técnicas, artísticas, educacionais, sonoras e de persistência da experiência completa **Floresta do Brasil 3D** foram implementadas, otimizadas e testadas em execução real offline.
-
-| Pilar | Estado Baseline (`develop`) | Estado Atual (`work/antigravity-terravox-game`) | Verificação |
+| Disciplina | Estado | Progresso | Observação |
 |---|---|---|---|
-| Assets 3D Autorais (Blender CLI) | 4 GLBs (`explorer`, `environment`, `portal`, `spirit`); checkpoint era primitiva Three.js; sem chefe 3D | **7 GLBs autorais** (`+ guardian.glb`, `shrine.glb`, `relic.glb`), 154.694 triângulos base, 12 animações, zero primitivas provisórias | `FOREST_V2_ASSETS_PASS` |
-| Iluminação & Atmosfera (Ref. Kena) | Luz plana, rosto escuro em sombra, sem atmosfera na cena cinemática | `ACESFilmicToneMapping`, rosto/manto legíveis, `CanopySunbeams`, `AtlanticFireflies`, qualidade adaptativa P9 | Evidências visuais reais aprovadas |
-| Magia & Exploração | Apenas andar e ativar portal | **Pulso Espiritual (`Q`)** com onda radial + pilar guia + 5 **Sementes de Luz** colecionáveis com lore da Mata Atlântica | Testado E2E offline |
-| Combate 3D & Guardião | Modal 2D sem chefe 3D, sem VFX e sem explicação | **Guardião das Raízes 3D** diante do Portal (Fase 1 e Fase 2, barra de vida, `Idle/Telegraph/Hit/Purify`), orbe/onda mágica, tremor controlado, cartão **Sabedoria da Floresta** | Testado E2E offline (10 marcos + 4 ataques) |
-| Áudio Procedural Offline | Ausente | Motor Web Audio API 100% offline (`forestAudio.ts`): vento, pad da mata, aves, pulso do Guardião, passos, magia, portal e vitória + mute/volume persistidos | Integrado e validado |
-| Persistência & Gamificação | `localStorage` direto sem versionamento | `LocalStorageProgressRepository` v2 com recuperação de corrupção, configurações, **Diário da Floresta**, reset confirmado, 10 níveis e 40 territórios preservados | `test:core` + E2E PASS |
-| Responsividade & Acessibilidade | Cabeçalho e modais sem contraste explícito no Brasil 3D | Contraste WCAG corrigido (`text-white`), `reducedMotion`, D-Pad + `PULSO`/`ATIVAR` mobile, layout 390×844 ajustado | Inspecionado em desktop e 390×844 |
-| Pacote Offline / Windows | Somente workflow CI | `npm run package:offline` gera `offline-preview/` + `dist-package/terravox-floresta-brasil-offline.zip` com `INICIAR_TERRAVOX.cmd` e `.sh` | `smoke-offline-package.mjs` PASS |
+| **Governança & Branch V2** | Concluído | 100% | `3abf58d` preservado intacto em `work/antigravity-terravox-game` |
+| **Art Bible & Especificações V2 (GATE 01)** | Entregue ao PO | 100% | `AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER` |
+| **Pipeline PBR CC0 & Modelagem 3D V2 (GATE 02)** | Iniciando | 10% | Poly Haven CC0 validado; `art/v2/` em construção |
+| **Controlador, Física & Câmera 360° (GATE 03)** | Projetado | 15% | Specs concluídas; implementação modular em `src/game/` a seguir |
+| **Combate em Tempo Real & IA Guardião (GATE 03)** | Projetado | 15% | Specs concluídas; fim do combate-questionário |
+| **3 Perfis Gráficos, Sombras & HUD Jogo** | Projetado | 15% | Specs concluídas; PBR restaurado |
+| **Testes, Vídeos Reais & Empacotamento (GATE 04)** | Preparado | 10% | `ffmpeg 6.1.1` e Playwright prontos |

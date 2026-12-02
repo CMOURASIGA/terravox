@@ -1,16 +1,28 @@
-# CHECKPOINT.md — Estado de Continuidade Final
+# CHECKPOINT — TerraVox (OS-TVX-002)
 
-- **Data/Hora (UTC):** 2026-12-02
-- **Branch de trabalho:** `work/antigravity-terravox-game` (base: `origin/develop` `348568e`)
-- **Status:** **ENTREGA COMPLETA HOMOLOGADA EM AMBIENTE REMOTO** (pronta para validação em estação Windows com GPU física e revisão para PR quando autorizado).
+- **Data/Hora:** 2026-12-02 (UTC-8)
+- **Branch Ativa:** `work/antigravity-terravox-art-gameplay-v2`
+- **Commit Base Preservado:** `3abf58d` (`work/antigravity-terravox-game` intacta)
+- **Marco Atual:** MARCO 1 concluído (GATE 01 entregue para avaliação do Product Owner)
 
-## Resumo do que foi concluído e validado
-1. **Assets 3D autorais via Blender CLI 4.0.2:** `guardian.glb` (Guardião das Raízes rigado com 4 clipes), `shrine.glb` (Marco do Saber animado substituindo marcador geométrico), `relic.glb` (Semente de Luz) — integrados aos 4 GLBs originais (`explorer`, `environment`, `portal`, `spirit`), todos aprovados em `node scripts/validate-forest-v2-assets.mjs`.
-2. **Direção artística e performance P9:** `ACESFilmicToneMapping`, iluminação facial/manto aprimorada para Iara, `CanopySunbeams`, `AtlanticFireflies`, halo e IA expressiva do Beija-luz, materiais Lambert otimizados e qualidade adaptativa para software GPU/perfil econômico.
-3. **Magia, Combate 3D e Educação:** **Pulso Espiritual (`Q`)**, 10 Marcos do Saber em 3D (ativos e purificados), 5 Sementes de Luz colecionáveis, confronto 3D completo contra o **Guardião das Raízes** (Fase 1 e Fase 2, barra de vida, VFX mágicos, contra-ataque e purificação), cartão **Sabedoria da Floresta** com explicações científicas e **Diário da Floresta**.
-4. **Áudio procedural 100% offline:** motor Web Audio API (`src/lib/forestAudio.ts`) com paisagem sonora da Mata Atlântica, pulso do Guardião, passos sincronizados, magia, portal e controles persistidos de mudo (`M`) e volume.
-5. **Persistência versionada:** `LocalStorageProgressRepository` v2 (`src/lib/progressRepository.ts`) com recuperação de JSON corrompido, configurações, Diário e reset confirmado no Passaporte, preservando 100% dos 10 níveis e 40 territórios.
-6. **QA real + evidências visuais + pacote offline/Windows:** `npm run lint`, `npm run test:core`, `npm run build`, `smoke-local-build.mjs` (24/24), `test-forest-browser.py` (livre e `--mission`), `qa-visual-homologacao.py` (11 capturas reais em `docs/validation/antigravity-homologacao/`), e pacote `dist-package/terravox-floresta-brasil-offline.zip` verificado via `smoke-offline-package.mjs`.
+## Estado dos Gates Obrigatórios
 
-## Restrições rigorosamente respeitadas
-- `main` intocada; sem merge em `develop`; sem publicação em produção; sem serviços pagos; zero credenciais expostas.
+| Gate | Descrição | Estado Atual |
+|---|---|---|
+| **GATE 01** | Direção Artística, Art Bible, Conceitos, Avaliação Tecnológica e de Capacidade | **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`** |
+| **GATE 02** | Art Quality Gate (Nova Iara, Guardião, Beija-luz, Portal, Floresta, PBR, Sombras, HUD) | `EM PREPARAÇÃO (Próximo Marco)` |
+| **GATE 03** | Gameplay Quality Gate (Controlador, Câmera 360°, Combate Real, IA, Aprendizagem) | `EM PREPARAÇÃO` |
+| **GATE 04** | Homologação Final (Testes, Vídeos, Empacotamento, Offline) | `PENDENTE` |
+
+## Concluído Neste Checkpoint
+1. Criada branch `work/antigravity-terravox-art-gameplay-v2` a partir de `3abf58d`.
+2. Auditado ambiente real: Blender 4.0.2, Poly Haven API (CC0 HTTP 200), ambientCG (HTTP 200), Google Chrome + Playwright, Node 22, `ffmpeg 6.1.1` instalado.
+3. Resolvida documentalmente **NC-010**: novo perfil inicia com `10 moedas` + `+40 moedas` de recompensa = `50 moedas` finais (`150 XP`).
+4. Geradas 5 artes conceituais originais em `docs/art-bible/concepts/` (explicitamente marcadas como arte conceitual).
+5. Redigidos: `ART-BIBLE-TERRAVOX.md`, `SPEC-ART-DIRECTION-V2.md`, `SPEC-GAMEPLAY-V2.md`, `SPEC-COMBAT-V2.md`, `SPEC-CHARACTER-CONTROLLER-V2.md`, `SPEC-CAMERA-V2.md`, `SPEC-WORLD-DESIGN-V2.md`, `AGENTS.md`, `BACKLOG.md`, `BLOQUEIOS.md`, `STATUS-DESENVOLVIMENTO.md`.
+
+## Próxima Atividade Imediata
+Executar **MARCO 2 (EP-02)**:
+1. Baixar catálogo auditado de texturas PBR e modelos naturais CC0-1.0 via `scripts/fetch-polyhaven-cc0.mjs`.
+2. Reconstruir integralmente em Blender 4.0.2 (`art/v2/`): Nova Iara (28 ossos, 14 clips), Novo Guardião das Raízes (24 ossos, 14 clips), Novo Beija-luz (10 ossos, 6 clips), Novo Portal das Águas, Marcos do Saber, Nascente, Relíquias e Nova Floresta do Brasil multi-altura com horizonte 3D real.
+3. Renderizar galeria de inspeção visual em Blender e corrigir quaisquer defeitos antes de integrar ao motor 3D.
