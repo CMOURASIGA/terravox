@@ -1,81 +1,94 @@
-# Manual de Instalação e Utilização — TerraVox (Floresta do Brasil 3D)
+# MANUAL DE INSTALAÇÃO E UTILIZAÇÃO — TerraVox V2 (Floresta do Brasil 3D)
 
-## 1. Requisitos do Sistema
-
-### Execução Web / Pacote Offline (Windows, Linux ou macOS)
-- **Node.js 22 ou superior** (para iniciar o servidor local offline; não requer acesso à internet após baixar o pacote).
-- **Navegador moderno com WebGL 2**: Google Chrome, Microsoft Edge ou Firefox atualizados.
-- **Hardware básico recomendado**: 8 GB RAM, Intel Iris Xe / Ryzen integrado ou GPU dedicada (ex.: GTX 1660 para 60 FPS em 1080p).
-- Modo de desempenho reduzido (**75% de resolução 3D**) disponível no menu de pausa (`Esc`) para equipamentos mais modestos.
-
-### Execução de Desenvolvimento / Pipeline 3D Blender (Opcional)
-- **Git** e **Node.js 22+**
-- **Blender 4.0+** (`blender -b`) para regenerar ou editar os modelos GLB em `art/igarape/`
-- **Python 3.10+** com `Pillow`, `NumPy` e `Playwright` (para regeneração de texturas de solo e testes automatizados de navegador)
+> **Versão:** 2.0 (OS-TVX-002)
+> **Branch:** `work/antigravity-terravox-art-gameplay-v2`
+> **Modo de Operação:** **100% Offline** (não requer internet, APIs externas, Supabase, Vercel nem login remoto).
 
 ---
 
-## 2. Como Executar — Pacote Offline / Windows (Sem Internet)
+## 1. Instalação Rápida no Windows (Sem Instalar Node.js — Autocontido)
 
-1. Extraia o arquivo `terravox-floresta-brasil-offline.zip` em uma pasta local (ex.: `C:\TerraVox`).
-2. **No Windows:** dê duplo clique em **`INICIAR_TERRAVOX.cmd`**.
-   - **No Linux/macOS:** execute `./INICIAR_TERRAVOX.sh` ou `npm start` no terminal dentro da pasta extraída.
-3. Aguarde a mensagem `Server running on http://0.0.0.0:3000`.
-4. Abra o navegador em **`http://localhost:3000`**.
-5. Mantenha a janela do terminal aberta enquanto estiver jogando. Para encerrar, pressione `Ctrl+C`.
+O pacote **`TerraVox-Windows.zip`** incorpora o runtime oficial portátil do Node.js v22 LTS (licença MIT em `runtime/node.exe`), eliminando completamente a necessidade de instalar dependências manuais no computador do jogador (NC-009).
 
-> **Modo 100% Offline:** Toda a experiência da **Floresta do Brasil 3D** — incluindo modelos 3D, animações, iluminação, magia, combate contra o Guardião das Raízes, 10 perguntas educacionais da trilha, áudio procedural e persistência local — funciona integralmente sem conexão com a internet.
+1. Baixe `TerraVox-Windows.zip` (disponível na Release de Homologação do repositório ou gerado localmente via `npm run package:offline`).
+2. Extraia o conteúdo em uma pasta local (ex.: `C:\TerraVox`).
+3. Dê **duplo clique em `INICIAR_TERRAVOX.cmd`**.
+4. O servidor local offline será iniciado automaticamente e seu navegador abrirá em `http://localhost:3000`.
+5. Mantenha a janela do terminal aberta enquanto joga; pressione `Ctrl+C` ou feche a janela para encerrar.
+
+> **Nota sobre validação física Windows:** O pacote foi construído e testado em servidor local Linux (verificando SPA + todos os 12 GLBs) e inclui o binário oficial Windows x64 `node.exe`. A validação física de desempenho (FPS em GPU dedicada Windows) permanece registrada como pendente de teste em hardware físico do Product Owner (`BLK-002`).
 
 ---
 
-## 3. Como Executar a Partir do Código-Fonte
+## 2. Instalação em Linux / macOS (ou Pacote Multiplataforma)
+
+Usando **`TerraVox-Offline.zip`** (requer Node.js 22+ instalado):
+```bash
+unzip TerraVox-Offline.zip -d terravox-offline
+cd terravox-offline
+./INICIAR_TERRAVOX.sh
+```
+Depois abra `http://localhost:3000` em um navegador moderno com WebGL2 (Chrome, Edge, Firefox ou Safari).
+
+---
+
+## 3. Execução a Partir do Código-Fonte (`TerraVox-Source.zip` ou Git)
 
 ```bash
 git clone https://github.com/CMOURASIGA/terravox.git
 cd terravox
-git checkout work/antigravity-terravox-game
+git checkout work/antigravity-terravox-art-gameplay-v2
 npm ci
 npm run build
 npm start
 ```
 
-Para modo desenvolvimento com recarregamento automático:
+### Reprodução dos Assets 3D no Blender (Opcional — já vêm pré-compilados)
+Requer Blender 4.0+ e Python 3 com `Pillow`:
 ```bash
-npm run dev
-```
-
-Para regenerar os assets 3D no Blender CLI:
-```bash
-blender -b -P art/igarape/build.py
-blender -b -P art/igarape/build_brazil_props.py
-python3 art/igarape/soil.py
+node scripts/fetch-polyhaven-cc0.mjs
+blender -b -P art/v2/optimize_cc0_nature.py
+blender -b -P art/v2/build_iara_v2.py
+blender -b -P art/v2/build_guardian_v2.py
+blender -b -P art/v2/build_spirit_v2.py
+blender -b -P art/v2/build_portal_props_v2.py
+blender -b -P art/v2/build_forest_v2.py
 node scripts/validate-forest-v2-assets.mjs
 ```
 
 ---
 
-## 4. Como Jogar — Floresta do Brasil 3D
+## 4. Controles e Mecânicas do Jogo
 
-### Entrada e Perfil
-1. Na tela inicial, informe seu **nome de explorador** e escolha (ou envie) seu **avatar**.
-2. Seu progresso (XP, moedas, níveis, conquistas, configurações de áudio/acessibilidade e **Diário da Floresta**) é salvo automaticamente neste navegador.
-3. No **Mapa de Aventura**, clique em **Floresta do Brasil (Ruínas do Saber)** para jogar a campanha 3D completa com os 10 Marcos do Saber e o Guardião das Raízes, ou em **Explorar laboratório 3D** para exploração livre sem alterar XP ou moedas.
+| Ação | Teclado & Mouse | Gamepad | Toque (Mobile) |
+|---|---|---|---|
+| **Mover (relativo à câmera)** | `W A S D` ou Setas | Analógico Esquerdo | Botão `AVANÇAR` |
+| **Correr** | Segurar `Shift` enquanto anda | — | — |
+| **Câmera Livre 360°** | **Arrastar o mouse** (ou `[` / `]`) | Analógico Direito | Arrastar na tela |
+| **Zoom da Câmera** | Roda do mouse (Scroll) | — | — |
+| **Recentragem / Foco no Chefe** | `R` / `Home` (Recentralizar) · `Tab` (Lock-On) | `R3` | — |
+| **Saltar** (evita ondas sísmicas!) | `Espaço` | Botão `A` / `X` | Botão `SALTAR` |
+| **Esquiva com Invulnerabilidade** | `Shift` (toque), `Alt` ou `K` | Botão `B` / `O` | Medalhão `SHIFT` |
+| **Ataque de Cajado (Combo 3x)** | `Clique Esquerdo` ou `F` | Botão `X` / `Quadrado` | Medalhão `LMB` |
+| **Pulso das Águas (Magia)** | `Q` ou `Clique Direito` | Botão `Y` / `Triângulo` | Medalhão `Q` |
+| **Interagir / Examinar / Ativar** | `E` | — | Botão contextual `[E]` |
+| **Diário da Floresta** | `J` | — | Ícone Livro (topo dir.) |
+| **Silenciar Áudio** | `M` | — | Ícone Som (topo dir.) |
+| **Pausa & Perfis Gráficos** | `Esc` | — | Ícone Pausa (topo dir.) |
 
-### Controles (Teclado, Mouse e Toque Mobile)
-| Ação | Teclado / Mouse | Mobile / Touch |
-|---|---|---|
-| Caminhar | `W A S D` ou Setas / Clique no terreno | Direcional virtual (canto inferior esquerdo) |
-| Correr | Segurar `Shift` enquanto caminha | — |
-| **Pulso Espiritual** (magia que ilumina a trilha, marcos e Sementes de Luz) | `Q` ou botão **Pulso (Q)** | Botão **PULSO** (canto inferior direito) |
-| Interagir com Marco do Saber / Enfrentar Guardião / Ativar Portal | `E` ou botão de ação na tela | Botão **ATIVAR** |
-| Abrir **Diário da Floresta** (Sementes de Luz e saberes aprendidos) | `J` ou botão **Diário** | Botão **Diário** no topo |
-| Silenciar / Ativar áudio | `M` ou ícone de som | Ícone de som no topo |
-| Pausar / Configurações (Resolução 75%, Movimento Reduzido, Volume, FPS) | `Esc` ou botão **Pausar** | Botão **Pausar** no topo |
+---
 
-### Dinâmica de Missões, Magia e Combate Educacional
-1. **Exploração e Sementes de Luz:** Siga a trilha guiado pelo **Beija-luz**. Use o **Pulso Espiritual (`Q`)** para enviar uma onda luminosa pela mata e encontrar as **5 Sementes de Luz** escondidas próximas às margens da trilha, desbloqueando curiosidades reais sobre a Mata Atlântica no Diário.
-2. **Marcos do Saber (10 desafios):** Aproxime-se de cada totem iluminado (`Marco do Saber`) e pressione `E`. Os desafios alternam entre perguntas rápidas, investigação de pistas, montagem de estratégia (`OBSERVAR → PENSAR → PROTEGER`) e escolha de recursos.
-   - **Acerto:** Cartógrafa Iara lança um feixe de energia do conhecimento com apoio do Beija-luz, purificando o Marco em esmeralda, aumentando a sequência de sabedoria e exibindo o cartão **Sabedoria da Floresta** com a explicação científica.
-   - **Erro:** Perda controlada de energia (`-20`) com retorno visual e sonoro, permitindo nova tentativa.
-3. **Confronto 3D contra o Guardião das Raízes:** Ao iluminar os 10 marcos, enfrente o **Guardião das Raízes** diante do **Portal das Águas** em 4 ataques de conhecimento (com transição para a **Fase 2** quando o Guardião atinge 50% de energia).
-4. **Recompensa e Progressão:** Ao purificar o Guardião, colete **+150 XP** e **+40 moedas** (recompensa idempotente, sem duplicidade ao rejogar) e acompanhe toda a jornada de **10 níveis e 40 territórios** no **Passaporte Terravox**.
+## 5. Guia da Aventura — Floresta do Brasil
+
+1. **Exploração & Nascente Comprometida (Leste):** Siga o Beija-luz até a nascente e examine as **3 Pistas Ecológicas** (*Raízes da Mata Ciliar*, *Esponja de Serapilheira*, *Bromélia-Tanque*). Depois ative a bacia da nascente para restaurar o fluxo da água e desbloquear o **Pulso das Águas (`Q`)**!
+2. **Exploração Livre:** Visite o **Mirante das Samambaias** (leste elevado, com saltos em rochas), o **Bosque dos Jacarandás** (oeste) e as **Ruínas do Saber** (3 Marcos opcionais que ampliam sua Vida e Energia Máxima). Colete até **5 Sementes de Luz** para fortalecer o *Pulso das Águas* (+10% cada).
+3. **Combate em Tempo Real contra o Guardião das Raízes (Arena Norte):** Esquive dos golpes pesados, salte sobre as **Ondas Sísmicas** na Fase II e use o **Pulso das Águas (`Q`)** para estilhaçar o **Escudo de Corrupção**!
+4. **Portal das Águas & Recompensa:** Com o Guardião purificado, o Portal desperta ao norte. Ative-o para concluir o território e coletar **+150 XP e +40 moedas** (um novo perfil inicia com 10 moedas, totalizando **50 moedas** e **150 XP**).
+
+---
+
+## 6. Perfis Gráficos (`Esc` → Perfil Gráfico)
+
+- **Econômico:** Ideal para notebooks modestos ou renderização por software (sombras simplificadas, menor densidade de partículas).
+- **Equilibrado (Padrão Desktop):** Materiais PBR completos (`Normal` + `Roughness`), sombras suaves (`PCFSoftShadowMap 1024px`) e atmosfera balanceada.
+- **Cinematográfico:** Máxima fidelidade PBR, sombras 2048px, raios solares volumétricos e densidade máxima de flora e vagalumes.

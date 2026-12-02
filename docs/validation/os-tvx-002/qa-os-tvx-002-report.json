@@ -1,0 +1,77 @@
+{
+  "ok": false,
+  "offline": true,
+  "renderer": "software-swiftshader",
+  "checks": {
+    "pbrAndShadowsBalanced": true,
+    "camera360": true,
+    "liveGraphicsProfileSwitch": true,
+    "walkAndRun": false,
+    "jumpAndLand": false,
+    "groundedAfterLand": false,
+    "dodge": true,
+    "guardianAutonomousAwaken": true,
+    "guardianPhase2": true,
+    "guardianPurifiedRealtime": true,
+    "persistenceAfterReload": true,
+    "mobileResponsive": true
+  },
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (File not found)",
+    "Failed to load resource: the server responded with a status of 501 (Unsupported method ('POST'))"
+  ],
+  "pageErrors": [],
+  "loadedGlbs": [
+    "anthurium_botany_01.glb",
+    "calathea_orbifolia_01.glb",
+    "dead_tree_trunk.glb",
+    "environment.glb",
+    "explorer.glb",
+    "fern_02.glb",
+    "guardian.glb",
+    "moss_01.glb",
+    "pine_roots.glb",
+    "portal.glb",
+    "relic.glb",
+    "shrine.glb",
+    "spirit.glb",
+    "spring.glb"
+  ],
+  "videoPath": "/home/antigravity/CMOURASIGA/terravox/docs/validation/os-tvx-002/videos/gameplay-floresta-brasil-v2.mp4",
+  "metrics": {
+    "balanced": {
+      "drawCalls": 1216,
+      "triangles": 582308,
+      "geometries": 665,
+      "textures": 276,
+      "shadowsEnabled": true
+    },
+    "economic": {
+      "drawCalls": 219,
+      "triangles": 111350,
+      "geometries": 663,
+      "textures": 371,
+      "shadowsEnabled": false
+    }
+  },
+  "savedProfile": {
+    "name": "IaraHomologacao",
+    "avatar": "🦊",
+    "xp": 150,
+    "coins": 50,
+    "level": 1,
+    "unlockedTerritories": [
+      "brasil",
+      "mexico",
+      "egito",
+      "japao"
+    ],
+    "completedMissions": [
+      "brasil"
+    ],
+    "adventureXp": {
+      "brasil": 150
+    }
+  },
+  "durationSeconds": 294.07
+}

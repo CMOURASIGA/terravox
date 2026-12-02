@@ -1,45 +1,48 @@
-# Relatório Técnico — TerraVox (Floresta do Brasil 3D)
+# RELATÓRIO TÉCNICO — TerraVox V2 (OS-TVX-002)
 
-- **Branch de desenvolvimento:** `work/antigravity-terravox-game` (derivada de `origin/develop`)
-- **Referência artística:** *Kena: Bridge of Spirits* — preservando a identidade autoral do TerraVox
-- **Stack:** React 19, TypeScript 5.8, Vite 6, Three.js 0.185, React Three Fiber 9, Drei 10, Tailwind CSS 4, Express 4, Blender CLI 4.0.2, Web Audio API
+> **Versão:** 2.0 (OS-TVX-002)
+> **Data:** 2026-12-02
+> **Branch:** `work/antigravity-terravox-art-gameplay-v2` (base preservada: `3abf58d`)
+> **Status dos Gates Artísticos/Funcionais:** `AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`
 
 ---
 
-## 1. Arquitetura Técnica Implementada
+## 1. Sumário Executivo da Reconstrução
 
-### 1.1 Pipeline 3D e Assets Autorais (`art/igarape/` → `public/assets/forest-v2/`)
-Mantivemos intactos os quatro contratos GLB originais (`explorer.glb`, `environment.glb`, `portal.glb`, `spirit.glb`) e expandimos o pipeline Blender headless com `art/igarape/build_brazil_props.py` para eliminar elementos geométricos provisórios e introduzir o chefe e elementos narrativos em 3D:
-- **`guardian.glb` (~377 KB):** *Guardião das Raízes* — escultura original em pedra musgosa, raízes sapopemas, coração cristalino emissivo, halo rúnico e galhada florida de ipê-rosa; armadura de 7 ossos (`Root`, `Torso`, `Head`, `Core`, `Halo`, `ArmL`, `ArmR`) com 4 clipes de animação (`Idle`, `Telegraph`, `Hit`, `Purify`).
-- **`shrine.glb` (~62 KB):** *Marco do Saber* — pedestal octogonal com raízes e musgo, incrustações douradas e cristal flutuante animado (`Idle`), substituindo definitivamente o anel + octaedro geométrico provisório da base.
-- **`relic.glb` (~12 KB):** *Semente de Luz* — cálice orgânico de bromélia com gota cristalina bioluminescente animada (`Idle`) para exploração lateral e colecionismo educativo.
-- **Validação automática (`scripts/validate-forest-v2-assets.mjs`):** gate estendido para validar cabeçalho glTF 2.0, primitivas válidas, skins e todos os clipes de animação dos 7 GLBs ativos.
+Em resposta direta às **10 Não Conformidades (NC-001 a NC-010)** da auditoria anterior (`3abf58d`), o TerraVox passou por uma reconstrução estrutural, artística e de jogabilidade completa para a região de referência **Floresta do Brasil**, preservando integralmente os 10 níveis, 40 territórios, Passaporte, Perfil, `questionSource.ts` e funcionamento 100% offline.
 
-### 1.2 Renderização, Iluminação e Atmosfera (`Forest3D.tsx`, `ForestCinematicAssets.tsx`, `ForestMagicFX.tsx`)
-- **Tone Mapping Cinematográfico:** `ACESFilmicToneMapping` com exposição calibrada (`1.06`) e balanço de luz hemisférica + sol direcional quente + preenchimento frontal suave para legibilidade do rosto e manto bordado da Cartógrafa Iara.
-- **Atmosfera de Baixo Custo:**
-  - `CanopySunbeams`: raios de sol volumétricos inclinados com shader aditivo suave (desabilitados automaticamente no perfil econômico `low`).
-  - `AtlanticFireflies`: 110 vaga-lumes turquesa e pólen dourado renderizados em **1 única chamada de desenho** via `THREE.Points` + shader customizado, respeitando `lowQuality` (48 partículas) e `reducedMotion`.
-- **Companheiro Espiritual (`Beija-luz`):** iluminação local quente-turquesa acoplada ao pássaro (iluminando Iara ao lado), voo dinâmico em direção ao marco ativo durante o **Pulso Espiritual (`Q`)** e mergulho ofensivo sincronizado aos ataques de conhecimento.
+## 2. Arquitetura Modular de Simulação (Resolução de NC-003, NC-004, NC-005 e Seção 30)
 
-### 1.3 Magia, Combate 3D e Educação Integrada (`BattleScreen.tsx`, `Arena3DPreview.tsx`, `ForestMagicFX.tsx`)
-- **Pulso Espiritual (`Q` / botão `Pulso`):** onda bioluminescente expansiva no terreno (shader radial de 24 m) + pilar luminoso temporário no objetivo atual + detecção ampliada de Sementes de Luz (`4,5 m`).
-- **Combate Educacional em Tempo Real:**
-  - 10 Marcos do Saber distribuídos ao longo da trilha (`z = 4.6` até `-17.0`), alternando entre pergunta rápida, investigação de pista, montagem de estratégia (`OBSERVAR → PENSAR → PROTEGER`) e escolha de recurso; marcos concluídos permanecem purificados em esmeralda ao longo do trajeto.
-  - Confronto final em 3D diante do **Guardião das Raízes** (`z = -22.4`) enquadrado pelo **Portal das Águas** (`z = -24.0`), com câmera adaptativa de arena, barra de vida do Guardião, transição visual e narrativa para **Fase 2** (≤50% HP), projétil/onda mágica de conhecimento, recuo/telegraph do Guardião, tremor de câmera controlado (respeitando `reducedMotion`) e purificação final.
-  - **Sabedoria da Floresta:** explicações científicas retornadas por `checkAnswer` são apresentadas em cartão não-bloqueante imediatamente após cada resposta e persistidas no **Diário da Floresta**.
-  - **Recompensa Idempotente:** controle via referência `rewardClaimed` + deduplicação por `completedMissions` em `App.tsx`, garantindo concessão única de `+150 XP` e `+40 moedas`.
+Toda a lógica de jogo foi desacoplada dos componentes React e do Scene Graph Three.js em módulos TypeScript puros e testáveis (`src/game/`):
 
-### 1.4 Áudio Procedural Offline (`src/lib/forestAudio.ts`)
-- Motor sintetizado 100% em **Web Audio API** (zero arquivos externos ou requisições de rede):
-  - Paisagem sonora da Mata Atlântica (vento filtrado nas copas, pad harmônico pentatônico, cantos ocasionais de aves) que transita para pulso rítmico grave durante o confronto com o Guardião.
-  - Efeitos sincronizados: passos (cadência de caminhada vs. corrida), Pulso Espiritual, feixe mágico e impacto de conhecimento, contra-ataque do Guardião, coleta de Semente de Luz e despertar do Portal.
-  - Desbloqueio seguro na primeira interação do usuário (compatível com políticas de autoplay) + controles de volume e mudo (`M`) persistidos.
+| Módulo | Responsabilidade | Principais Recursos |
+|---|---|---|
+| `src/game/worldData.ts` | Layout semi-aberto e terreno analítico | `sampleTerrainHeight(x,z)` sincronizada 1:1 com Blender (`build_forest_v2.py`), `sampleSurfaceType`, 6 zonas (Clareira, Nascente Comprometida, Bosque dos Jacarandás, Mirante das Samambaias, Ruínas do Saber, Arena do Guardião, Santuário do Portal), 3 pistas ecológicas, 3 Marcos, 5 Sementes de Luz. |
+| `src/game/physicsSystem.ts` | Física determinística e colisões | Resolução iterativa em 3 passagens contra cilindros de obstáculos e limites do vale, cálculo de inclinação, recuperação automática anti-stuck (`recoverInvalidPosition`). |
+| `src/game/characterController.ts` | Controlador da Iara | Movimento relativo à câmera (`cameraYaw`), caminhada (`4,35 m/s`), corrida (`7,25 m/s`), aceleração/desaceleração suaves, rotação por menor arco, **salto** com gravidade (`-22,5 m/s²`), *coyote time* (`0,12s`), *jump buffer* (`0,12s`), **esquiva** com **invulnerabilidade (`0,36s` i-frames)** e consumo/regeneração de vigor, passos sincronizados à distância real no solo (zero foot sliding). |
+| `src/game/cameraController.ts` | Câmera livre 360° em 3ª pessoa | Rotação horizontal 360° irrestrita + pitch limitado `[-0,20, +0,90]`, mouse drag + pointer lock opcional + scroll zoom + toque + **Gamepad API**, ray-march de anti-oclusão contra solo/troncos, recentragem (`R`), **Lock-On opcional no Guardião (`Tab`)**, sensibilidade configurável e `reducedMotion`. |
+| `src/game/combatEngine.ts` | Motor de combate 3D em tempo real | Combo de 3 golpes com cajado (setor hitbox frontal), habilidade mágica *Pulso das Águas* (`Q`/Clique Dir.), detecção de impacto hitbox/hurtbox, i-frames com recompensa de Esquiva Perfeita, ondas sísmicas puláveis, hitstop sutil e recuperação limpa após derrota. |
+| `src/game/guardianAI.ts` | IA autônoma de 2 Fases do Guardião | Máquina de estados (`Rest`, `Awaken`, `Alert`, `Move`, `Windup`, `AttackMelee`, `AttackMagic`, `AttackAoE`, `Defend`, `Hit`, `Recover`, `PhaseChange`, `Purify`). **Fase 2 (≤50% HP)** altera de fato o comportamento: +35% velocidade, telégrafos mais rápidos, leque de 3 projéteis, **Onda Sísmica AoE pulável** e **Escudo de Corrupção** quebrável pelo *Pulso das Águas*! |
+| `src/game/companionAI.ts` | IA contextual do Beija-luz | Modos `Hover`, `Guide` (orbita pistas/POIs próximos), `Alert` (avisa telégrafos e escudo), `Dart`, `MagicAssist` (mergulha com Iara no Pulso das Águas) e `Celebrate`. |
+| `src/game/learningSystem.ts` | Aprendizagem integrada à jogabilidade | Investigar 3 pistas ambientais → restaurar a Nascente → **desbloquear o Pulso das Águas** + revelar vulnerabilidade do Guardião; 3 Marcos do Saber opcionais ampliam Vida/Energia máxima; 5 Sementes de Luz ampliam dano mágico (+10% cada). |
+| `src/game/graphicsProfiles.ts` | 3 Perfis Gráficos (NC-006) | `Econômico` (sem sombras, fallback leve), `Equilibrado` (**PBR `MeshStandardMaterial` preservado + `PCFSoftShadowMap 1024px`**), `Cinematográfico` (**PBR completo + `PCFSoftShadowMap 2048px` + sunbeams + 100% flora/partículas**). |
+| `src/game/animationController.ts` | Máquina de animações | `crossFadeTo` suave com política automática de loop/clamp para os **36 clipes** (14 Iara + 14 Guardião + 6 Beija-luz + Shrine/Relic). |
 
-### 1.5 Persistência Versionada e Diário (`src/lib/progressRepository.ts`)
-- Interface `ProgressRepository` com implementação `LocalStorageProgressRepository` (schema v2) mantendo retrocompatibilidade integral com `terravox.last-player`, `terravox.profile.*` e `terravox.route.*`.
-- Recuperação segura contra JSON corrompido, persistência de configurações (`audioMuted`, `masterVolume`, `lowQuality`, `reducedMotion`, `showMetrics`), **Diário da Floresta** (5 Sementes de Luz + saberes aprendidos + melhor sequência) e reinício de progresso com confirmação explícita no Passaporte.
+## 3. Reconstrução Artística 3D & Pipeline PBR CC0 (Resolução de NC-001 e NC-002)
 
-### 1.6 Otimização de Bundle e Empacotamento Offline (`vite.config.ts`, `scripts/build-offline-package.mjs`)
-- Separação de chunks de produção (`index` ~173 KB, `r3f` ~429 KB, `three` ~734 KB, `server.cjs` ~21 KB).
-- Script `npm run package:offline` produz `offline-preview/` e `dist-package/terravox-floresta-brasil-offline.zip` com `INICIAR_TERRAVOX.cmd` (Windows), `INICIAR_TERRAVOX.sh` (Linux/macOS), `VERSAO.txt`, `MANUAL-INSTALACAO.md`, `dist/` e `node_modules` de produção 100% offline.
+- **Pipeline Blender 4.0.2 (`art/v2/`):** Todos os 8 GLBs principais foram reconstruídos com scripts reprodutíveis e arquivos-fonte `.blend` em `art/v2/sources/`, integrando **7 conjuntos de texturas PBR 1K CC0-1.0** (Diffuse + Normal GL + Roughness) e **modelos naturais fotogramétricos CC0-1.0** do Poly Haven (`anthurium_botany_01`, `calathea_orbifolia_01`, `dead_tree_trunk`, `fern_02`, `pine_roots`).
+- **Orçamento poligonal da cena base:** `87.508 triângulos` (8 GLBs principais), mantendo teto leve para 60 FPS em hardware desktop dedicado.
+- **Limitação transparente (`BLK-003`):** Conforme `SPEC-ART-DIRECTION-V2.md`, a modelagem via Blender CLI headless + PBR CC0 eliminou integralmente o aspecto de "boneco modular/robô" da entrega anterior e entregou rigging de 28/24/10 ossos com 36 animações, mas micro-escultura facial artística feita à mão em GUI (ZBrush/Blender Sculpt) continua disponível como etapa opcional sobre os `.blend` fonte após o GATE 02.
+
+## 4. Persistência Schema v3 e Regra de Recompensas (Resolução de NC-010)
+
+- `src/lib/progressRepository.ts` evoluiu para `PROGRESS_SCHEMA_VERSION = 3`, com migração automática de v2 → v3 (`lowQuality` → `graphicsProfile`), persistência do estado completo da aventura Brasil (`discoveredClues`, `springRestored`, `completedShrines`, `discoveredRelics`, `guardianPurified`, `portalAwakened`) e recuperação silenciosa de JSON corrompido.
+- **Resolução definitiva da NC-010:** Todo novo perfil inicia com `coins = 10` (`emptyProfile()` em `src/App.tsx`). A conclusão idempotente da Floresta do Brasil concede **`+150 XP` e `+40 moedas`** uma única vez, resultando em saldo final exato de **`150 XP` e `50 moedas`**.
+
+## 5. Empacotamento e Distribuição Offline (Resolução de NC-009)
+
+- `scripts/build-offline-package.mjs` produz os 3 pacotes oficiais:
+  1. `TerraVox-Windows.zip` — **autocontido com runtime oficial portátil `Node.js v22.14.0` (MIT) embutido em `runtime\node.exe`** (zero instalação manual no Windows!).
+  2. `TerraVox-Offline.zip` — pacote multiplataforma (Windows/Linux/macOS).
+  3. `TerraVox-Source.zip` — snapshot completo do código-fonte.
+- Os pacotes são publicados como anexos de **Release de Homologação (Prerelease)** no GitHub para download direto pelo Product Owner (sem publicar em produção nem alterar `main`/`develop`).

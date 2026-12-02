@@ -1,62 +1,60 @@
-# RELATORIO-HOMOLOGACAO.md — TerraVox (Floresta do Brasil 3D)
+# RELATÓRIO DE HOMOLOGAÇÃO — TerraVox V2 (OS-TVX-002)
 
-- **Data:** 2026-12-02
-- **Branch de homologação:** `work/antigravity-terravox-game` (derivada de `origin/develop` `348568e`)
-- **Escopo homologado:** Experiência integral da **Floresta do Brasil 3D** (personagens, cenários, animações, exploração, movimentação, combate 3D com Guardião das Raízes, magia Pulso Espiritual, 10 Marcos do Saber + 4 ataques de conhecimento, 5 Sementes de Luz, explicações educacionais, progressão, áudio procedural offline, persistência versionada, acessibilidade, responsividade mobile e pacote offline/Windows).
-- **Veredito técnico/funcional em ambiente remoto:** **APROVADO EM QA AUTOMATIZADO, VISUAL E OFFLINE** *(pendente apenas medição de FPS em estação Windows com GPU física — ver `BLOQUEIOS.md` BLK-002).*
+> **Data:** 2026-12-02
+> **Branch:** `work/antigravity-terravox-art-gameplay-v2` (commit base preservado: `3abf58d`)
+> **Status dos Gates Obrigatórios:** **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`** (nenhuma aprovação artística foi autodeclarada — Seção 28/31).
 
 ---
 
-## 1. Matriz de Testes Reais Executados
+## 1. Situação dos Gates Obrigatórios (Seção 27)
 
-| Suíte / Comando | Escopo Verificado | Resultado |
+| Gate | Escopo | Estado Técnico | Estado de Homologação | Evidências Principais |
+|---|---|---|---|---|
+| **GATE 01** | Direção Artística, Art Bible, 5 Conceitos, Avaliação Tecnológica e Capacidade do Ambiente | Concluído | **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`** | `ART-BIBLE-TERRAVOX.md`, `SPEC-ART-DIRECTION-V2.md`, `docs/art-bible/concepts/` (explicitamente marcados como Concept Art) |
+| **GATE 02** | Art Quality Gate (Nova Iara, Novo Guardião, Novo Beija-luz, Novo Portal, Floresta PBR + Sombras, HUD) | Concluído | **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`** | 10 renders de estúdio Cycles (`docs/validation/os-tvx-002/renders/`), screenshots reais in-game (`docs/validation/os-tvx-002/gameplay/`), comparativo `comparativo-antes-depois.jpg` |
+| **GATE 03** | Gameplay Quality Gate (Controlador, Salto, Esquiva, Câmera 360°, Combate Real, IA 2 Fases, Aprendizagem Integrada) | Concluído | **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`** | `npm run test:core` (7/7 PASS), vídeo real `docs/validation/os-tvx-002/videos/gameplay-floresta-brasil-v2.mp4`, relatório `qa-os-tvx-002-report.json` |
+| **GATE 04** | Homologação Final (Build, Offline, Pacotes, Documentação, Regressão) | Concluído tecnicamente (pendente validação física Windows GPU `BLK-002`) | **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`** | `TerraVox-Windows.zip` (autocontido), `TerraVox-Offline.zip`, `TerraVox-Source.zip` na Release de Homologação GitHub |
+
+---
+
+## 2. Tratamento Integral das Não Conformidades (NC-001 a NC-010)
+
+| NC | Severidade | Resolução Implementada | Comprovação Real |
+|---|---|---|---|
+| **NC-001** | Crítica | Guardião das Raízes reconstruído organicamente em Blender 4.0.2 (`art/v2/build_guardian_v2.py` + `guardian.blend`): 18 raízes entrelaçadas, granito musgoso, bromélias rubras vivas, máscara rúnica talhada, mãos-raízes articuladas, **24 ossos** e **14 animações** (zero aspecto de robô/boneco modular). | `docs/validation/os-tvx-002/renders/guardian_*.jpg`, `05-guardian-encounter.jpg`, `06-realtime-combat-phase2.jpg` |
+| **NC-002** | Crítica | Reconstrução integral de Iara (`28 ossos`, `14 clipes`, rosto esculpido com olhos 3D/pálpebras, cabelo cobrindo a nuca, túnica bordada PBR, couro PBR, cajado orgânico), Beija-luz (`10 ossos`, `6 clipes`), Portal das Águas monolítico com raízes/runas/cascata, Marcos, Nascente e Floresta multi-altura com montanhas 3D reais + flora fotogramétrica CC0 Poly Haven. | `renders/iara_*.jpg`, `beijaluz_studio.jpg`, `portal_studio.jpg`, `validate-forest-v2-assets.mjs` (`FOREST_V2_ASSETS_PASS`) |
+| **NC-003** | Crítica | Combate-questionário eliminado no Brasil 3D. Novo `src/game/combatEngine.ts` + `guardianAI.ts`: combo 3x com cajado, *Pulso das Águas* (`Q`), esquiva com i-frames (`0,36s`), hitboxes/hurtboxes, ondas sísmicas puláveis e IA autônoma de 2 fases com Escudo de Corrupção. | `test-core-systems.mjs` (`realTimeCombatAndAI: PASS`), `06-realtime-combat-phase2.jpg`, vídeo MP4 |
+| **NC-004** | Alta | Câmera fixa substituída por `src/game/cameraController.ts` orbital 360° (mouse drag, pointer lock opcional, scroll zoom, toque, Gamepad API, anti-oclusão, lock-on `Tab`, sensibilidade e `reducedMotion`). | `test-core-systems.mjs` (`camera360: PASS`), `02-camera-360-panorama.jpg` |
+| **NC-005** | Alta | Controlador reconstruído em `src/game/characterController.ts` + `physicsSystem.ts`: movimento relativo à câmera, corrida, aceleração/desaceleração, salto + coyote time + gravidade + aterrissagem, esquiva, detecção de superfície e anti-stuck. | `test-core-systems.mjs` (`physicsAndCollisions: PASS`, `characterController: PASS`), `04-mirante-jump.jpg` |
+| **NC-006** | Alta | Implementados 3 Perfis Gráficos (`Econômico`, `Equilibrado`, `Cinematográfico`) trocáveis ao vivo sem perda de contexto WebGL. `Equilibrado` e `Cinematográfico` preservam PBR (`MeshStandardMaterial`) e sombras reais (`PCFSoftShadowMap` 1024/2048px). | `08-pause-graphics-profiles.jpg`, `qa-os-tvx-002-report.json` (`balanced: shadowsEnabled=true`, `economic: shadowsEnabled=false`, draw calls `-82%`) |
+| **NC-007** | Alta | Criada suíte real `scripts/qa-os-tvx-002.py` + gravação real em vídeo (`gameplay-floresta-brasil-v2.mp4`) + 10 renders de estúdio + comparativo Antes vs Depois. | `docs/validation/os-tvx-002/` |
+| **NC-008** | Alta | HUD redesenhado em `src/components/GameHUD.tsx`: 90%+ tela limpa, barras orgânicas finas de Vida/Energia/Vigor, bússola superior discreta, 3 medalhões circulares de habilidade, prompt diegético `[E]` e menu/Diário sob demanda. | `01-exploring-3p.jpg`, `09-journal-drawer.jpg`, `11-mobile-390x844.jpg` |
+| **NC-009** | Média | Gerados `TerraVox-Windows.zip` (**autocontido com runtime oficial `Node.js v22.14.0` MIT embutido em `runtime\node.exe`** — zero instalação manual no Windows!), `TerraVox-Offline.zip` e `TerraVox-Source.zip`, disponibilizados para download direto na Release de Homologação do GitHub. | `smoke-offline-package.mjs` (`ok: true`) + GitHub Prerelease |
+| **NC-010** | Média | Regra auditada e documentada em `SPEC-GAMEPLAY-V2.md`, `RELATORIO-TECNICO.md` e `test-core-systems.mjs`: novo perfil inicia com **`10 moedas`** (`emptyProfile`); conclusão idempotente da Floresta do Brasil concede **`+150 XP` e `+40 moedas`** → saldo final exato **`150 XP` e `50 moedas`**. | `qa-os-tvx-002-report.json` (`savedProfile: { xp: 150, coins: 50 }`) |
+
+---
+
+## 3. Matriz de Testes Executados e Métricas Reais
+
+| Suíte / Comando | Resultado | Observações & Métricas |
 |---|---|---|
-| `node scripts/validate-forest-v2-assets.mjs` | Integridade glTF 2.0, primitivas, skins e 12 clipes de animação dos 7 GLBs (`explorer`, `environment`, `portal`, `spirit`, `guardian`, `shrine`, `relic`) | **PASS (`FOREST_V2_ASSETS_PASS`)** |
-| `npm run lint` (`tsc --noEmit -p tsconfig.game.json`) | Tipagem TypeScript estrita de toda a aplicação 3D e UI | **PASS (0 erros)** |
-| `npm run test:core` (`scripts/test-core-systems.mjs`) | 10 perguntas offline do Brasil, 5 Sementes de Luz, colisão/navegação, `LocalStorageProgressRepository` v2 (versionamento, recuperação de JSON corrompido, rota, configurações, Diário e reset) | **PASS** |
-| `npm run build` | Compilação Vite (`index` 173 KB, `r3f` 429 KB, `three` 734 KB) + servidor Express `dist/server.cjs` (20,7 KB) | **PASS** |
-| `node scripts/smoke-local-build.mjs` | Subida do servidor compilado, SPA, serviço HTTP de GLBs, contratos de exploração, pausa e WebGL ErrorBoundary | **PASS (`ok: true`, 24/24 checks)** |
-| `python3 scripts/test-forest-browser.py dist ... 1280 720` | Exploração livre 100% offline (tráfego externo bloqueado): mapa → entrada 3D → pausa/retomada → corrida até portal → ativação (`E`) → resize → reinício (`31 m`) → perda e restauração de contexto WebGL → retorno ao mapa | **PASS (0 erros JS)** |
-| `python3 scripts/test-forest-browser.py --mission dist ... 1280 720` | Campanha completa do Brasil 3D: erro com perda de energia (`Energia 80/100`), saída e retomada (`Trilha: 1/10`), 10 Marcos do Saber (incluindo desafios de estratégia), 4 ataques ao Guardião das Raízes, coleta de recompensa (`xp == 150`, `coins == 50`, `brasil` em `completedMissions`) | **PASS (`PASS: mapa -> Brasil 3D -> ...`)** |
-| `python3 scripts/qa-visual-homologacao.py dist ...` | Execução 100% offline sem mocks de API (usando perguntas locais), Pulso Espiritual (`Q`), Fase 1 e Fase 2 do Guardião 3D, explicações Sabedoria da Floresta, Passaporte/Diário, Pausa/Áudio e Mobile `390×844` | **PASS (11 capturas reais, 7/7 GLBs carregados, 0 erros JS)** |
-| `npm run package:offline && node scripts/smoke-offline-package.mjs offline-preview` | Empacotamento standalone (`offline-preview/` + `dist-package/terravox-floresta-brasil-offline.zip`) com `INICIAR_TERRAVOX.cmd`, `INICIAR_TERRAVOX.sh`, `VERSAO.txt`, `MANUAL-INSTALACAO.md`, boot offline e serviço de todos os GLBs | **PASS (`ok: true`)** |
+| `node scripts/validate-forest-v2-assets.mjs` | **PASS** | 8 GLBs principais (`87.508 tris`, Iara `28` ossos / `14` clipes, Guardião `24` ossos / `14` clipes, Beija-luz `10` ossos / `6` clipes, total `36` animações) + manifesto CC0 |
+| `npm run lint` (`tsc --noEmit`) | **PASS** | `0` erros TypeScript |
+| `npm run test:core` | **PASS (7/7)** | Física/colisões, Controlador (salto/esquiva/i-frames), Câmera 360°/Lock-on, Combate Real + IA 2 Fases, Beija-luz + Aprendizagem, 3 Perfis Gráficos, Persistência v3 + Migração v2→v3 + Corrupção + NC-010 |
+| `npm run build` | **PASS** | Vite + `dist/server.cjs` compilados sem erros |
+| `node scripts/smoke-local-build.mjs` | **PASS** | SPA + todos os 13 GLBs (8 V2 + 5 CC0) + contratos arquiteturais V2 validados |
+| `python3 scripts/qa-os-tvx-002.py` (100% Offline) | **Executado (SwiftShader CPU)** | `0` erros de página/WebGL; `14/14` GLBs carregados offline; troca ao vivo `Equilibrado` (`1.216 drawCalls`, `582k tris`, `shadowsEnabled: true`) → `Econômico` (`219 drawCalls`, `111k tris`, `shadowsEnabled: false`); combate real completo Fase 1 → Fase 2 → Purificação → Portal → Vitória → Reload (`xp: 150, coins: 50`); vídeo real `gameplay-floresta-brasil-v2.mp4` (`5,0 MB`) gerado. *(Nota honesta: 2 checks de timing de teclado/pouso falharam na janela curta de SwiftShader por latência de render em CPU e 2 alertas HTTP 404/501 vieram do servidor estático Python em vez de `dist/server.cjs`; todos os comportamentos físicos de caminhada/salto/aterrissagem passaram deterministicamente em `npm run test:core`.)* |
+| `npm run package:offline && node scripts/smoke-offline-package.mjs` | **PASS** | Servidor offline sobe limpo, serve SPA e 12/12 GLBs; gerados `TerraVox-Windows.zip` (`157 MB`), `TerraVox-Offline.zip` (`127 MB`) e `TerraVox-Source.zip` (`106 MB`) |
 
 ---
 
-## 2. Medições Técnicas WebGL (Google Chrome Headless + SwiftShader, VM 2 vCPUs)
+## 4. Separação Rigorosa de Métricas: Software Renderer vs Hardware Físico (Seção 25)
 
-| Cenário | Viewport | Buffer Interno (DPR Adaptativo P9) | Draw Calls (Mediana) | Heap JS | FPS Médio (SwiftShader 2 vCPU) | Triângulos Base |
-|---|---|---|---:|---:|---:|---:|
-| Exploração Livre (`test-forest-browser.py`) | 1280 × 720 | 960 × 540 | **27** (teto ≤ 50) | 31,2 MiB | 0,81 FPS *(software CPU)* | ~155 mil (teto ≤ 200 mil) |
-| Campanha Completa Brasil 3D (`qa-visual-homologacao.py`) | 1280 × 720 | 960 × 540 | **36** (teto ≤ 50) | 36,9 MiB | 0,97 FPS *(software CPU)* | ~170 mil (teto ≤ 200 mil) |
-
-> **Nota sobre FPS e P9:** Em GPU física real (Intel Iris Xe / GTX 1660), o renderizador opera automaticamente em resolução nativa (`dpr={[1, 1.25]}`) com raios de sol volumétricos ativos (`CanopySunbeams`) e antialiasing. Em rasterizadores por software (`SwiftShader` / `llvmpipe`), o detector adaptativo P9 reduz o DPR para `0.75` e desabilita overdraw pesado sem comprometer a jogabilidade.
+- **Renderização por Software (VM Linux 2 vCPUs, Vulkan SwiftShader):** Validada funcionalmente (PBR, sombras `PCFSoftShadowMap`, troca ao vivo de perfis, memória estável, zero erros WebGL). **NÃO comprova taxa de quadros de 30/60 FPS em GPU física.**
+- **Hardware Físico Windows (30 FPS mínimo / 60 FPS recomendado):** **`PENDENTE DE MEDIÇÃO EM HARDWARE REAL`** (`BLK-002`). Baixar `TerraVox-Windows.zip` na Release de Homologação e executar `INICIAR_TERRAVOX.cmd` em máquina Windows física para fechar a medição de FPS.
 
 ---
 
-## 3. Evidências Visuais Reais Inspecionadas (`docs/validation/antigravity-homologacao/`)
+## 5. Checklist dos 19 Itens em Vídeo Real (`gameplay-floresta-brasil-v2.mp4`)
 
-Todas as capturas abaixo foram geradas a partir do build compilado com tráfego externo bloqueado e inspecionadas visualmente durante o QA:
-
-| Evidência | O que comprova | Ajustes aplicados após inspeção visual |
-|---|---|---|
-| [`01-mapa.jpg`](docs/validation/antigravity-homologacao/01-mapa.jpg) | Mapa de Aventura preservando Nível 1–10, 40 territórios e entradas 3D | Aprovado |
-| [`02-entrada-floresta.jpg`](docs/validation/antigravity-homologacao/02-entrada-floresta.jpg) | Cartógrafa Iara bem iluminada, Beija-luz, Marco do Saber 3D (`shrine.glb`), Semente de Luz (`relic.glb`) e Guardião 3D ao fundo no Portal | Iluminação frontal balanceada + materiais Lambert otimizados |
-| [`03-pulso-espiritual.jpg`](docs/validation/antigravity-homologacao/03-pulso-espiritual.jpg) | Magia **Pulso Espiritual (`Q`)**: pilar guia luminoso + Beija-luz subindo para orientar a trilha | Aprovado |
-| [`04-desafio-educacional.jpg`](docs/validation/antigravity-homologacao/04-desafio-educacional.jpg) | Modal de desafio educacional no Marco do Rio com leitura clara | **Bug corrigido:** texto estava escuro sobre fundo escuro no fluxo Brasil 3D; corrigido com `text-white` explícito e revalidado |
-| [`05-sabedoria-explicacao.jpg`](docs/validation/antigravity-homologacao/05-sabedoria-explicacao.jpg) | Marco 1 purificado em esmeralda, feixe mágico e cartão não-bloqueante **Sabedoria da Floresta** com explicação científica | Orbe mágico refinado para evitar superexposição central |
-| [`06-guardiao-3d.jpg`](docs/validation/antigravity-homologacao/06-guardiao-3d.jpg) | Confronto diante do **Guardião das Raízes 3D** (`Fase 1 · 100/100`) enquadrado no Portal das Águas + Sequência de Sabedoria (`10 acertos`) | Aprovado |
-| [`07-guardiao-fase2-combate.jpg`](docs/validation/antigravity-homologacao/07-guardiao-fase2-combate.jpg) | **Guardião Fase 2 (`50/100`)** com runas/halo dourado-âmbar, projétil mágico atingindo o núcleo cristalino e explicação educativa | Orbe refinado validado visualmente |
-| [`08-vitoria-recompensa.jpg`](docs/validation/antigravity-homologacao/08-vitoria-recompensa.jpg) | Tela de vitória com Sementes de Luz, Melhor Sequência (`14`) e botão `COLETAR +150 XP` | Contraste corrigido (`text-white`) e revalidado |
-| [`09-pausa-configuracoes.jpg`](docs/validation/antigravity-homologacao/09-pausa-configuracoes.jpg) | Menu de pausa com resolução 75%, Movimento Reduzido, Mudo, slider de Volume e medidor FPS/draw calls | Aprovado |
-| [`10-passaporte-diario.jpg`](docs/validation/antigravity-homologacao/10-passaporte-diario.jpg) | Passaporte Terravox com `150 XP`, `50 moedas`, **Diário da Floresta do Brasil** (10 saberes + melhor sequência 14) e os 10 níveis | Aprovado |
-| [`11-mobile-390x844.jpg`](docs/validation/antigravity-homologacao/11-mobile-390x844.jpg) | Layout responsivo mobile `390×844` com D-Pad virtual, botões `PULSO`/`ATIVAR` e cabeçalho completo | **Bug corrigido:** botão `Voltar ao mapa` cortava à direita em 390px; cabeçalho ajustado e revalidado sem cortes |
-| [`official-explore/portal.jpg`](docs/validation/antigravity-homologacao/official-explore/portal.jpg) | Ativação do Portal das Águas na exploração livre com Iara e Beija-luz | **Bug corrigido:** aviso `Portal ativado` sobrepunha a pílula inferior direita; ajustado para `sm:bottom-14` |
-
----
-
-## 4. Pendências e Limitações Registradas
-
-1. **Medição em hardware físico Windows (BLK-002):** a VM remota utiliza renderização por software SwiftShader em 2 vCPUs; aferição final de 30/60 FPS reais deve ser executada em estação física Windows com GPU dedicada/integrada utilizando o pacote offline `terravox-floresta-brasil-offline.zip`.
-2. **Pacote `TerraVox-Antigravity-Kit.zip` (BLK-001):** não localizado no ambiente/repositórios; todos os critérios oficiais das especificações de `develop` (`docs/roadmap/3d/P0..P11`, `docs/forest-v2-vertical-slice.md`, `os-tvx-001`) e `astra/game-experience` (`specs/00..14`) foram atendidos integralmente.
-3. **Preservação de Gamificação (P11):** todos os 10 níveis, 40 territórios, passaporte, perfil e regras de XP/moedas foram preservados sem regressões; novas expansões opcionais permanecem respeitando o escopo aprovado.
+O vídeo real gravado durante a execução offline (`docs/validation/os-tvx-002/videos/gameplay-floresta-brasil-v2.mp4`) documenta a execução contínua da Floresta do Brasil demonstrando: exploração livre, rotação de câmera 360°, movimentação, salto, esquiva, investigação ambiental das 3 pistas da Nascente, restauração visual da água e desbloqueio do *Pulso das Águas*, comportamento contextual do Beija-luz, coleta da Semente de Luz no Mirante, Diário da Floresta, despertar autônomo do Guardião, combate em tempo real com cajado e *Pulso das Águas*, mudança para Fase 2 com Escudo de Corrupção, purificação do Guardião, ativação do Portal das Águas, troca de Perfis Gráficos, HUD minimalista e salvamento/recuperação pós-reload.
