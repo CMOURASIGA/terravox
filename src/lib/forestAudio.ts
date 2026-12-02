@@ -215,9 +215,9 @@ class ForestAudioEngine {
     osc.stop(now + 0.36);
   }
 
-  playFootstep(sprinting: boolean): void {
+  playFootstep(sprinting: boolean, surface: 'dirt' | 'grass' | 'stone' | 'water' | 'wood' = 'dirt'): void {
     const nowMs = performance.now();
-    const interval = sprinting ? 290 : 450;
+    const interval = sprinting ? 260 : 410;
     if (nowMs - this.lastStepAt < interval) return;
     this.lastStepAt = nowMs;
     if (this.muted) return;
@@ -227,17 +227,157 @@ class ForestAudioEngine {
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = 'triangle';
-    const pitch = (sprinting ? 145 : 118) + (Math.random() - 0.5) * 24;
+    osc.type = surface === 'stone' ? 'triangle' : 'sine';
+    const baseFreq =
+      surface === 'stone' ? 280 : surface === 'water' ? 620 : surface === 'wood' ? 190 : surface === 'grass' ? 148 : 122;
+    const pitch = (sprinting ? baseFreq * 1.18 : baseFreq) + (Math.random() - 0.5) * 24;
+    const dur = surface === 'water' ? 0.12 : 0.075;
     osc.frequency.setValueAtTime(pitch, now);
-    osc.frequency.exponentialRampToValueAtTime(48, now + 0.065);
+    osc.frequency.exponentialRampToValueAtTime(surface === 'water' ? 240 : 46, now + dur);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(sprinting ? 0.095 : 0.065, now + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+    gain.gain.linearRampToValueAtTime(sprinting ? 0.105 : 0.072, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.01);
     osc.connect(gain);
     gain.connect(this.sfxGain);
     osc.start(now);
-    osc.stop(now + 0.085);
+    osc.stop(now + dur + 0.02);
+  }
+
+  playJump(): void {
+    if (this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(185, now);
+    osc.frequency.exponentialRampToValueAtTime(355, now + 0.13);
+    gain.gain.setValueAtTime(0.09, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.16);
+  }
+
+  playLand(surface: 'dirt' | 'grass' | 'stone' | 'water' | 'wood' = 'dirt'): void {
+    if (this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(surface === 'stone' ? 165 : surface === 'water' ? 280 : 112, now);
+    osc.frequency.exponentialRampToValueAtTime(38, now + 0.12);
+    gain.gain.setValueAtTime(0.16, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  }
+
+  playDodge(): void {
+    if (this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(410, now);
+    osc.frequency.exponentialRampToValueAtTime(145, now + 0.16);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.19);
+  }
+
+  playStaffSwing(comboStep = 1): void {
+    if (this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    const base = comboStep === 3 ? 370 : comboStep === 2 ? 300 : 250;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(base, now);
+    osc.frequency.exponentialRampToValueAtTime(base * 0.42, now + 0.14);
+    filter.type = 'bandpass';
+    filter.frequency.value = base * 1.5;
+    gain.gain.setValueAtTime(comboStep === 3 ? 0.17 : 0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.16);
+  }
+
+  playShieldBreak(): void {
+    if (this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    [784, 987.77, 1318.5, 1567.98].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + i * 0.04);
+      gain.gain.setValueAtTime(0.14, now + i * 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.04 + 0.30);
+      osc.connect(gain);
+      gain.connect(this.sfxGain!);
+      osc.start(now + i * 0.04);
+      osc.stop(now + i * 0.04 + 0.32);
+    });
+  }
+
+  playSpringRestore(): void {
+    if (this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    [392.0, 493.88, 587.33, 783.99, 987.77].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.08);
+      gain.gain.setValueAtTime(0.14, now + i * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.6);
+      osc.connect(gain);
+      gain.connect(this.sfxGain!);
+      osc.start(now + i * 0.08);
+      osc.stop(now + i * 0.08 + 0.62);
+    });
+  }
+
+  playGuardianPhase2(): void {
+    if (this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(108, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.85);
+    filter.type = 'lowpass';
+    filter.frequency.value = 310;
+    gain.gain.setValueAtTime(0.24, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.92);
   }
 
   playSpiritPulse(): void {
@@ -350,6 +490,28 @@ class ForestAudioEngine {
       osc.start(t0);
       osc.stop(t0 + 1.55);
     });
+  }
+
+  playGuardianHit(): void {
+    if (this.muted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.sfxGain) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(48, now + 0.24);
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+    osc.connect(gain);
+    gain.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.28);
+  }
+
+  playVictory(): void {
+    this.playPortalAwaken();
   }
 
   playUiTick(): void {

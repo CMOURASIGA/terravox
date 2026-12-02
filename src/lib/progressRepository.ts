@@ -1,11 +1,14 @@
 import type { PlayerProfile } from '../types';
+import type { GraphicsProfileId } from '../game/types';
 
-export const PROGRESS_SCHEMA_VERSION = 2;
+export const PROGRESS_SCHEMA_VERSION = 3;
 
 export interface GameSettings {
   audioMuted: boolean;
   masterVolume: number;
   lowQuality: boolean;
+  graphicsProfile: GraphicsProfileId;
+  cameraSensitivity: number;
   reducedMotion: boolean;
   showMetrics: boolean;
 }
@@ -17,6 +20,15 @@ export interface LearningEntry {
   prompt: string;
   explanation: string;
   discoveredAt: string;
+}
+
+export interface BrazilAdventureState {
+  discoveredClues: string[];
+  springRestored: boolean;
+  completedShrines: string[];
+  discoveredRelics: string[];
+  guardianPurified: boolean;
+  portalAwakened: boolean;
 }
 
 export interface BrazilJournal {
@@ -46,16 +58,21 @@ export interface ProgressRepository {
   saveSettings(settings: GameSettings): void;
   loadJournal(playerName: string): BrazilJournal;
   saveJournal(playerName: string, journal: BrazilJournal): void;
+  loadBrazilAdventure(playerName: string): BrazilAdventureState;
+  saveBrazilAdventure(playerName: string, state: BrazilAdventureState): void;
+  clearBrazilAdventure(playerName: string): void;
 }
 
 const LAST_PLAYER_KEY = 'terravox.last-player';
-const SETTINGS_KEY = 'terravox.settings.v2';
+const SETTINGS_KEY_V2 = 'terravox.settings.v2';
+const SETTINGS_KEY = 'terravox.settings.v3';
 const META_VERSION_KEY = 'terravox.schema-version';
 
 const profileKey = (name: string) => `terravox.profile.${name.trim().toLowerCase()}`;
 const routeKey = (name: string, territoryId: string) =>
   `terravox.route.${name.trim().toLowerCase()}.${territoryId}`;
 const journalKey = (name: string) => `terravox.journal.v2.${name.trim().toLowerCase()}`;
+const brazilAdvKey = (name: string) => `terravox.brazil-adventure.v3.${name.trim().toLowerCase()}`;
 
 export function defaultSettings(): GameSettings {
   const prefersReduced =
@@ -66,6 +83,8 @@ export function defaultSettings(): GameSettings {
     audioMuted: false,
     masterVolume: 0.65,
     lowQuality: false,
+    graphicsProfile: 'balanced',
+    cameraSensitivity: 1.0,
     reducedMotion: prefersReduced,
     showMetrics: false,
   };
@@ -81,6 +100,17 @@ export function emptyJournal(): BrazilJournal {
   };
 }
 
+export function emptyBrazilAdventure(): BrazilAdventureState {
+  return {
+    discoveredClues: [],
+    springRestored: false,
+    completedShrines: [],
+    discoveredRelics: [],
+    guardianPurified: false,
+    portalAwakened: false,
+  };
+}
+
 function safeParse<T>(raw: string | null): T | null {
   if (!raw) return null;
   try {
@@ -89,6 +119,10 @@ function safeParse<T>(raw: string | null): T | null {
   } catch {
     return null;
   }
+}
+
+function isValidProfileId(val: unknown): val is GraphicsProfileId {
+  return val === 'economic' || val === 'balanced' || val === 'cinematic';
 }
 
 export class LocalStorageProgressRepository implements ProgressRepository {
@@ -100,10 +134,25 @@ export class LocalStorageProgressRepository implements ProgressRepository {
     try {
       const current = Number(localStorage.getItem(META_VERSION_KEY) || '1');
       if (current < PROGRESS_SCHEMA_VERSION) {
+        // Migra configuracoes v2 -> v3 preservando preferencias do jogador
+        const legacyRaw = localStorage.getItem(SETTINGS_KEY_V2);
+        const v3Raw = localStorage.getItem(SETTINGS_KEY);
+        if (legacyRaw && !v3Raw) {
+          const legacy = safeParse<Partial<GameSettings>>(legacyRaw);
+          if (legacy) {
+            const migrated: GameSettings = {
+              ...defaultSettings(),
+              ...legacy,
+              graphicsProfile: legacy.lowQuality ? 'economic' : 'balanced',
+              cameraSensitivity: 1.0,
+            };
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(migrated));
+          }
+        }
         localStorage.setItem(META_VERSION_KEY, String(PROGRESS_SCHEMA_VERSION));
       }
     } catch {
-      // Ignore storage quota or restricted-context errors cleanly.
+      // Ignora erros de quota ou contexto restrito.
     }
   }
 
@@ -124,7 +173,13 @@ export class LocalStorageProgressRepository implements ProgressRepository {
   loadProfile(name: string): Partial<PlayerProfile> | null {
     if (!name.trim()) return null;
     try {
-      return safeParse<Partial<PlayerProfile>>(localStorage.getItem(profileKey(name)));
+      const raw = localStorage.getItem(profileKey(name));
+      const parsed = safeParse<Partial<PlayerProfile>>(raw);
+      if (raw && !parsed) {
+        localStorage.removeItem(profileKey(name));
+        return null;
+      }
+      return parsed;
     } catch {
       return null;
     }
@@ -145,9 +200,7 @@ export class LocalStorageProgressRepository implements ProgressRepository {
   clearLastPlayer(): void {
     try {
       localStorage.removeItem(LAST_PLAYER_KEY);
-    } catch {
-      // Ignore storage errors.
-    }
+    } catch {}
   }
 
   resetProfile(name: string): void {
@@ -156,6 +209,7 @@ export class LocalStorageProgressRepository implements ProgressRepository {
     try {
       localStorage.removeItem(profileKey(normalized));
       localStorage.removeItem(journalKey(normalized));
+      localStorage.removeItem(brazilAdvKey(normalized));
       const prefix = `terravox.route.${normalized}.`;
       const keysToRemove: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {
@@ -163,9 +217,7 @@ export class LocalStorageProgressRepository implements ProgressRepository {
         if (k && k.startsWith(prefix)) keysToRemove.push(k);
       }
       for (const k of keysToRemove) localStorage.removeItem(k);
-    } catch {
-      // Ignore storage errors.
-    }
+    } catch {}
   }
 
   loadRoute(playerName: string, territoryId: string): RouteProgress {
@@ -184,31 +236,38 @@ export class LocalStorageProgressRepository implements ProgressRepository {
   saveRoute(playerName: string, territoryId: string, route: RouteProgress): void {
     try {
       localStorage.setItem(routeKey(playerName, territoryId), JSON.stringify(route));
-    } catch {
-      // Ignore storage errors.
-    }
+    } catch {}
   }
 
   clearRoute(playerName: string, territoryId: string): void {
     try {
       localStorage.removeItem(routeKey(playerName, territoryId));
-    } catch {
-      // Ignore storage errors.
-    }
+    } catch {}
   }
 
   loadSettings(): GameSettings {
     const defaults = defaultSettings();
     try {
-      const parsed = safeParse<Partial<GameSettings>>(localStorage.getItem(SETTINGS_KEY));
+      const raw = localStorage.getItem(SETTINGS_KEY) || localStorage.getItem(SETTINGS_KEY_V2);
+      const parsed = safeParse<Partial<GameSettings>>(raw);
       if (!parsed) return defaults;
+      const profile: GraphicsProfileId = isValidProfileId(parsed.graphicsProfile)
+        ? parsed.graphicsProfile
+        : parsed.lowQuality
+          ? 'economic'
+          : defaults.graphicsProfile;
       return {
         audioMuted: typeof parsed.audioMuted === 'boolean' ? parsed.audioMuted : defaults.audioMuted,
         masterVolume:
           typeof parsed.masterVolume === 'number' && Number.isFinite(parsed.masterVolume)
             ? Math.max(0, Math.min(1, parsed.masterVolume))
             : defaults.masterVolume,
-        lowQuality: typeof parsed.lowQuality === 'boolean' ? parsed.lowQuality : defaults.lowQuality,
+        lowQuality: profile === 'economic',
+        graphicsProfile: profile,
+        cameraSensitivity:
+          typeof parsed.cameraSensitivity === 'number' && Number.isFinite(parsed.cameraSensitivity)
+            ? Math.max(0.4, Math.min(2.2, parsed.cameraSensitivity))
+            : defaults.cameraSensitivity,
         reducedMotion: typeof parsed.reducedMotion === 'boolean' ? parsed.reducedMotion : defaults.reducedMotion,
         showMetrics: typeof parsed.showMetrics === 'boolean' ? parsed.showMetrics : defaults.showMetrics,
       };
@@ -219,10 +278,12 @@ export class LocalStorageProgressRepository implements ProgressRepository {
 
   saveSettings(settings: GameSettings): void {
     try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-    } catch {
-      // Ignore storage errors.
-    }
+      const normalized: GameSettings = {
+        ...settings,
+        lowQuality: settings.graphicsProfile === 'economic',
+      };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(normalized));
+    } catch {}
   }
 
   loadJournal(playerName: string): BrazilJournal {
@@ -238,7 +299,7 @@ export class LocalStorageProgressRepository implements ProgressRepository {
         learnedEntries: Array.isArray(parsed.learnedEntries)
           ? parsed.learnedEntries.filter(
               (entry): entry is LearningEntry =>
-                Boolean(entry && typeof entry.id === 'string' && typeof entry.explanation === 'string'),
+                Boolean(entry && typeof entry.id === 'string' && typeof entry.explanation === 'string')
             )
           : [],
         bestStreak: typeof parsed.bestStreak === 'number' ? parsed.bestStreak : 0,
@@ -254,9 +315,51 @@ export class LocalStorageProgressRepository implements ProgressRepository {
     if (!playerName.trim()) return;
     try {
       localStorage.setItem(journalKey(playerName), JSON.stringify(journal));
+    } catch {}
+  }
+
+  loadBrazilAdventure(playerName: string): BrazilAdventureState {
+    const base = emptyBrazilAdventure();
+    if (!playerName.trim()) return base;
+    try {
+      const raw = localStorage.getItem(brazilAdvKey(playerName));
+      const parsed = safeParse<Partial<BrazilAdventureState>>(raw);
+      if (raw && !parsed) {
+        localStorage.removeItem(brazilAdvKey(playerName));
+        return base;
+      }
+      if (!parsed) return base;
+      return {
+        discoveredClues: Array.isArray(parsed.discoveredClues)
+          ? parsed.discoveredClues.filter((s): s is string => typeof s === 'string')
+          : [],
+        springRestored: Boolean(parsed.springRestored),
+        completedShrines: Array.isArray(parsed.completedShrines)
+          ? parsed.completedShrines.filter((s): s is string => typeof s === 'string')
+          : [],
+        discoveredRelics: Array.isArray(parsed.discoveredRelics)
+          ? parsed.discoveredRelics.filter((s): s is string => typeof s === 'string')
+          : [],
+        guardianPurified: Boolean(parsed.guardianPurified),
+        portalAwakened: Boolean(parsed.portalAwakened),
+      };
     } catch {
-      // Ignore storage errors.
+      return base;
     }
+  }
+
+  saveBrazilAdventure(playerName: string, state: BrazilAdventureState): void {
+    if (!playerName.trim()) return;
+    try {
+      localStorage.setItem(brazilAdvKey(playerName), JSON.stringify(state));
+    } catch {}
+  }
+
+  clearBrazilAdventure(playerName: string): void {
+    if (!playerName.trim()) return;
+    try {
+      localStorage.removeItem(brazilAdvKey(playerName));
+    } catch {}
   }
 }
 

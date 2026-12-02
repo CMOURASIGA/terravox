@@ -1,694 +1,693 @@
-import { useAnimations, useGLTF, useTexture } from '@react-three/drei';
+import { MutableRefObject, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useAnimations, useGLTF } from '@react-three/drei';
+import * as THREE from 'three';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import type { GraphicsProfileConfig } from '../game/graphicsProfiles';
+import type { CharacterControllerState } from '../game/characterController';
+import type { GuardianState } from '../game/guardianAI';
+import type { CompanionState } from '../game/companionAI';
+import { CrossFadeState, playSmoothClip } from '../game/animationController';
 import {
-  Box3,
-  Color,
-  Group,
-  LoopOnce,
-  MathUtils,
-  Mesh,
-  MeshLambertMaterial,
-  MeshStandardMaterial,
-  SRGBColorSpace,
-  Vector3,
-} from 'three';
-import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
-import { PortalLight } from './PortalLight';
-import { paintForest } from '../lib/forestMaterials';
-import { forestHeight } from '../lib/forestNavigation';
-import { BRAZIL_FOREST_RELICS } from '../lib/brazilRelics';
-import type { ForestPosition } from './Forest3D';
-import type { CombatFxEvent } from './ForestMagicFX';
+  ECOLOGY_CLUES,
+  KNOWLEDGE_SHRINES,
+  PORTAL_POSITION,
+  SPRING_BASIN_POSITION,
+  WORLD_RELICS,
+  sampleTerrainHeight,
+} from '../game/worldData';
 
-/** Asset-driven scene. Requires licensed GLB files at the paths below. */
-export const FOREST_V2_ASSETS = {
+const ASSETS = {
   explorer: '/assets/forest-v2/explorer.glb',
-  environment: '/assets/forest-v2/environment.glb',
-  portal: '/assets/forest-v2/portal.glb',
-  spirit: '/assets/forest-v2/spirit.glb',
   guardian: '/assets/forest-v2/guardian.glb',
+  spirit: '/assets/forest-v2/spirit.glb',
+  portal: '/assets/forest-v2/portal.glb',
   shrine: '/assets/forest-v2/shrine.glb',
+  spring: '/assets/forest-v2/spring.glb',
   relic: '/assets/forest-v2/relic.glb',
-} as const;
-
-/** Reviewed CC0 nature assets from Poly Haven. Reuse loaded geometry through cloned scene graphs. */
-const NATURE = {
+  environment: '/assets/forest-v2/environment.glb',
   fern: '/assets/forest-v2/nature/fern_02.glb',
-  boulder: '/assets/forest-v2/nature/boulder_01.glb',
   moss: '/assets/forest-v2/nature/moss_01.glb',
   roots: '/assets/forest-v2/nature/pine_roots.glb',
+  anthurium: '/assets/forest-v2/cc0/anthurium_botany_01.glb',
+  calathea: '/assets/forest-v2/cc0/calathea_orbifolia_01.glb',
+  deadTrunk: '/assets/forest-v2/cc0/dead_tree_trunk.glb',
 } as const;
 
-export type GuardianAnimState = 'vigil' | 'battle' | 'telegraph' | 'hit' | 'purify';
+Object.values(ASSETS).forEach((url) => useGLTF.preload(url));
 
-/** Normalize source GLBs into world units. Poly Haven exports have different axes,
- * scales and origin offsets; copying raw scene scale made vegetation enormous.
- * This component is shared by both the playable and cinematic forests.
+/**
+ * Configura sombras e materiais respeitando o perfil grafico ativo (NC-006).
+ * Nos perfis Equilibrado e Cinematografico, preserva integralmente os materiais PBR
+ * (`MeshStandardMaterial` com NormalMap e RoughnessMap) e ativa sombras reais.
  */
-export function ForestNature() {
-  const fern = useGLTF(NATURE.fern);
-  const boulder = useGLTF(NATURE.boulder);
-  const moss = useGLTF(NATURE.moss);
-  const roots = useGLTF(NATURE.roots);
-  const items = useMemo(() => {
-    const source = [fern.scene, boulder.scene, moss.scene, roots.scene];
-    const targetHeights = [0.85, 0.9, 0.18, 1.2];
-    const prepared = source.map((scene, type) => {
-      const model = scene.clone(true);
-      model.updateMatrixWorld(true);
-      const bounds = new Box3().setFromObject(model);
-      const size = bounds.getSize(new Vector3());
-      const center = bounds.getCenter(new Vector3());
-      const maxDimension = Math.max(size.x, size.y, size.z);
-      if (!Number.isFinite(maxDimension) || maxDimension < 0.0001) return null;
-      const normalization = targetHeights[type] / maxDimension;
-      const anchor = new Group();
-      model.position.set(-center.x, -bounds.min.y, -center.z);
-      model.scale.setScalar(normalization);
-      model.position.multiplyScalar(normalization);
-      model.traverse((child) => {
-        if ('isMesh' in child && child.isMesh) {
-          const mesh = child as Mesh;
-          mesh.castShadow = type === 1 || type === 3;
-          mesh.receiveShadow = true;
-        }
-      });
-      anchor.add(model);
-      return anchor;
-    });
-    return Array.from({ length: 64 }, (_, i) => {
-      const type = i % 4;
-      const z = -30 + ((i * 7.31) % 43);
-      const side = i % 2 ? 1 : -1;
-      const distance = 6.4 + ((i * 1.93) % 15);
-      const x = side * distance;
-      const sourceModel = prepared[type];
-      if (!sourceModel) return null;
-      const object = sourceModel.clone(true);
-      const variation = 0.85 + (i % 5) * 0.075;
-      return {
-        id: i,
-        object,
-        position: [x, 0.02, z] as [number, number, number],
-        rotation: (i * 2.399963) % (Math.PI * 2),
-        scale: variation,
-      };
-    }).filter((item): item is NonNullable<typeof item> => item !== null);
-  }, [fern.scene, boulder.scene, moss.scene, roots.scene]);
-  return (
-    <group>
-      {items.map((item) => (
-        <primitive
-          key={item.id}
-          object={item.object}
-          position={item.position}
-          rotation={[0, item.rotation, 0]}
-          scale={item.scale}
-        />
-      ))}
-    </group>
-  );
-}
+function configureSceneForProfile(
+  root: THREE.Object3D,
+  profile: GraphicsProfileConfig,
+  castShadow: boolean,
+  receiveShadow: boolean
+): void {
+  root.traverse((node) => {
+    if (!(node as THREE.Mesh).isMesh) return;
+    const mesh = node as THREE.Mesh;
+    mesh.castShadow = profile.shadows && castShadow;
+    mesh.receiveShadow = profile.shadows && receiveShadow;
+    mesh.frustumCulled = true;
 
-/** Licensed stylized tree models replace procedural trees once the staging workflow
- * has committed all four GLBs. Geometry is centered and scaled to world units.
- */
-export function StylizedForestTrees() {
-  const trees = [
-    useGLTF('/assets/forest-v2/stylized/tree1.glb'),
-    useGLTF('/assets/forest-v2/stylized/tree2.glb'),
-    useGLTF('/assets/forest-v2/stylized/tree3.glb'),
-    useGLTF('/assets/forest-v2/stylized/bush.glb'),
-  ];
-  const instances = useMemo(() => {
-    const prepared = trees.map((asset, index) => {
-      const object = asset.scene.clone(true);
-      object.updateMatrixWorld(true);
-      const box = new Box3().setFromObject(object);
-      const dimensions = box.getSize(new Vector3());
-      const height = Math.max(dimensions.y, 0.001);
-      const scale = (index === 3 ? 1.5 : 9.5) / height;
-      const center = box.getCenter(new Vector3());
-      const anchor = new Group();
-      object.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
-      object.scale.setScalar(scale);
-      anchor.add(object);
-      object.traverse((child) => {
-        if ('isMesh' in child && child.isMesh) {
-          const mesh = child as Mesh;
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
-        }
-      });
-      return anchor;
-    });
-    return Array.from({ length: 74 }, (_, i) => {
-      const isBush = i % 5 === 0;
-      const index = isBush ? 3 : i % 3;
-      const side = i % 2 === 0 ? -1 : 1;
-      const z = -32 + ((i * 7.113) % 47);
-      const x = side * (isBush ? 6.6 + ((i * 2.3) % 12) : 9.2 + ((i * 1.71) % 18));
-      return {
-        object: prepared[index].clone(true),
-        position: [x, 0, z] as [number, number, number],
-        rotation: (i * 2.399963) % (Math.PI * 2),
-        scale: 0.78 + (i % 6) * 0.09,
-      };
-    });
-  }, [trees[0].scene, trees[1].scene, trees[2].scene, trees[3].scene]);
-  return (
-    <group>
-      {instances.map((item, i) => (
-        <primitive
-          key={i}
-          object={item.object}
-          position={item.position}
-          rotation={[0, item.rotation, 0]}
-          scale={item.scale}
-        />
-      ))}
-    </group>
-  );
-}
-
-export function AnimatedExplorer({ position, moving, sprinting, interacting }: ActorProps) {
-  const root = useRef<Group>(null);
-  const last = useRef(new Vector3(position.x, 0, position.z));
-  const { scene, animations } = useGLTF(FOREST_V2_ASSETS.explorer);
-  const model = useMemo(() => {
-    const rig = cloneSkeleton(scene);
-    rig.updateMatrixWorld(true);
-    const bounds = new Box3().setFromObject(rig);
-    const size = bounds.getSize(new Vector3());
-    const center = bounds.getCenter(new Vector3());
-    const height = Math.max(size.y, 0.001);
-    const scale = 2.2 / height;
-    const normalized = new Group();
-    rig.position.set(-center.x, -bounds.min.y, -center.z);
-    normalized.scale.setScalar(scale);
-    normalized.add(rig);
-    rig.traverse((child) => {
-      if ('isMesh' in child && child.isMesh) {
-        const mesh = child as Mesh;
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-        materials.forEach((mat) => {
-          if (mat instanceof MeshStandardMaterial) {
-            // Subtle warm lift so Iara's face and woven mantle stay readable in dappled forest shade
-            if (mat.name === 'Face') {
-              mat.roughness = 0.68;
-              mat.emissive = new Color('#24150d');
-              mat.emissiveIntensity = 0.22;
-            } else if (mat.name === 'Manto') {
-              mat.roughness = 0.78;
-              mat.emissive = new Color('#0e201b');
-              mat.emissiveIntensity = 0.14;
-            }
-          }
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    const processed = mats.map((m) => {
+      if (!m) return m;
+      if (!profile.preservePbrMaterials && (m as THREE.MeshStandardMaterial).isMeshStandardMaterial) {
+        const std = m as THREE.MeshStandardMaterial;
+        const lam = new THREE.MeshLambertMaterial({
+          color: std.color.clone(),
+          map: std.map,
+          emissive: std.emissive.clone(),
+          emissiveMap: std.emissiveMap,
+          emissiveIntensity: std.emissiveIntensity,
+          side: std.side,
+          transparent: std.transparent,
+          opacity: std.opacity,
+          alphaTest: std.alphaTest,
         });
+        return lam;
       }
+      if ((m as THREE.MeshStandardMaterial).isMeshStandardMaterial) {
+        const std = m as THREE.MeshStandardMaterial;
+        std.envMapIntensity = profile.id === 'cinematic' ? 1.15 : 0.95;
+        std.needsUpdate = true;
+      }
+      return m;
     });
-    return normalized;
-  }, [scene]);
-  const { actions } = useAnimations(animations, model);
-  useEffect(() => {
-    const selected = interacting
-      ? actions.Interact
-      : sprinting
-        ? actions.Run
-        : moving
-          ? actions.Walking
-          : actions.Idle;
-    if (!selected) return;
-    selected.enabled = true;
-    if (interacting) {
-      selected.setLoop(LoopOnce, 1);
-      selected.clampWhenFinished = true;
-    }
-    selected.reset().fadeIn(0.22).play();
-    return () => {
-      selected.fadeOut(0.22);
-    };
-  }, [actions, moving, sprinting, interacting]);
-  useFrame((_, delta) => {
-    if (!root.current) return;
-    const next = new Vector3(position.x, forestHeight(position.x, position.z), position.z);
-    const direction = next.clone().sub(last.current);
-    direction.y = 0;
-    if (direction.lengthSq() > 0.00001) {
-      const heading = Math.atan2(direction.x, direction.z);
-      const diff = Math.atan2(
-        Math.sin(heading - root.current.rotation.y),
-        Math.cos(heading - root.current.rotation.y),
-      );
-      root.current.rotation.y += diff * Math.min(1, delta * 9);
-    }
-    root.current.position.lerp(next, Math.min(1, delta * 12));
-    last.current.copy(next);
+    mesh.material = Array.isArray(mesh.material) ? processed : processed[0];
   });
-  return (
-    <group ref={root} position={[position.x, forestHeight(position.x, position.z), position.z]} rotation={[0, 0.48, 0]}>
-      <primitive object={model} />
-    </group>
-  );
 }
 
-function Companion({
-  position,
-  active,
-  guideTarget,
-  pulseBoost,
-  combatEvent,
+export function IaraCharacterV2({
+  playerRef,
+  profile,
 }: {
-  position: ForestPosition;
-  active: boolean;
-  guideTarget?: ForestPosition;
-  pulseBoost: number;
-  combatEvent?: CombatFxEvent | null;
+  playerRef: MutableRefObject<CharacterControllerState>;
+  profile: GraphicsProfileConfig;
 }) {
-  const { scene, animations } = useGLTF(FOREST_V2_ASSETS.spirit);
-  const root = useRef<Group>(null);
-  const model = useMemo(() => scene.clone(true), [scene]);
-  const { actions } = useAnimations(animations, model);
-  const diveTimer = useRef(0);
-  const lastEventId = useRef(0);
+  const gltf = useGLTF(ASSETS.explorer);
+  const groupRef = useRef<THREE.Group>(null);
+  const model = useMemo(() => {
+    const cloned = cloneSkinned(gltf.scene);
+    configureSceneForProfile(cloned, profile, true, true);
+    return cloned;
+  }, [gltf.scene, profile]);
+
+  const { actions } = useAnimations(gltf.animations, model);
+  const animState = useRef<CrossFadeState>({ currentName: '', currentAction: null });
 
   useEffect(() => {
-    const idle = actions.idle;
-    if (!idle) return;
-    idle.reset().play();
-    return () => {
-      idle.stop();
-    };
+    playSmoothClip(actions, animState.current, 'Idle', 0.1, 1.0);
   }, [actions]);
 
-  useFrame(({ clock }, delta) => {
-    if (!root.current) return;
-    if (combatEvent && combatEvent.id !== lastEventId.current) {
-      lastEventId.current = combatEvent.id;
-      if (combatEvent.kind === 'attack' || combatEvent.kind === 'purify') {
-        diveTimer.current = 1.1;
-      }
+  useFrame(() => {
+    const p = playerRef.current;
+    if (groupRef.current) {
+      groupRef.current.position.set(p.position.x, p.position.y, p.position.z);
+      // Modelo de Iara em Blender enfrenta -Y -> em glTF Y-up enfrenta +Z; facingYaw=atan2(vx,vz) alinha diretamente!
+      groupRef.current.rotation.y = p.facingYaw;
     }
-    if (diveTimer.current > 0) diveTimer.current = Math.max(0, diveTimer.current - delta);
-
-    const t = clock.elapsedTime;
-    const baseY = forestHeight(position.x, position.z);
-    let destX = position.x + 1.05 + Math.sin(t * 1.15) * 0.28;
-    let destY = baseY + 1.62 + Math.sin(t * 2.3) * 0.18;
-    let destZ = active ? -23.2 : position.z - 0.72 + Math.cos(t * 0.9) * 0.16;
-
-    // When Spirit Pulse is triggered, Beija-luz darts forward toward the next Shrine/Guardian to guide Iara!
-    if (pulseBoost > 0.25 && guideTarget) {
-      const toTargetX = guideTarget.x - position.x;
-      const toTargetZ = guideTarget.z - position.z;
-      const dist = Math.hypot(toTargetX, toTargetZ);
-      if (dist > 0.5) {
-        const lead = Math.min(3.4, dist * 0.45);
-        destX = position.x + (toTargetX / dist) * lead + Math.sin(t * 6) * 0.35;
-        destZ = position.z + (toTargetZ / dist) * lead;
-        destY = forestHeight(destX, destZ) + 2.0 + Math.sin(t * 5) * 0.25;
-      }
-    }
-
-    // Swoop forward during Knowledge Attack
-    if (diveTimer.current > 0 && combatEvent) {
-      const p = 1 - diveTimer.current / 1.1;
-      const arc = Math.sin(p * Math.PI);
-      destX = MathUtils.lerp(position.x + 0.9, combatEvent.to.x, arc * 0.72);
-      destZ = MathUtils.lerp(position.z - 0.6, combatEvent.to.z, arc * 0.72);
-      destY = forestHeight(destX, destZ) + 1.7 + arc * 1.0;
-    }
-
-    root.current.position.lerp(new Vector3(destX, destY, destZ), Math.min(1, delta * 3.8));
-    root.current.rotation.y = MathUtils.damp(
-      root.current.rotation.y,
-      (active ? 0 : -1.05) + Math.sin(t * 0.9) * 0.32,
-      3.5,
-      delta,
-    );
+    const desired = p.actionState;
+    const speedScale =
+      desired === 'Run'
+        ? Math.max(0.85, Math.min(1.45, p.horizontalSpeed / 6.8))
+        : desired === 'Walk'
+          ? Math.max(0.65, Math.min(1.3, p.horizontalSpeed / 4.0))
+          : 1.0;
+    playSmoothClip(actions, animState.current, desired, 0.14, speedScale);
   });
 
   return (
-    <group ref={root} position={[position.x + 1.05, forestHeight(position.x, position.z) + 1.62, position.z - 0.7]}>
-      <primitive object={model} />
-      <mesh scale={0.42 + pulseBoost * 0.25}>
-        <sphereGeometry args={[0.5, 10, 8]} />
-        <meshBasicMaterial color="#8cffea" transparent opacity={0.18 + pulseBoost * 0.16} depthWrite={false} />
-      </mesh>
-    </group>
-  );
-}
-
-/**
- * Original 3D Guardião das Raízes (guardian.glb) standing vigil before the Portal das Águas.
- * Plays Idle, Telegraph, Hit, and Purify animations and shifts emissive rune color by boss phase.
- */
-function ForestGuardian({
-  visible,
-  bossActive,
-  bossHp,
-  animState,
-  awake,
-}: {
-  visible: boolean;
-  bossActive: boolean;
-  bossHp: number;
-  animState: GuardianAnimState;
-  awake: boolean;
-}) {
-  const { scene, animations } = useGLTF(FOREST_V2_ASSETS.guardian);
-  const root = useRef<Group>(null);
-  const runeMatRef = useRef<MeshLambertMaterial | null>(null);
-
-  const model = useMemo(() => {
-    const rig = cloneSkeleton(scene);
-    rig.traverse((child) => {
-      if ('isMesh' in child && child.isMesh) {
-        const mesh = child as Mesh;
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        if (mesh.material instanceof MeshStandardMaterial) {
-          const orig = mesh.material;
-          const lambert = new MeshLambertMaterial({
-            color: orig.color,
-            vertexColors: orig.vertexColors,
-            emissive: orig.emissive,
-            emissiveIntensity: orig.name === 'Guardian_Runes' ? 2.2 : 0,
-          });
-          lambert.name = orig.name;
-          mesh.material = lambert;
-          if (orig.name === 'Guardian_Runes') {
-            runeMatRef.current = lambert;
-          }
-        }
-      }
-    });
-    return rig;
-  }, [scene]);
-
-  const { actions } = useAnimations(animations, model);
-
-  useEffect(() => {
-    if (!awake) return;
-    const clipName =
-      animState === 'telegraph'
-        ? 'Telegraph'
-        : animState === 'hit'
-          ? 'Hit'
-          : animState === 'purify'
-            ? 'Purify'
-            : 'Idle';
-    const action = actions[clipName] ?? actions.Idle;
-    if (!action) return;
-    action.enabled = true;
-    if (clipName === 'Hit' || clipName === 'Telegraph' || clipName === 'Purify') {
-      action.setLoop(LoopOnce, 1);
-      action.clampWhenFinished = clipName === 'Purify';
-    }
-    action.reset().fadeIn(0.2).play();
-    return () => {
-      action.fadeOut(0.2);
-    };
-  }, [actions, animState, awake]);
-
-  useFrame(({ clock }, delta) => {
-    if (!root.current) return;
-    const t = clock.elapsedTime;
-    const baseY = forestHeight(0, -22.4);
-    const scaleGoal = animState === 'purify' ? 0.01 : bossActive ? 1.04 : 0.86;
-    const nextScale = MathUtils.damp(root.current.scale.x, scaleGoal, 2.2, delta);
-    root.current.scale.setScalar(nextScale);
-    root.current.position.y = baseY + (bossActive ? 0.12 + Math.sin(t * 1.4) * 0.08 : 0.04);
-
-    if (runeMatRef.current) {
-      const phase2 = bossActive && bossHp <= 50 && bossHp > 0;
-      const targetColor =
-        animState === 'hit'
-          ? '#fff6cc'
-          : animState === 'telegraph'
-            ? '#ff4d38'
-            : animState === 'purify'
-              ? '#ffe47a'
-              : phase2
-                ? '#ff9338'
-                : '#46f5d4';
-      runeMatRef.current.emissive.lerp(new Color(targetColor), Math.min(1, delta * 5));
-      runeMatRef.current.color.lerp(new Color(targetColor), Math.min(1, delta * 5));
-      runeMatRef.current.emissiveIntensity =
-        animState === 'hit' ? 3.8 : animState === 'telegraph' ? 3.5 : phase2 ? 2.8 : 2.1;
-    }
-  });
-
-  if (!visible) return null;
-
-  return (
-    <group ref={root} position={[0, forestHeight(0, -22.4), -22.4]}>
+    <group ref={groupRef} name="Iara_V2">
       <primitive object={model} />
     </group>
   );
 }
 
-/**
- * Original 3D Marco do Saber (shrine.glb) replacing the raw primitive checkpoint marker.
- * Renders the active checkpoint shrine (golden beacon) and purified past shrines (serene emerald).
- */
-function KnowledgeShrineInstance({
-  position,
-  status,
-  pulseBoost,
+export function GuardianBossV2({
+  guardianRef,
+  profile,
 }: {
-  position: ForestPosition;
-  status: 'active' | 'purified';
-  pulseBoost: number;
+  guardianRef: MutableRefObject<GuardianState>;
+  profile: GraphicsProfileConfig;
 }) {
-  const { scene } = useGLTF(FOREST_V2_ASSETS.shrine);
-  const crystalMat = useRef<MeshLambertMaterial | null>(null);
-  const crystalObj = useRef<import('three').Object3D | null>(null);
+  const gltf = useGLTF(ASSETS.guardian);
+  const groupRef = useRef<THREE.Group>(null);
+  const shieldRef = useRef<THREE.Mesh>(null);
+  const heartMatRef = useRef<THREE.MeshStandardMaterial | THREE.MeshLambertMaterial | null>(null);
+  const maskMatRef = useRef<THREE.MeshStandardMaterial | THREE.MeshLambertMaterial | null>(null);
+
   const model = useMemo(() => {
-    const cloned = scene.clone(true);
-    cloned.traverse((child) => {
-      if (child.name === 'Cristal_do_Saber') {
-        crystalObj.current = child;
-      }
-      if ('isMesh' in child && child.isMesh) {
-        const mesh = child as Mesh;
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        if (mesh.material instanceof MeshStandardMaterial) {
-          const orig = mesh.material;
-          const lambert = new MeshLambertMaterial({
-            color: orig.color,
-            vertexColors: orig.vertexColors,
-            emissive: orig.emissive,
-            emissiveIntensity: orig.name === 'Shrine_Crystal' ? 2.4 : orig.name === 'Shrine_Gold' ? 0.9 : 0,
-          });
-          lambert.name = orig.name;
-          mesh.material = lambert;
-          if (orig.name === 'Shrine_Crystal') {
-            crystalMat.current = lambert;
-          }
-        }
+    const cloned = cloneSkinned(gltf.scene);
+    configureSceneForProfile(cloned, profile, true, true);
+    cloned.traverse((n) => {
+      if (!(n as THREE.Mesh).isMesh) return;
+      const mesh = n as THREE.Mesh;
+      const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+      if (mat && mat.name.includes('Heart')) {
+        const clonedMat = mat.clone();
+        mesh.material = clonedMat;
+        heartMatRef.current = clonedMat as THREE.MeshStandardMaterial;
+      } else if (mat && mat.name.includes('Mask')) {
+        const clonedMat = mat.clone();
+        mesh.material = clonedMat;
+        maskMatRef.current = clonedMat as THREE.MeshStandardMaterial;
       }
     });
     return cloned;
-  }, [scene]);
+  }, [gltf.scene, profile]);
 
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    if (crystalObj.current && status === 'active') {
-      crystalObj.current.position.y = 1.68 + Math.sin(t * 2.4) * 0.08;
-      crystalObj.current.rotation.y = t * 1.1;
+  const { actions } = useAnimations(gltf.animations, model);
+  const animState = useRef<CrossFadeState>({ currentName: '', currentAction: null });
+
+  useEffect(() => {
+    playSmoothClip(actions, animState.current, 'Rest', 0.1, 1.0);
+  }, [actions]);
+
+  useFrame((clockState) => {
+    const g = guardianRef.current;
+    const t = clockState.clock.elapsedTime;
+    if (groupRef.current) {
+      groupRef.current.position.set(g.position.x, g.position.y, g.position.z);
+      groupRef.current.rotation.y = g.facingYaw;
     }
-    if (!crystalMat.current) return;
-    if (status === 'active') {
-      crystalMat.current.color.set('#ffe284');
-      crystalMat.current.emissive.set('#ffba38');
-      crystalMat.current.emissiveIntensity = 2.2 + Math.sin(t * 3.2) * 0.55 + pulseBoost * 1.6;
-    } else {
-      crystalMat.current.color.set('#80ffe4');
-      crystalMat.current.emissive.set('#2ee0b8');
-      crystalMat.current.emissiveIntensity = 1.55;
+
+    playSmoothClip(actions, animState.current, g.state, 0.16, g.phase === 2 && g.state === 'Move' ? 1.32 : 1.0);
+
+    // Feedback visual de Fase 1 (Turquesa) / Fase 2 (Ambar-Brasa) / Vulneravel / Hit / Purificado (Esmeralda)
+    const targetEmissive = g.purified
+      ? new THREE.Color('#34d399')
+      : g.hitFlashTimer > 0
+        ? new THREE.Color('#ffffff')
+        : g.vulnerableTimer > 0
+          ? new THREE.Color('#38f6e8')
+          : g.phase === 2 || g.state === 'Windup'
+            ? new THREE.Color('#f97316')
+            : new THREE.Color('#2dd4bf');
+
+    const pulse = g.state === 'Windup' ? 2.4 + Math.sin(t * 18) * 0.9 : 1.35 + Math.sin(t * 3.2) * 0.28;
+    if (heartMatRef.current) {
+      heartMatRef.current.emissive.lerp(targetEmissive, 0.18);
+      heartMatRef.current.emissiveIntensity = pulse;
+    }
+    if (maskMatRef.current) {
+      maskMatRef.current.emissive.lerp(targetEmissive, 0.16);
+      maskMatRef.current.emissiveIntensity = g.purified ? 0.9 : pulse * 0.85;
+    }
+
+    if (shieldRef.current) {
+      shieldRef.current.visible = g.shieldActive && !g.purified;
+      if (shieldRef.current.visible) {
+        shieldRef.current.rotation.y = t * 1.1;
+        shieldRef.current.rotation.z = Math.sin(t * 1.7) * 0.12;
+        const sc = 1.0 + Math.sin(t * 6) * 0.04;
+        shieldRef.current.scale.setScalar(sc);
+      }
     }
   });
 
-  const y = forestHeight(position.x, position.z);
   return (
-    <group position={[position.x, y, position.z]} scale={status === 'active' ? 1.0 : 0.78}>
+    <group ref={groupRef} name="Guardian_V2">
+      <primitive object={model} />
+      {/* Escudo de Corrupcao da Fase 2 (estilhacado pelo Pulso das Aguas!) */}
+      <mesh ref={shieldRef} position={[0, 2.2, 0]} visible={false}>
+        <icosahedronGeometry args={[2.15, 2]} />
+        <meshStandardMaterial
+          color="#f97316"
+          emissive="#ea580c"
+          emissiveIntensity={1.1}
+          transparent
+          opacity={0.28}
+          wireframe
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+export function BeijaLuzCompanionV2({
+  companionRef,
+  profile,
+}: {
+  companionRef: MutableRefObject<CompanionState>;
+  profile: GraphicsProfileConfig;
+}) {
+  const gltf = useGLTF(ASSETS.spirit);
+  const groupRef = useRef<THREE.Group>(null);
+  const model = useMemo(() => {
+    const cloned = cloneSkinned(gltf.scene);
+    configureSceneForProfile(cloned, profile, false, false);
+    return cloned;
+  }, [gltf.scene, profile]);
+
+  const { actions } = useAnimations(gltf.animations, model);
+  const animState = useRef<CrossFadeState>({ currentName: '', currentAction: null });
+
+  useEffect(() => {
+    playSmoothClip(actions, animState.current, 'Hover', 0.1, 1.0);
+  }, [actions]);
+
+  useFrame(() => {
+    const c = companionRef.current;
+    if (groupRef.current) {
+      groupRef.current.position.set(c.position.x, c.position.y, c.position.z);
+      groupRef.current.rotation.y = c.facingYaw;
+    }
+    playSmoothClip(actions, animState.current, c.mood, 0.14, c.mood === 'MagicAssist' ? 1.4 : 1.0);
+  });
+
+  return (
+    <group ref={groupRef} name="BeijaLuz_V2" scale={0.72}>
       <primitive object={model} />
     </group>
   );
 }
 
-/**
- * Collectible Sementes de Luz (relic.glb) nestled off the Atlantic Forest trail.
- * Uses a single shared useFrame bob/spin loop and lightweight Lambert materials.
- */
-function ForestRelicsLayer({
-  discoveredRelics,
-  pulseBoost,
+export function PortalOfWatersV2({
+  awakened,
+  profile,
 }: {
-  discoveredRelics: string[];
-  pulseBoost: number;
+  awakened: boolean;
+  profile: GraphicsProfileConfig;
 }) {
-  const { scene } = useGLTF(FOREST_V2_ASSETS.relic);
-  const groupRef = useRef<Group>(null);
+  const gltf = useGLTF(ASSETS.portal);
+  const vortexRef = useRef<THREE.Mesh>(null);
+  const waterfallRef = useRef<THREE.Mesh>(null);
 
-  const preparedTemplate = useMemo(() => {
-    const tpl = scene.clone(true);
-    tpl.traverse((child) => {
-      if ('isMesh' in child && child.isMesh) {
-        const mesh = child as Mesh;
-        if (mesh.material instanceof MeshStandardMaterial) {
-          const orig = mesh.material;
-          mesh.material = new MeshLambertMaterial({
-            color: orig.color,
-            vertexColors: orig.vertexColors,
-            emissive: orig.name === 'Relic_Seed' ? new Color('#4ef5d6') : new Color('#000000'),
-            emissiveIntensity: orig.name === 'Relic_Seed' ? 2.4 : 0,
-          });
-        }
-      }
-    });
-    return tpl;
-  }, [scene]);
-
-  const items = useMemo(
-    () =>
-      BRAZIL_FOREST_RELICS.filter((relic) => !discoveredRelics.includes(relic.id)).map((relic, idx) => ({
-        relic,
-        object: preparedTemplate.clone(true),
-        baseY: forestHeight(relic.x, relic.z) + 0.35,
-        phase: idx * 1.37,
-      })),
-    [discoveredRelics, preparedTemplate],
-  );
+  const model = useMemo(() => {
+    const cloned = gltf.scene.clone(true);
+    configureSceneForProfile(cloned, profile, true, true);
+    return cloned;
+  }, [gltf.scene, profile]);
 
   useFrame(({ clock }) => {
-    if (!groupRef.current) return;
     const t = clock.elapsedTime;
-    groupRef.current.children.forEach((child, idx) => {
-      const item = items[idx];
-      if (!item) return;
-      child.position.y = item.baseY + Math.sin(t * 2.1 + item.phase) * 0.09;
-      child.rotation.y = t * 1.2 + item.phase;
-    });
+    if (vortexRef.current) {
+      vortexRef.current.rotation.z = t * (awakened ? 0.95 : 0.25);
+      const mat = vortexRef.current.material as THREE.MeshStandardMaterial;
+      mat.opacity = awakened ? 0.68 + Math.sin(t * 3.5) * 0.12 : 0.22 + Math.sin(t * 1.5) * 0.05;
+      mat.emissiveIntensity = awakened ? 1.85 + Math.sin(t * 4) * 0.35 : 0.45;
+    }
+    if (waterfallRef.current) {
+      const mat = waterfallRef.current.material as THREE.MeshStandardMaterial;
+      mat.opacity = awakened ? 0.56 : 0.32;
+    }
   });
 
   return (
-    <group ref={groupRef}>
-      {items.map((item) => (
-        <group
-          key={item.relic.id}
-          position={[item.relic.x, item.baseY, item.relic.z]}
-          scale={1.1 + pulseBoost * 0.22}
-        >
-          <primitive object={item.object} />
-        </group>
-      ))}
+    <group position={[PORTAL_POSITION.x, PORTAL_POSITION.y, PORTAL_POSITION.z]} name="PortalOfWaters_V2">
+      <primitive object={model} />
+      {/* Cortina d'agua integrada sob o arco */}
+      <mesh ref={waterfallRef} position={[0, 2.55, -0.35]}>
+        <planeGeometry args={[3.2, 4.7]} />
+        <meshStandardMaterial
+          color={awakened ? '#5ef6ea' : '#58a8a8'}
+          emissive={awakened ? '#2dd4bf' : '#164e63'}
+          emissiveIntensity={awakened ? 0.8 : 0.2}
+          roughness={0.12}
+          transparent
+          opacity={0.35}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+      {/* Vortice de energia do portal */}
+      <mesh ref={vortexRef} position={[0, 2.55, 0.08]}>
+        <ringGeometry args={[0.35, 1.65, 32]} />
+        <meshStandardMaterial
+          color={awakened ? '#a7fff6' : '#38bdf8'}
+          emissive={awakened ? '#2dd4bf' : '#0ea5e9'}
+          emissiveIntensity={0.6}
+          transparent
+          opacity={0.25}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+      {awakened && <pointLight position={[0, 2.8, 1.4]} color="#5eead4" intensity={6} distance={16} />}
     </group>
   );
 }
 
-type ActorProps = { position: ForestPosition; moving: boolean; sprinting?: boolean; interacting?: boolean };
-type RegionProps = ActorProps & {
-  active: boolean;
-  onNavigate: (p: ForestPosition) => void;
-  checkpoint?: ForestPosition;
-  completedCheckpoints?: ForestPosition[];
-  showGuardian?: boolean;
-  bossActive?: boolean;
-  bossHp?: number;
-  guardianAnim?: GuardianAnimState;
-  pulseBoost?: number;
-  combatEvent?: CombatFxEvent | null;
-  discoveredRelics?: string[];
-};
+export function CompromisedSpringV2({
+  restored,
+  profile,
+}: {
+  restored: boolean;
+  profile: GraphicsProfileConfig;
+}) {
+  const gltf = useGLTF(ASSETS.spring);
+  const waterRef = useRef<THREE.Mesh>(null);
+  const model = useMemo(() => {
+    const cloned = gltf.scene.clone(true);
+    configureSceneForProfile(cloned, profile, true, true);
+    return cloned;
+  }, [gltf.scene, profile]);
 
-export function ForestCinematicAssets({
-  active,
-  onNavigate,
-  checkpoint,
-  completedCheckpoints = [],
-  showGuardian = false,
-  bossActive = false,
-  bossHp = 100,
-  guardianAnim = 'vigil',
-  pulseBoost = 0,
-  combatEvent = null,
-  discoveredRelics = [],
-  ...actor
-}: RegionProps) {
-  const environment = useGLTF(FOREST_V2_ASSETS.environment);
-  const soil = useTexture('/assets/forest-v2/solo.webp');
-  const atlas = useTexture('/assets/forest-v2/materiais.webp');
-  const distance = useTexture('/assets/forest-v2/mata-distante.webp');
-  distance.colorSpace = SRGBColorSpace;
-  const terrain = useMemo(() => paintForest(environment.scene.clone(true), soil, atlas), [environment.scene, soil, atlas]);
-  useEffect(
-    () => () =>
-      terrain.traverse((node) => {
-        if (node instanceof Mesh) node.material.dispose();
-      }),
-    [terrain],
-  );
-  const portal = useGLTF(FOREST_V2_ASSETS.portal);
-  const guideTarget = checkpoint ?? { x: 0, z: -24 };
+  useFrame(({ clock }) => {
+    if (!waterRef.current) return;
+    const t = clock.elapsedTime;
+    waterRef.current.position.y = 0.24 + Math.sin(t * 2.2) * 0.025;
+  });
 
   return (
-    <>
-      <mesh position={[0, 12, -61]}>
-        <planeGeometry args={[164, 53]} />
-        <meshBasicMaterial map={distance} fog={false} toneMapped={false} />
+    <group
+      position={[SPRING_BASIN_POSITION.x, SPRING_BASIN_POSITION.y, SPRING_BASIN_POSITION.z]}
+      name="SpringBasin_V2"
+    >
+      <primitive object={model} />
+      {/* Espelho d'agua reativo: turvo/marrom antes -> cristalino turquesa apos restauracao! */}
+      <mesh ref={waterRef} position={[0, 0.24, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[1.62, 28]} />
+        <meshStandardMaterial
+          color={restored ? '#2dd4bf' : '#6b5b3e'}
+          emissive={restored ? '#14b8a6' : '#1c1917'}
+          emissiveIntensity={restored ? 0.65 : 0.05}
+          roughness={restored ? 0.08 : 0.72}
+          metalness={restored ? 0.15 : 0.0}
+          transparent
+          opacity={restored ? 0.86 : 0.92}
+        />
       </mesh>
-      <primitive
-        object={terrain}
-        onPointerDown={(event: import('@react-three/fiber').ThreeEvent<PointerEvent>) => {
-          if (event.object.name === 'Terra_e_trilha') {
-            event.stopPropagation();
-            onNavigate({ x: event.point.x, z: event.point.z });
-          }
-        }}
-      />
-      <group position={[0, 0, -24]}>
-        <primitive object={portal.scene} />
-        <PortalLight active={active} />
-      </group>
-      {completedCheckpoints.slice(-3).map((pt, index) => (
-        <KnowledgeShrineInstance
-          key={`done-${pt.z}`}
-          position={{ x: pt.x + (index % 2 === 0 ? -2.35 : 2.35), z: pt.z }}
-          status="purified"
-          pulseBoost={pulseBoost}
+      {restored && <pointLight position={[0, 1.1, 0]} color="#5eead4" intensity={3.5} distance={9} />}
+    </group>
+  );
+}
+
+export function ForestEnvironmentV2({
+  springRestored,
+  profile,
+}: {
+  springRestored: boolean;
+  profile: GraphicsProfileConfig;
+}) {
+  const env = useGLTF(ASSETS.environment);
+  const fern = useGLTF(ASSETS.fern);
+  const anthurium = useGLTF(ASSETS.anthurium);
+  const calathea = useGLTF(ASSETS.calathea);
+  const deadTrunk = useGLTF(ASSETS.deadTrunk);
+  const roots = useGLTF(ASSETS.roots);
+  const streamRef = useRef<THREE.Mesh>(null);
+
+  const envScene = useMemo(() => {
+    const cloned = env.scene.clone(true);
+    configureSceneForProfile(cloned, profile, true, true);
+    return cloned;
+  }, [env.scene, profile]);
+
+  // Distribui flora fotogrametrica CC0 (samambaias, anturios, calateias, tronco caido, raizes)
+  const botanicalPlacements = useMemo(() => {
+    const ferns: Array<{ pos: [number, number, number]; rot: number; scale: number }> = [
+      { pos: [-3.4, sampleTerrainHeight(-3.4, 12.2), 12.2], rot: 0.4, scale: 1.65 },
+      { pos: [3.6, sampleTerrainHeight(3.6, 11.4), 11.4], rot: 1.9, scale: 1.8 },
+      { pos: [-5.8, sampleTerrainHeight(-5.8, 7.6), 7.6], rot: 2.5, scale: 1.95 },
+      { pos: [6.4, sampleTerrainHeight(6.4, 7.2), 7.2], rot: 0.8, scale: 1.7 },
+      { pos: [13.2, sampleTerrainHeight(13.2, -3.5), -3.5], rot: 1.2, scale: 2.1 },
+      { pos: [15.8, sampleTerrainHeight(15.8, -6.2), -6.2], rot: 2.8, scale: 2.2 },
+      { pos: [-10.5, sampleTerrainHeight(-10.5, -1.8), -1.8], rot: 0.9, scale: 1.85 },
+      { pos: [-8.4, sampleTerrainHeight(-8.4, -14.2), -14.2], rot: 2.1, scale: 1.9 },
+      { pos: [8.8, sampleTerrainHeight(8.8, -13.5), -13.5], rot: 0.2, scale: 1.95 },
+      { pos: [-4.6, sampleTerrainHeight(-4.6, -25.4), -25.4], rot: 1.4, scale: 2.0 },
+      { pos: [4.8, sampleTerrainHeight(4.8, -25.2), -25.2], rot: 2.7, scale: 2.0 },
+      { pos: [12.4, sampleTerrainHeight(12.4, 1.5), 1.5], rot: 0.5, scale: 1.75 },
+    ];
+    const anthuriums: Array<{ pos: [number, number, number]; rot: number; scale: number }> = [
+      { pos: [7.8, sampleTerrainHeight(7.8, 5.2), 5.2], rot: 0.6, scale: 2.2 },
+      { pos: [12.1, sampleTerrainHeight(12.1, 3.8), 3.8], rot: 2.1, scale: 2.0 },
+      { pos: [-4.2, sampleTerrainHeight(-4.2, 8.8), 8.8], rot: 1.3, scale: 2.1 },
+      { pos: [14.2, sampleTerrainHeight(14.2, -5.0), -5.0], rot: 2.6, scale: 2.3 },
+      { pos: [-11.6, sampleTerrainHeight(-11.6, -4.6), -4.6], rot: 0.3, scale: 2.0 },
+      { pos: [4.0, sampleTerrainHeight(4.0, -26.5), -26.5], rot: 1.8, scale: 2.2 },
+    ];
+    const calatheas: Array<{ pos: [number, number, number]; rot: number; scale: number }> = [
+      { pos: [-2.8, sampleTerrainHeight(-2.8, 15.2), 15.2], rot: 1.1, scale: 1.8 },
+      { pos: [4.4, sampleTerrainHeight(4.4, 13.8), 13.8], rot: 2.4, scale: 1.9 },
+      { pos: [8.6, sampleTerrainHeight(8.6, 2.2), 2.2], rot: 0.2, scale: 1.8 },
+      { pos: [-13.2, sampleTerrainHeight(-13.2, 4.6), 4.6], rot: 1.7, scale: 2.0 },
+      { pos: [10.4, sampleTerrainHeight(10.4, -17.2), -17.2], rot: 2.9, scale: 2.1 },
+    ];
+    const keepRatio = profile.vegetationDensity;
+    return {
+      ferns: ferns.slice(0, Math.max(4, Math.round(ferns.length * keepRatio))),
+      anthuriums: anthuriums.slice(0, Math.max(2, Math.round(anthuriums.length * keepRatio))),
+      calatheas: calatheas.slice(0, Math.max(2, Math.round(calatheas.length * keepRatio))),
+    };
+  }, [profile.vegetationDensity]);
+
+  const fernModels = useMemo(
+    () =>
+      botanicalPlacements.ferns.map(() => {
+        const c = fern.scene.clone(true);
+        configureSceneForProfile(c, profile, false, true);
+        return c;
+      }),
+    [fern.scene, botanicalPlacements.ferns, profile]
+  );
+
+  const anthuriumModels = useMemo(
+    () =>
+      botanicalPlacements.anthuriums.map(() => {
+        const c = anthurium.scene.clone(true);
+        configureSceneForProfile(c, profile, false, true);
+        return c;
+      }),
+    [anthurium.scene, botanicalPlacements.anthuriums, profile]
+  );
+
+  const calatheaModels = useMemo(
+    () =>
+      botanicalPlacements.calatheas.map(() => {
+        const c = calathea.scene.clone(true);
+        configureSceneForProfile(c, profile, false, true);
+        return c;
+      }),
+    [calathea.scene, botanicalPlacements.calatheas, profile]
+  );
+
+  const trunkModel = useMemo(() => {
+    const c = deadTrunk.scene.clone(true);
+    configureSceneForProfile(c, profile, true, true);
+    return c;
+  }, [deadTrunk.scene, profile]);
+
+  const rootsModel = useMemo(() => {
+    const c = roots.scene.clone(true);
+    configureSceneForProfile(c, profile, false, true);
+    return c;
+  }, [roots.scene, profile]);
+
+  useFrame(({ clock }) => {
+    if (streamRef.current && profile.waterShimmer) {
+      const mat = streamRef.current.material as THREE.MeshStandardMaterial;
+      mat.emissiveIntensity = (springRestored ? 0.38 : 0.08) + Math.sin(clock.elapsedTime * 2.4) * 0.06;
+    }
+  });
+
+  return (
+    <group name="ForestEnvironment_V2">
+      <primitive object={envScene} />
+
+      {/* Riacho vivo da Mata Atlantica atravessando a Nascente */}
+      <mesh
+        ref={streamRef}
+        position={[11.2, -0.34, 2.0]}
+        rotation={[-Math.PI / 2, 0, -0.08]}
+        receiveShadow={profile.shadows}
+      >
+        <planeGeometry args={[4.4, 24.0]} />
+        <meshStandardMaterial
+          color={springRestored ? '#25b8ae' : '#5f5542'}
+          emissive={springRestored ? '#0d9488' : '#1f1d18'}
+          emissiveIntensity={springRestored ? 0.35 : 0.06}
+          roughness={springRestored ? 0.10 : 0.65}
+          metalness={springRestored ? 0.14 : 0.0}
+          transparent
+          opacity={0.82}
         />
+      </mesh>
+
+      {/* Cachoeira na encosta nordeste alimentando o riacho */}
+      <mesh position={[11.4, 1.9, -10.2]} rotation={[0.14, -0.18, 0]}>
+        <planeGeometry args={[3.4, 5.2]} />
+        <meshStandardMaterial
+          color={springRestored ? '#7cf7ec' : '#9aa8a4'}
+          emissive={springRestored ? '#2dd4bf' : '#334155'}
+          emissiveIntensity={springRestored ? 0.45 : 0.12}
+          roughness={0.14}
+          transparent
+          opacity={0.62}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Flora CC0 fotogrametrica de primeiro e medio plano */}
+      {botanicalPlacements.ferns.map((f, i) => (
+        <primitive key={`fern-${i}`} object={fernModels[i]} position={f.pos} rotation={[0, f.rot, 0]} scale={f.scale} />
       ))}
-      {checkpoint && !bossActive && (
-        <KnowledgeShrineInstance
-          position={{ x: checkpoint.x + 1.25, z: checkpoint.z }}
-          status="active"
-          pulseBoost={pulseBoost}
-        />
-      )}
-      {showGuardian && (
-        <ForestGuardian
-          visible
-          bossActive={bossActive}
-          bossHp={bossHp}
-          animState={guardianAnim}
-          awake={bossActive || actor.position.z <= -10}
-        />
-      )}
-      <ForestRelicsLayer discoveredRelics={discoveredRelics} pulseBoost={pulseBoost} />
-      <AnimatedExplorer {...actor} />
-      <Companion
-        position={actor.position}
-        active={active}
-        guideTarget={guideTarget}
-        pulseBoost={pulseBoost}
-        combatEvent={combatEvent}
+      {botanicalPlacements.anthuriums.map((a, i) => (
+        <primitive key={`anth-${i}`} object={anthuriumModels[i]} position={a.pos} rotation={[0, a.rot, 0]} scale={a.scale} />
+      ))}
+      {botanicalPlacements.calatheas.map((c, i) => (
+        <primitive key={`cala-${i}`} object={calatheaModels[i]} position={c.pos} rotation={[0, c.rot, 0]} scale={c.scale} />
+      ))}
+
+      {/* Tronco antigo CC0 no Bosque dos Jacarandas + Raizes expostas na Nascente */}
+      <primitive
+        object={trunkModel}
+        position={[-10.4, sampleTerrainHeight(-10.4, 7.6), 7.6]}
+        rotation={[0, 0.85, 0]}
+        scale={1.35}
       />
-    </>
+      <primitive
+        object={rootsModel}
+        position={[7.4, sampleTerrainHeight(7.4, 6.4) + 0.05, 6.4]}
+        rotation={[0, -0.6, 0]}
+        scale={0.85}
+      />
+    </group>
+  );
+}
+
+export function EcologyCluesLayerV2({ discoveredClues }: { discoveredClues: string[] }) {
+  const refs = useRef<Array<THREE.Group | null>>([]);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    refs.current.forEach((g, idx) => {
+      if (!g) return;
+      g.rotation.y = t * 1.1 + idx;
+      g.position.y = ECOLOGY_CLUES[idx].position.y + 0.72 + Math.sin(t * 2.4 + idx) * 0.12;
+    });
+  });
+
+  return (
+    <group name="EcologyClues_V2">
+      {ECOLOGY_CLUES.map((clue, idx) => {
+        const done = discoveredClues.includes(clue.id);
+        return (
+          <group
+            key={clue.id}
+            ref={(el) => {
+              refs.current[idx] = el;
+            }}
+            position={[clue.position.x, clue.position.y + 0.72, clue.position.z]}
+            visible={!done}
+          >
+            <mesh>
+              <octahedronGeometry args={[0.18, 0]} />
+              <meshStandardMaterial
+                color="#7efcf0"
+                emissive="#2dd4bf"
+                emissiveIntensity={1.6}
+                roughness={0.2}
+                transparent
+                opacity={0.9}
+              />
+            </mesh>
+            <mesh rotation={[Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[0.28, 0.36, 24]} />
+              <meshBasicMaterial color="#5eead4" transparent opacity={0.55} side={THREE.DoubleSide} />
+            </mesh>
+          </group>
+        );
+      })}
+    </group>
+  );
+}
+
+export function KnowledgeShrinesLayerV2({
+  completedShrines,
+  profile,
+}: {
+  completedShrines: string[];
+  profile: GraphicsProfileConfig;
+}) {
+  const gltf = useGLTF(ASSETS.shrine);
+  const instances = useMemo(
+    () =>
+      KNOWLEDGE_SHRINES.map(() => {
+        const c = gltf.scene.clone(true);
+        configureSceneForProfile(c, profile, true, true);
+        return c;
+      }),
+    [gltf.scene, profile]
+  );
+
+  return (
+    <group name="KnowledgeShrines_V2">
+      {KNOWLEDGE_SHRINES.map((shrine, idx) => {
+        const completed = completedShrines.includes(shrine.id);
+        return (
+          <group
+            key={shrine.id}
+            position={[shrine.position.x, shrine.position.y, shrine.position.z]}
+            rotation={[0, idx * 0.7 + 0.5, 0]}
+          >
+            <primitive object={instances[idx]} />
+            <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[1.05, 1.32, 28]} />
+              <meshBasicMaterial
+                color={completed ? '#34d399' : '#fbbf24'}
+                transparent
+                opacity={completed ? 0.55 : 0.45}
+                side={THREE.DoubleSide}
+              />
+            </mesh>
+          </group>
+        );
+      })}
+    </group>
+  );
+}
+
+export function WorldRelicsLayerV2({
+  discoveredRelics,
+  profile,
+}: {
+  discoveredRelics: string[];
+  profile: GraphicsProfileConfig;
+}) {
+  const gltf = useGLTF(ASSETS.relic);
+  const groupRefs = useRef<Array<THREE.Group | null>>([]);
+  const instances = useMemo(
+    () =>
+      WORLD_RELICS.map(() => {
+        const c = gltf.scene.clone(true);
+        configureSceneForProfile(c, profile, false, false);
+        return c;
+      }),
+    [gltf.scene, profile]
+  );
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    groupRefs.current.forEach((g, i) => {
+      if (!g) return;
+      g.rotation.y = t * 1.15 + i * 1.2;
+      g.position.y = WORLD_RELICS[i].position.y + 0.32 + Math.sin(t * 2.2 + i) * 0.14;
+    });
+  });
+
+  return (
+    <group name="WorldRelics_V2">
+      {WORLD_RELICS.map((r, i) => (
+        <group
+          key={r.id}
+          ref={(el) => {
+            groupRefs.current[i] = el;
+          }}
+          position={[r.position.x, r.position.y + 0.32, r.position.z]}
+          visible={!discoveredRelics.includes(r.id)}
+        >
+          <primitive object={instances[i]} scale={1.15} />
+        </group>
+      ))}
+    </group>
   );
 }

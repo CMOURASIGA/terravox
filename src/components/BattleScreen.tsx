@@ -7,8 +7,8 @@ import { forestAudio } from '../lib/forestAudio';
 import type { ForestRelic } from '../lib/brazilRelics';
 import { progressRepository, type BrazilJournal } from '../lib/progressRepository';
 import { Arena3DPreview } from './Arena3DPreview';
-import type { GuardianAnimState } from './ForestCinematicAssets';
-import type { CombatFxEvent } from './ForestMagicFX';
+type GuardianAnimState = 'vigil' | 'battle' | 'telegraph' | 'hit' | 'purify';
+type CombatFxEvent = { id: number; kind: string; from?: { x: number; z: number }; to?: { x: number; z: number } };
 
 interface BattleScreenProps { territoryId: string; profile: PlayerProfile; onWin: (territory: string, xp: number, coins: number) => void; onLeave: () => void; }
 
@@ -541,41 +541,13 @@ export function BattleScreen({ territoryId, profile, onWin, onLeave }: BattleScr
     {won && <div className="absolute inset-0 z-50 grid place-items-center bg-[#071528]/75 p-5 text-white backdrop-blur-sm"><section className="w-full max-w-sm rounded-[2rem] border-2 border-emerald-200 bg-gradient-to-br from-emerald-600 to-cyan-800 p-8 text-center text-white shadow-2xl"><Sparkles className="mx-auto h-12 w-12 text-yellow-100"/><h2 className="mt-3 text-3xl font-black">Território restaurado!</h2><p className="my-4 font-medium">Você explorou a trilha, iluminou os Marcos do Saber e purificou o Guardião das Raízes.</p><div className="mb-4 grid grid-cols-2 gap-2 rounded-xl bg-black/25 p-3 text-xs font-bold"><div><p className="text-emerald-200">SEMENTES DE LUZ</p><p className="mt-0.5 text-base font-black text-white">{journal.discoveredRelics.length}/5</p></div><div><p className="text-amber-200">MELHOR SEQUÊNCIA</p><p className="mt-0.5 text-base font-black text-white">{Math.max(journal.bestStreak, streak)}</p></div></div><button onClick={claimVictoryReward} className="w-full rounded-xl bg-yellow-200 py-4 font-black text-slate-950 shadow-lg hover:bg-yellow-100">COLETAR +150 XP</button></section></div>}
   </>;
   if (territoryId === 'brasil') {
-    const ready = adventure.challenges.length >= MIN_MARCOS;
-    const z = isBoss ? -19.8 : checkpointZ(pathStep);
-    const completedTargets = Array.from({ length: Math.min(pathStep, adventure.challenges.length) }, (_, idx) => ({
-      x: 0,
-      z: checkpointZ(idx),
-    }));
-    return <div className="relative text-white">
-      <Arena3DPreview onBack={onLeave} mission={{
-        title: adventure.title,
-        target: { x: 0, z },
-        completedTargets,
-        objective: loadingQuestions ? 'Carregando desafios…' : !ready ? 'Desafios indisponíveis' :
-          isBoss ? adventure.portal : adventure.challenges[pathStep].name,
-        action: isBoss ? 'Enfrentar o Guardião' : 'Responder desafio',
-        progress: ready ? progressLabel : 'Explore a floresta enquanto aguarda',
-        energy: playerHp,
-        bossHp,
-        streak,
-        feedback,
-        lastExplanation,
-        combatEvent,
-        guardianAnim: won ? 'purify' : isBoss ? (guardianAnim === 'vigil' ? 'battle' : guardianAnim) : 'vigil',
-        damageFlash,
-        ready,
-        busy: Boolean(modal || won),
-        boss: ready && isBoss,
-        activate: openNextChallenge,
-        retry: !ready && !loadingQuestions ? () => setRequest(n => n + 1) : undefined,
-        playerName: profile.name,
-        learnedEntries: journal.learnedEntries,
-        discoveredRelics: journal.discoveredRelics,
-        onCollectRelic: handleCollectRelic,
-      }}/>
-      {dialogs}
-    </div>;
+    return (
+      <Arena3DPreview
+        onBack={onLeave}
+        playerName={profile.name}
+        onAdventureWin={(xp, coins) => onWin(territoryId, xp, coins)}
+      />
+    );
   }
   return <main className="relative min-h-[100dvh] overflow-hidden bg-[#08172d] text-white">
     {background ? <img src={background} alt={`Cenário da aventura ${adventure.title}`} className="absolute inset-0 h-full w-full object-cover" /> : <div aria-hidden style={{ background: backgroundGradient }} className="absolute inset-0 h-full w-full" />}

@@ -1,22 +1,29 @@
 /**
- * Builds the standalone offline playable bundle (Windows + Linux/macOS)
- * including compiled dist/, server.cjs, production node_modules, launch scripts,
- * VERSAO.txt, MANUAL-INSTALACAO.md, and a distributable ZIP archive.
+ * Builds the 3 official OS-TVX-002 distribution archives:
+ *  1. dist-package/TerraVox-Offline.zip (cross-platform offline bundle)
+ *  2. dist-package/TerraVox-Windows.zip (self-contained Windows x64 bundle with embedded official Node.js v22 LTS MIT runtime - ZERO manual Node installation!)
+ *  3. dist-package/TerraVox-Source.zip (clean git archive of the source branch)
  */
 import { execSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync, chmodSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = process.cwd();
 const outDir = resolve(root, 'offline-preview');
+const winDir = resolve(root, 'offline-preview-win');
 const zipDir = resolve(root, 'dist-package');
-const zipPath = resolve(zipDir, 'terravox-floresta-brasil-offline.zip');
+const offlineZip = resolve(zipDir, 'TerraVox-Offline.zip');
+const winZip = resolve(zipDir, 'TerraVox-Windows.zip');
+const sourceZip = resolve(zipDir, 'TerraVox-Source.zip');
+const nodeCacheZip = resolve(zipDir, 'node-v22.14.0-win-x64.zip');
+const NODE_WIN_URL = 'https://nodejs.org/dist/v22.14.0/node-v22.14.0-win-x64.zip';
 
 if (!existsSync(resolve(root, 'dist/server.cjs')) || !existsSync(resolve(root, 'dist/index.html'))) {
   throw new Error('dist/ not built. Run npm run build first.');
 }
 
 rmSync(outDir, { recursive: true, force: true });
+rmSync(winDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 mkdirSync(zipDir, { recursive: true });
 
@@ -27,22 +34,28 @@ if (existsSync(resolve(root, 'MANUAL-INSTALACAO.md'))) {
   cpSync(resolve(root, 'MANUAL-INSTALACAO.md'), resolve(outDir, 'MANUAL-INSTALACAO.md'));
 }
 
-let branch = 'work/antigravity-terravox-game';
+let branch = 'work/antigravity-terravox-art-gameplay-v2';
 let commit = 'unknown';
 try {
   branch = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf8' }).trim();
   commit = execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim();
 } catch {}
 
-const versionText = `TerraVox - Floresta do Brasil 3D (Pacote Offline)\nBranch: ${branch}\nCommit: ${commit}\nBuild UTC: ${new Date().toISOString()}\n`;
+const versionText = `TerraVox - Floresta do Brasil 3D V2 (OS-TVX-002)\nBranch: ${branch}\nCommit: ${commit}\nBuild UTC: ${new Date().toISOString()}\n`;
 writeFileSync(resolve(outDir, 'VERSAO.txt'), versionText, 'utf8');
 
 const winCmd = `@echo off
 setlocal
 cd /d "%~dp0"
-where node >nul 2>nul
-if errorlevel 1 (
-  echo Node.js nao encontrado. Instale Node.js 22 ou superior em https://nodejs.org
+set "NODE_BIN="
+if exist "runtime\\node.exe" (
+  set "NODE_BIN=%~dp0runtime\\node.exe"
+) else (
+  where node >nul 2>nul
+  if not errorlevel 1 set "NODE_BIN=node"
+)
+if "%NODE_BIN%"=="" (
+  echo Node.js nao encontrado. Use o pacote TerraVox-Windows.zip com runtime incorporado ou instale Node.js 22+.
   pause
   exit /b 1
 )
@@ -52,16 +65,18 @@ if not exist "node_modules\\express" (
   exit /b 1
 )
 echo.
-echo ====================================================
-echo   TerraVox - Floresta do Brasil 3D (Modo Offline)
-echo ====================================================
+echo ============================================================
+echo   TerraVox V2 - Floresta do Brasil 3D (100%% Offline)
+echo ============================================================
 echo   URL: http://localhost:3000
+echo   Runtime: %NODE_BIN%
 echo.
 type VERSAO.txt
 echo Mantenha esta janela aberta enquanto estiver jogando.
 echo Para encerrar, pressione Ctrl+C.
+set NODE_ENV=production
 start "" "http://localhost:3000"
-call npm start
+"%NODE_BIN%" dist\\server.cjs
 if errorlevel 1 pause
 `;
 writeFileSync(resolve(outDir, 'INICIAR_TERRAVOX.cmd'), winCmd.replace(/\n/g, '\r\n'), 'utf8');
@@ -73,35 +88,61 @@ if ! command -v node >/dev/null 2>&1; then
   echo "Node.js nao encontrado. Instale Node.js 22 ou superior."
   exit 1
 fi
-echo "TerraVox - Floresta do Brasil 3D (Modo Offline): http://localhost:3000"
+echo "TerraVox V2 - Floresta do Brasil 3D (Modo Offline): http://localhost:3000"
 cat VERSAO.txt
-exec npm start
+NODE_ENV=production exec node dist/server.cjs
 `;
 writeFileSync(resolve(outDir, 'INICIAR_TERRAVOX.sh'), unixSh, 'utf8');
 chmodSync(resolve(outDir, 'INICIAR_TERRAVOX.sh'), 0o755);
 
-const readmeTxt = `TerraVox - Floresta do Brasil 3D (Pacote Offline)
+const readmeTxt = `TerraVox V2 - Floresta do Brasil 3D (OS-TVX-002)
 
-Requisitos: Node.js 22 ou superior. Nenhuma conexao com a internet e necessaria.
+Funcionamento 100% OFFLINE (nenhuma conexao com internet necessaria).
 
-WINDOWS:
-1. Extraia o ZIP em uma pasta local.
+WINDOWS (TerraVox-Windows.zip - Autocontido, SEM instalar Node.js):
+1. Extraia o ZIP em uma pasta local (ex.: C:\\TerraVox).
 2. De duplo clique em INICIAR_TERRAVOX.cmd.
-3. O navegador abrira em http://localhost:3000 (ou abra manualmente).
-4. Mantenha a janela aberta enquanto joga.
+3. O navegador abrira automaticamente em http://localhost:3000.
 
-LINUX / MACOS:
-1. Extraia o ZIP e execute ./INICIAR_TERRAVOX.sh (ou npm start).
+LINUX / MACOS (TerraVox-Offline.zip - requer Node.js 22+):
+1. Extraia o ZIP e execute ./INICIAR_TERRAVOX.sh.
 2. Abra http://localhost:3000 no navegador.
 
-Consulte MANUAL-INSTALACAO.md para controles completos, magia (Pulso Q) e combate.
+Consulte MANUAL-INSTALACAO.md para controles completos (Camera 360, Salto, Esquiva, Combate Real, Pulso das Aguas e 3 Perfis Graficos).
 `;
 writeFileSync(resolve(outDir, 'README.txt'), readmeTxt, 'utf8');
 
 console.log('Installing production runtime dependencies into offline-preview...');
 execSync('npm ci --omit=dev --no-audit --no-fund --ignore-scripts', { cwd: outDir, stdio: 'inherit' });
 
-console.log('Creating distributable ZIP archive...');
-rmSync(zipPath, { force: true });
-execSync(`zip -rq "${zipPath}" .`, { cwd: outDir, stdio: 'inherit' });
-console.log('OFFLINE_PACKAGE_READY:', zipPath);
+console.log('1/3 Creating TerraVox-Offline.zip...');
+rmSync(offlineZip, { force: true });
+execSync(`zip -rq "${offlineZip}" .`, { cwd: outDir, stdio: 'inherit' });
+
+console.log('2/3 Creating self-contained TerraVox-Windows.zip (with official Node.js v22.14.0 MIT runtime)...');
+cpSync(outDir, winDir, { recursive: true });
+mkdirSync(resolve(winDir, 'runtime'), { recursive: true });
+if (!existsSync(nodeCacheZip)) {
+  execSync(`curl -fsSL "${NODE_WIN_URL}" -o "${nodeCacheZip}"`, { stdio: 'inherit' });
+}
+execSync(`unzip -j -o -q "${nodeCacheZip}" "node-v22.14.0-win-x64/node.exe" "node-v22.14.0-win-x64/LICENSE" -d "${resolve(winDir, 'runtime')}"`, {
+  stdio: 'inherit',
+});
+rmSync(winZip, { force: true });
+execSync(`zip -rq "${winZip}" .`, { cwd: winDir, stdio: 'inherit' });
+rmSync(winDir, { recursive: true, force: true });
+
+console.log('3/3 Creating TerraVox-Source.zip...');
+rmSync(sourceZip, { force: true });
+execSync(`git archive --format=zip --output="${sourceZip}" HEAD`, { cwd: root, stdio: 'inherit' });
+
+console.log(
+  JSON.stringify(
+    {
+      ok: true,
+      packages: [offlineZip, winZip, sourceZip],
+    },
+    null,
+    2
+  )
+);

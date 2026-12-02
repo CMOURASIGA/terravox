@@ -112,7 +112,7 @@ export default function App() {
   if (gameState === 'LOGIN') return <LoginScreen name={inputName} avatar={inputAvatar} onName={setInputName} onAvatar={setInputAvatar} onUpload={readAvatar} onSubmit={handleLogin} />;
   if (gameState === 'PROFILE') return <ProfileEditor profile={profile} onSave={(next) => { setProfile(next); setGameState('MAP'); }} onCancel={() => setGameState('MAP')} onUpload={readAvatar} />;
   if (gameState === 'MAP') return <MapScreen profile={profile} onSelectTerritory={handleSelectTerritory} onOpenPassport={() => setGameState('PASSPORT')} onEditProfile={() => setGameState('PROFILE')} onLogout={logout} onOpen3D={() => setGameState('ARENA_3D')} />;
-  if (gameState === 'ARENA_3D') return <Arena3DPreview onBack={() => setGameState('MAP')} />;
+  if (gameState === 'ARENA_3D') return <Arena3DPreview onBack={() => setGameState('MAP')} playerName={profile.name} onAdventureWin={(xp, coins) => handleBattleWin('brasil', xp, coins)} />;
   if (gameState === 'EXPEDITION' && activeTerritory) return <ExpeditionScreen territoryId={activeTerritory} onComplete={handleExpeditionComplete} onCancel={() => { setGameState('MAP'); setActiveTerritory(null); }} />;
   if (gameState === 'BATTLE' && activeTerritory) return <BattleScreen territoryId={activeTerritory} profile={profile} onWin={handleBattleWin} onLeave={() => { setGameState('MAP'); setActiveTerritory(null); }} />;
   if (gameState === 'PASSPORT') return <PassportScreen profile={profile} onBack={() => setGameState('MAP')} onEditProfile={() => setGameState('PROFILE')} onResetProgress={handleResetProgress} />;
