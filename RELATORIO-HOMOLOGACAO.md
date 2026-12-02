@@ -13,7 +13,7 @@
 | **GATE 01** | Direção Artística, Art Bible, 5 Conceitos, Avaliação Tecnológica e Capacidade do Ambiente | Concluído | **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`** | `ART-BIBLE-TERRAVOX.md`, `SPEC-ART-DIRECTION-V2.md`, `docs/art-bible/concepts/` (explicitamente marcados como Concept Art) |
 | **GATE 02** | Art Quality Gate (Nova Iara, Novo Guardião, Novo Beija-luz, Novo Portal, Floresta PBR + Sombras, HUD) | Concluído | **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`** | 10 renders de estúdio Cycles (`docs/validation/os-tvx-002/renders/`), screenshots reais in-game (`docs/validation/os-tvx-002/gameplay/`), comparativo `comparativo-antes-depois.jpg` |
 | **GATE 03** | Gameplay Quality Gate (Controlador, Salto, Esquiva, Câmera 360°, Combate Real, IA 2 Fases, Aprendizagem Integrada) | Concluído | **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`** | `npm run test:core` (7/7 PASS), vídeo real `docs/validation/os-tvx-002/videos/gameplay-floresta-brasil-v2.mp4`, relatório `qa-os-tvx-002-report.json` |
-| **GATE 04** | Homologação Final (Build, Offline, Pacotes, Documentação, Regressão) | Concluído tecnicamente (pendente validação física Windows GPU `BLK-002`) | **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`** | `TerraVox-Windows.zip` (autocontido), `TerraVox-Offline.zip`, `TerraVox-Source.zip` na Release de Homologação GitHub |
+| **GATE 04** | Homologação Final (Build, Offline, Pacotes, Documentação, Regressão) | Concluído tecnicamente (pendente validação física Windows GPU `BLK-002` e upload de binários >100 MB `BLK-005`) | **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`** | `dist-package/TerraVox-Windows.zip` (`157 MB`, autocontido), `TerraVox-Offline.zip` (`127 MB`), `TerraVox-Source.zip` (`113 MB`) + código/evidências/vídeo publicados em `work/antigravity-terravox-art-gameplay-v2` |
 
 ---
 
@@ -29,7 +29,7 @@
 | **NC-006** | Alta | Implementados 3 Perfis Gráficos (`Econômico`, `Equilibrado`, `Cinematográfico`) trocáveis ao vivo sem perda de contexto WebGL. `Equilibrado` e `Cinematográfico` preservam PBR (`MeshStandardMaterial`) e sombras reais (`PCFSoftShadowMap` 1024/2048px). | `08-pause-graphics-profiles.jpg`, `qa-os-tvx-002-report.json` (`balanced: shadowsEnabled=true`, `economic: shadowsEnabled=false`, draw calls `-82%`) |
 | **NC-007** | Alta | Criada suíte real `scripts/qa-os-tvx-002.py` + gravação real em vídeo (`gameplay-floresta-brasil-v2.mp4`) + 10 renders de estúdio + comparativo Antes vs Depois. | `docs/validation/os-tvx-002/` |
 | **NC-008** | Alta | HUD redesenhado em `src/components/GameHUD.tsx`: 90%+ tela limpa, barras orgânicas finas de Vida/Energia/Vigor, bússola superior discreta, 3 medalhões circulares de habilidade, prompt diegético `[E]` e menu/Diário sob demanda. | `01-exploring-3p.jpg`, `09-journal-drawer.jpg`, `11-mobile-390x844.jpg` |
-| **NC-009** | Média | Gerados `TerraVox-Windows.zip` (**autocontido com runtime oficial `Node.js v22.14.0` MIT embutido em `runtime\node.exe`** — zero instalação manual no Windows!), `TerraVox-Offline.zip` e `TerraVox-Source.zip`, disponibilizados para download direto na Release de Homologação do GitHub. | `smoke-offline-package.mjs` (`ok: true`) + GitHub Prerelease |
+| **NC-009** | Média | Gerados `TerraVox-Windows.zip` (`157 MB`, **autocontido com runtime oficial `Node.js v22.14.0` MIT embutido em `runtime\node.exe`** — zero instalação manual no Windows!), `TerraVox-Offline.zip` (`127 MB`) e `TerraVox-Source.zip` (`113 MB`). Upload de binários >100 MB em `uploads.github.com` bloqueado por `HTTP 401` do proxy OAuth desta VM (`BLK-005`), com código+evidências+vídeo publicados na branch V2 e reprodução determinística via `npm run package:offline`. | `smoke-offline-package.mjs` (`ok: true`) + `dist-package/TerraVox-*.zip` |
 | **NC-010** | Média | Regra auditada e documentada em `SPEC-GAMEPLAY-V2.md`, `RELATORIO-TECNICO.md` e `test-core-systems.mjs`: novo perfil inicia com **`10 moedas`** (`emptyProfile`); conclusão idempotente da Floresta do Brasil concede **`+150 XP` e `+40 moedas`** → saldo final exato **`150 XP` e `50 moedas`**. | `qa-os-tvx-002-report.json` (`savedProfile: { xp: 150, coins: 50 }`) |
 
 ---
@@ -44,14 +44,14 @@
 | `npm run build` | **PASS** | Vite + `dist/server.cjs` compilados sem erros |
 | `node scripts/smoke-local-build.mjs` | **PASS** | SPA + todos os 13 GLBs (8 V2 + 5 CC0) + contratos arquiteturais V2 validados |
 | `python3 scripts/qa-os-tvx-002.py` (100% Offline) | **Executado (SwiftShader CPU)** | `0` erros de página/WebGL; `14/14` GLBs carregados offline; troca ao vivo `Equilibrado` (`1.216 drawCalls`, `582k tris`, `shadowsEnabled: true`) → `Econômico` (`219 drawCalls`, `111k tris`, `shadowsEnabled: false`); combate real completo Fase 1 → Fase 2 → Purificação → Portal → Vitória → Reload (`xp: 150, coins: 50`); vídeo real `gameplay-floresta-brasil-v2.mp4` (`5,0 MB`) gerado. *(Nota honesta: 2 checks de timing de teclado/pouso falharam na janela curta de SwiftShader por latência de render em CPU e 2 alertas HTTP 404/501 vieram do servidor estático Python em vez de `dist/server.cjs`; todos os comportamentos físicos de caminhada/salto/aterrissagem passaram deterministicamente em `npm run test:core`.)* |
-| `npm run package:offline && node scripts/smoke-offline-package.mjs` | **PASS** | Servidor offline sobe limpo, serve SPA e 12/12 GLBs; gerados `TerraVox-Windows.zip` (`157 MB`), `TerraVox-Offline.zip` (`127 MB`) e `TerraVox-Source.zip` (`106 MB`) |
+| `npm run package:offline && node scripts/smoke-offline-package.mjs` | **PASS** | Servidor offline sobe limpo, serve SPA e 12/12 GLBs; gerados `TerraVox-Windows.zip` (`157 MB`), `TerraVox-Offline.zip` (`127 MB`) e `TerraVox-Source.zip` (`113 MB`) em `dist-package/` |
 
 ---
 
 ## 4. Separação Rigorosa de Métricas: Software Renderer vs Hardware Físico (Seção 25)
 
 - **Renderização por Software (VM Linux 2 vCPUs, Vulkan SwiftShader):** Validada funcionalmente (PBR, sombras `PCFSoftShadowMap`, troca ao vivo de perfis, memória estável, zero erros WebGL). **NÃO comprova taxa de quadros de 30/60 FPS em GPU física.**
-- **Hardware Físico Windows (30 FPS mínimo / 60 FPS recomendado):** **`PENDENTE DE MEDIÇÃO EM HARDWARE REAL`** (`BLK-002`). Baixar `TerraVox-Windows.zip` na Release de Homologação e executar `INICIAR_TERRAVOX.cmd` em máquina Windows física para fechar a medição de FPS.
+- **Hardware Físico Windows (30 FPS mínimo / 60 FPS recomendado):** **`PENDENTE DE MEDIÇÃO EM HARDWARE REAL`** (`BLK-002`). Gerar ou obter `TerraVox-Windows.zip` (`npm ci && npm run build && npm run package:offline`, ver `BLK-005`) e executar `INICIAR_TERRAVOX.cmd` em máquina Windows física para fechar a medição de FPS.
 
 ---
 

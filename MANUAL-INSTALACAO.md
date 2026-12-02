@@ -10,7 +10,7 @@
 
 O pacote **`TerraVox-Windows.zip`** incorpora o runtime oficial portátil do Node.js v22 LTS (licença MIT em `runtime/node.exe`), eliminando completamente a necessidade de instalar dependências manuais no computador do jogador (NC-009).
 
-1. Baixe `TerraVox-Windows.zip` (disponível na Release de Homologação do repositório ou gerado localmente via `npm run package:offline`).
+1. Obtenha `TerraVox-Windows.zip` (gerado em `dist-package/` via `npm ci && npm run build && npm run package:offline` a partir da branch `work/antigravity-terravox-art-gameplay-v2`, ou baixado do pacote de homologação disponibilizado pelo Product Owner — ver `BLK-005` em `BLOQUEIOS.md`).
 2. Extraia o conteúdo em uma pasta local (ex.: `C:\TerraVox`).
 3. Dê **duplo clique em `INICIAR_TERRAVOX.cmd`**.
 4. O servidor local offline será iniciado automaticamente e seu navegador abrirá em `http://localhost:3000`.
