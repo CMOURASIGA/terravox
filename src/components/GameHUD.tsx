@@ -127,7 +127,7 @@ export function GameHUD({
       </div>
 
       {/* 2. TOP-CENTER: Bussola Translucida Discreta + Objetivo Sutil */}
-      <div className="absolute left-1/2 top-3.5 flex -translate-x-1/2 flex-col items-center">
+      <div className="absolute left-1/2 top-20 flex -translate-x-1/2 flex-col items-center sm:top-3.5">
         <div className="relative h-6 w-48 overflow-hidden rounded-full border border-white/15 bg-slate-950/35 sm:w-64">
           <div className="flex h-full items-center justify-between px-4 text-[10px] font-bold tracking-[0.22em] text-white/50">
             <span>O</span>

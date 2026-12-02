@@ -65,7 +65,7 @@ try {
   if (!forestSource.includes('stepCameraController') || !forestSource.includes('stepCombatEngine')) {
     throw new Error('V2 modular camera/combat simulation loop missing from Forest3D.tsx');
   }
-  if (!forestSource.includes('shadows={profile.shadows}') || !forestSource.includes('PCFSoftShadowMap')) {
+  if (!forestSource.includes('gl.shadowMap.enabled = profile.shadows') || !forestSource.includes('PCFSoftShadowMap')) {
     throw new Error('Real shadow map support missing from Forest3D.tsx');
   }
   if (!hudSource.includes('role="dialog" aria-modal="true" aria-label="Jogo pausado"')) {

@@ -78,7 +78,7 @@ export function AtlanticFirefliesV2({
   });
 
   return (
-    <points ref={pointsRef} name="AtlanticFireflies_V2">
+    <points key={`fireflies-${count}`} ref={pointsRef} name="AtlanticFireflies_V2">
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" count={count} array={positions} itemSize={3} />
       </bufferGeometry>

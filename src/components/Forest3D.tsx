@@ -489,6 +489,18 @@ function ForestSimulationScene({
         s.camera.yaw = yaw;
         s.camera.pitch = pitch;
         s.camera.distance = distance;
+        s.camera.currentDistance = distance;
+        const hd = Math.cos(pitch) * distance;
+        s.camera.position = {
+          x: s.player.position.x + Math.sin(yaw) * hd,
+          y: s.player.position.y + 1.55 + Math.sin(pitch) * distance,
+          z: s.player.position.z + Math.cos(yaw) * hd,
+        };
+        s.camera.lookAt = {
+          x: s.player.position.x,
+          y: s.player.position.y + 1.48,
+          z: s.player.position.z,
+        };
       },
       teleportPlayer: (x: number, z: number, facingYaw?: number) => {
         const s = simRef.current!;
@@ -767,6 +779,13 @@ function ForestSimulationScene({
     }
   });
 
+  // Sincroniza shadowMap e toneMappingExposure ao vivo ao alternar entre os 3 Perfis Graficos (sem perder contexto WebGL!)
+  useEffect(() => {
+    gl.shadowMap.enabled = profile.shadows;
+    gl.shadowMap.needsUpdate = true;
+    gl.toneMappingExposure = profile.toneMappingExposure;
+  }, [gl, profile.shadows, profile.toneMappingExposure]);
+
   return (
     <>
       <ForestLightingAndAtmosphere profile={profile} portalAwakened={worldVisuals.portalAwakened} />
@@ -795,17 +814,17 @@ export function Forest3D(props: Forest3DProps) {
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#1a332d]">
       <Canvas
-        key={`canvas-${profile.id}`}
         shadows={profile.shadows}
         dpr={profile.dpr}
         camera={{ fov: 50, near: 0.15, far: 190 }}
         gl={{
-          antialias: profile.antialias,
+          antialias: true,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: profile.toneMappingExposure,
         }}
         onCreated={({ gl }) => {
+          gl.shadowMap.enabled = profile.shadows;
           gl.shadowMap.type = THREE.PCFSoftShadowMap;
           const dom = gl.domElement;
           dom.addEventListener('webglcontextlost', (e) => {
