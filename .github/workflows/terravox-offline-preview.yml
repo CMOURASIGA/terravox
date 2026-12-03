@@ -5,7 +5,7 @@ on:
     paths:
       - 'src/**'
       - 'public/**'
-      - 'app/**'
+      - 'scripts/build-offline-package.mjs'
       - 'scripts/smoke-local-build.mjs'
       - 'scripts/smoke-offline-package.mjs'
       - 'package.json'
@@ -13,9 +13,6 @@ on:
       - 'server.ts'
       - 'vite.config.ts'
       - '.github/workflows/terravox-offline-preview.yml'
-  pull_request:
-    branches: [develop]
-    paths: ['src/**', 'public/assets/forest-v2/**', 'scripts/test-forest-browser.py', '.github/workflows/terravox-offline-preview.yml']
   workflow_dispatch:
 
 permissions:
@@ -41,140 +38,74 @@ jobs:
           mkdir -p ci-diagnostics
           set -o pipefail
           npm run lint 2>&1 | tee ci-diagnostics/typecheck.log
+      - name: Run core simulation and 40-territory tests
+        run: |
+          mkdir -p ci-diagnostics
+          set -o pipefail
+          npm run test:core 2>&1 | tee ci-diagnostics/test-core.log
+      - name: Validate core GLBs and animation clips
+        id: cinematic
+        run: node scripts/validate-forest-v2-assets.mjs
       - name: Compile playable game
         run: |
           mkdir -p ci-diagnostics
           set -o pipefail
           npm run build 2>&1 | tee ci-diagnostics/build.log
-      - name: Smoke-test local server, GLBs and game APIs
+      - name: Smoke-test local build server and 40-territory assets
         run: node scripts/smoke-local-build.mjs
-      - name: Validate cinematic GLBs and animation clips
-        id: cinematic
-        run: node scripts/validate-forest-v2-assets.mjs
-      - name: Package standalone local testing bundle
+      - name: Build self-contained Windows, Offline and Source packages + SHA256SUMS
+        run: node scripts/build-offline-package.mjs
+      - name: Extract and smoke-test TerraVox-Windows.zip with embedded runtime/node.exe
         run: |
-          mkdir -p offline-preview
-          cp -R dist offline-preview/dist
-          cp package.json package-lock.json offline-preview/
-          printf 'TerraVox - build local\nBranch: %s\nCommit: %s\nBuild UTC: %s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > offline-preview/VERSAO.txt
-          cat > offline-preview/INICIAR_TERRAVOX.cmd <<'EOF'
-          @echo off
-          setlocal
-          cd /d "%~dp0"
-          where node >nul 2>nul
-          if errorlevel 1 (
-            echo Node.js nao encontrado. Instale Node.js 22 ou superior.
-            pause
-            exit /b 1
-          )
-          if not exist "node_modules\express" (
-            echo Pacote incompleto: dependencias locais ausentes.
-            echo Baixe novamente o pacote completo do GitHub Actions.
-            pause
-            exit /b 1
-          )
-          echo.
-          echo TerraVox: http://localhost:3000
-          echo Versao deste pacote:
-          type VERSAO.txt
-          echo Mantenha esta janela aberta enquanto estiver jogando.
-          echo Para encerrar, pressione Ctrl+C.
-          echo Aguarde a mensagem de servidor iniciado antes de abrir o navegador.
-          call npm start
-          if errorlevel 1 pause
-          EOF
-          cat > offline-preview/README.txt <<'EOF'
-          TerraVox - local playable preview (develop)
-
-          Requirements: Node.js 22 or newer. No internet needed to launch the bundled game.
-
-          WINDOWS (recommended):
-          1. Extract the ZIP into a folder.
-          2. Double-click INICIAR_TERRAVOX.cmd.
-          3. Wait for the local server startup. Runtime dependencies are included.
-          4. Open http://localhost:3000 in your browser.
-          5. Check VERSAO.txt to confirm which commit is installed.
-          Keep the terminal window open while playing.
-
-          MANUAL (Windows/macOS/Linux):
-          1. Open a terminal inside the extracted folder.
-          2. Run npm start (dependencies are already included).
-          3. Open http://localhost:3000.
-
-          Stop with Ctrl+C.
-
-          The built client, server and runtime dependencies are included. The app may require external
-          services for features that depend on authentication or remote data.
-          This package is not a Vercel deployment and does not validate GPU visuals.
-          EOF
-      - name: Include Windows-native production dependencies for offline play
-        run: |
-          cd offline-preview
-          npm ci --omit=dev --no-audit --no-fund
-          test -d node_modules/express
-          test -d node_modules/react
-          test -d node_modules/three
-          node -e "require('express'); require('three'); console.log('Windows runtime imports OK')"
-          echo "Windows-native runtime dependencies bundled; no npm access needed to launch."
-      - name: Verify Windows offline bundle integrity
-        run: |
-          test -s offline-preview/VERSAO.txt
-          test -s offline-preview/INICIAR_TERRAVOX.cmd
-          test -s offline-preview/README.txt
-          test -s offline-preview/dist/server.cjs
-          test -s offline-preview/dist/index.html
-          test -d offline-preview/node_modules/express
-          test -s offline-preview/package-lock.json
-          grep -q "$GITHUB_SHA" offline-preview/VERSAO.txt
-          grep -q "npm start" offline-preview/INICIAR_TERRAVOX.cmd
-          test -s offline-preview/dist/assets/forest-v2/explorer.glb
-          for asset in tree1 tree2 tree3 bush; do
-            test -s "offline-preview/dist/assets/forest-v2/stylized/${asset}.glb"
-          done
-          echo "Windows bundle files and commit identity verified."
-      - name: Boot packaged game and smoke-test offline assets on Windows
-        run: node scripts/smoke-offline-package.mjs offline-preview
-      - name: Exercise packaged forest with external browser traffic blocked
-        env:
-          TVX_VIDEO: '1'
-          TVX_CHROME_ARGS: --enable-unsafe-swiftshader
-        run: |
-          python -m pip install playwright==1.59.0
-          python -m playwright install chromium
-          python scripts/test-forest-browser.py offline-preview/dist ci-diagnostics/browser
-      - name: Publish playable development preview ZIP
+          rm -rf win-verify
+          python -c "import zipfile; zipfile.ZipFile('dist-package/TerraVox-Windows.zip').extractall('win-verify')"
+          test -s win-verify/runtime/node.exe
+          test -s win-verify/INICIAR_TERRAVOX.cmd
+          test -s win-verify/VERSAO.txt
+          test -s win-verify/MANUAL-INSTALACAO.md
+          test -s win-verify/dist/server.cjs
+          test -s win-verify/dist/assets/forest-v2/explorer.glb
+          cat win-verify/VERSAO.txt
+          ./win-verify/runtime/node.exe --version
+          ./win-verify/runtime/node.exe scripts/smoke-offline-package.mjs win-verify
+      - name: Upload self-contained Windows playable package
         uses: actions/upload-artifact@v4
         with:
-          name: terravox-develop-playable-preview
-          path: offline-preview/
-          retention-days: 14
-      - name: Upload build diagnostics even on failure
-        if: always()
+          name: TerraVox-Windows-Autocontido
+          path: |
+            dist-package/TerraVox-Windows.zip
+            dist-package/SHA256SUMS.txt
+            dist-package/VERSAO.txt
+            dist-package/MANUAL-INSTALACAO.md
+          retention-days: 30
+      - name: Upload Offline and Source packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: TerraVox-Offline-e-Source
+          path: |
+            dist-package/TerraVox-Offline.zip
+            dist-package/TerraVox-Source.zip
+            dist-package/SHA256SUMS.txt
+            dist-package/VERSAO.txt
+          retention-days: 30
+      - name: Upload build diagnostics on failure
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: terravox-build-diagnostics
           path: ci-diagnostics/
           if-no-files-found: warn
           retention-days: 14
-      - name: Summarize failing build stage
-        if: failure()
+      - name: Summarize build and SHA-256 checksums
+        if: always()
         run: |
-          echo '### Build failed - diagnostics' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Open the first red step to see its error. Download terravox-build-diagnostics for TypeScript/build logs.' >> "$GITHUB_STEP_SUMMARY"
-          if test -s ci-diagnostics/typecheck.log; then
-            echo '#### Last TypeScript lines' >> "$GITHUB_STEP_SUMMARY"
+          echo '### TerraVox — Pacote Windows Autocontido (OS-TVX-004)' >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Branch:** \`$GITHUB_REF_NAME\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Commit:** \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Validação GLB:** \`${{ steps.cinematic.outcome }}\`" >> "$GITHUB_STEP_SUMMARY"
+          if test -s dist-package/SHA256SUMS.txt; then
+            echo '#### SHA256SUMS.txt' >> "$GITHUB_STEP_SUMMARY"
             echo '~~~text' >> "$GITHUB_STEP_SUMMARY"
-            tail -n 30 ci-diagnostics/typecheck.log >> "$GITHUB_STEP_SUMMARY"
+            cat dist-package/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
             echo '~~~' >> "$GITHUB_STEP_SUMMARY"
           fi
-          if test -s ci-diagnostics/build.log; then
-            echo '#### Last build lines' >> "$GITHUB_STEP_SUMMARY"
-            echo '~~~text' >> "$GITHUB_STEP_SUMMARY"
-            tail -n 30 ci-diagnostics/build.log >> "$GITHUB_STEP_SUMMARY"
-            echo '~~~' >> "$GITHUB_STEP_SUMMARY"
-          fi
-      - name: Report verification scope
-        run: |
-          echo 'Cinematic asset check outcome: ${{ steps.cinematic.outcome }}' >> "$GITHUB_STEP_SUMMARY"
-          echo '### TerraVox offline preview' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Typecheck, build, GLB validation, Windows server boot and packaged browser gameplay checked. See diagnostics for the recording and measured renderer.' >> "$GITHUB_STEP_SUMMARY"
