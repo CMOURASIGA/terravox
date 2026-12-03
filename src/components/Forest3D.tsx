@@ -4,15 +4,19 @@ import * as THREE from 'three';
 import { AdventureSnapshot, GraphicsProfileId, Vec3 } from '../game/types';
 import { GRAPHICS_PROFILES, GraphicsProfileConfig } from '../game/graphicsProfiles';
 import {
-  ECOLOGY_CLUES,
-  KNOWLEDGE_SHRINES,
-  PLAYER_SPAWN,
+  GUARDIAN_HOME,
   PORTAL_POSITION,
-  SPRING_BASIN_POSITION,
-  WORLD_RELICS,
+  getActiveEcologyClues,
+  getActiveFocusSitePosition,
+  getActiveKnowledgeShrines,
+  getActivePlayerSpawn,
+  getActiveTerritory,
+  getActiveWorldRelics,
   getZoneNameAt,
   sampleTerrainHeight,
+  setActiveTerritory,
 } from '../game/worldData';
+import type { TerritoryManifest } from '../game/territories/types';
 import {
   CharacterControllerState,
   createCharacterState,
@@ -63,7 +67,7 @@ import {
   RealTimeCombatFXV2,
 } from './ForestMagicFX';
 import { forestAudio } from '../lib/forestAudio';
-import type { BrazilAdventureState } from '../lib/progressRepository';
+import type { TerritoryAdventureState } from '../lib/progressRepository';
 
 export interface ForestWorldBridge {
   triggerAction: (action: 'melee' | 'magic' | 'dodge' | 'jump' | 'interact' | 'lockon') => void;
@@ -72,16 +76,17 @@ export interface ForestWorldBridge {
 }
 
 export interface Forest3DProps {
+  territoryId?: string;
   profileId: GraphicsProfileId;
   cameraSensitivity: number;
   reducedMotion: boolean;
   paused: boolean;
-  initialAdventure?: Partial<BrazilAdventureState>;
+  initialAdventure?: Partial<TerritoryAdventureState>;
   bridgeRef: MutableRefObject<ForestWorldBridge | null>;
   onSnapshot: (snapshot: AdventureSnapshot) => void;
   onDiscovery: (title: string, body: string, accent: 'emerald' | 'cyan' | 'amber') => void;
   onOpenShrineChallenge: (shrineId: string, questionIndex: number, name: string, topic: string) => void;
-  onPersistAdventure: (state: BrazilAdventureState) => void;
+  onPersistAdventure: (state: TerritoryAdventureState) => void;
   onAdventureComplete: () => void;
 }
 
@@ -98,25 +103,28 @@ interface SimulationRefs {
 function ForestLightingAndAtmosphere({
   profile,
   portalAwakened,
+  manifest,
 }: {
   profile: GraphicsProfileConfig;
   portalAwakened: boolean;
+  manifest: TerritoryManifest;
 }) {
-  const skyColor = portalAwakened ? '#86ccd0' : '#94beb4';
-  const fogColor = portalAwakened ? '#79bdb1' : '#85aba0';
+  const skyColor = manifest.skyColor;
+  const fogColor = manifest.fogColor;
+  const sunIntensity = portalAwakened ? manifest.sunIntensity * 1.08 : manifest.sunIntensity;
 
   return (
     <>
       <color attach="background" args={[skyColor]} />
-      <fogExp2 attach="fog" args={[fogColor, 0.0115 * profile.fogDensityScale]} />
-      <ambientLight intensity={0.44} color="#e8f3ea" />
+      <fogExp2 attach="fog" args={[fogColor, manifest.fogDensity * profile.fogDensityScale]} />
+      <ambientLight intensity={0.48} color={manifest.hemiSky} />
       <hemisphereLight
-        args={[portalAwakened ? '#dffcf8' : '#d2edf2', '#3a5d42', profile.id === 'cinematic' ? 1.32 : 1.18]}
+        args={[manifest.hemiSky, manifest.hemiGround, profile.id === 'cinematic' ? 1.35 : 1.22]}
       />
       <directionalLight
-        position={[22, 32, 16]}
-        intensity={portalAwakened ? 2.85 : 2.55}
-        color="#ffe8bd"
+        position={manifest.sunPosition}
+        intensity={sunIntensity}
+        color={manifest.sunColor}
         castShadow={profile.shadows}
         shadow-mapSize={[profile.shadowMapSize, profile.shadowMapSize]}
         shadow-camera-left={-36}
@@ -127,13 +135,13 @@ function ForestLightingAndAtmosphere({
         shadow-camera-far={95}
         shadow-bias={-0.0005}
       />
-      {/* Luz de recorte fria suave (rim light) para destacar silhueta de Iara e Guardiao */}
-      <directionalLight position={[-18, 14, -22]} intensity={0.85} color="#9eeae2" />
+      <directionalLight position={[-18, 14, -22]} intensity={0.85} color={manifest.accentColor} />
     </>
   );
 }
 
 function ForestSimulationScene({
+  manifest,
   profile,
   cameraSensitivity,
   reducedMotion,
@@ -146,16 +154,17 @@ function ForestSimulationScene({
   onPersistAdventure,
   onAdventureComplete,
 }: {
+  manifest: TerritoryManifest;
   profile: GraphicsProfileConfig;
   cameraSensitivity: number;
   reducedMotion: boolean;
   paused: boolean;
-  initialAdventure?: Partial<BrazilAdventureState>;
+  initialAdventure?: Partial<TerritoryAdventureState>;
   bridgeRef: MutableRefObject<ForestWorldBridge | null>;
   onSnapshot: (snapshot: AdventureSnapshot) => void;
   onDiscovery: (title: string, body: string, accent: 'emerald' | 'cyan' | 'amber') => void;
   onOpenShrineChallenge: (shrineId: string, questionIndex: number, name: string, topic: string) => void;
-  onPersistAdventure: (state: BrazilAdventureState) => void;
+  onPersistAdventure: (state: TerritoryAdventureState) => void;
   onAdventureComplete: () => void;
 }) {
   const { camera, gl } = useThree();
@@ -169,7 +178,8 @@ function ForestSimulationScene({
 
   const simRef = useRef<SimulationRefs | null>(null);
   if (!simRef.current) {
-    const player = createCharacterState(PLAYER_SPAWN);
+    setActiveTerritory(manifest.id);
+    const player = createCharacterState(getActivePlayerSpawn());
     const cam = createCameraState(player.position);
     const combat = createCombatStats();
     const guardian = createGuardianState();
@@ -248,8 +258,13 @@ function ForestSimulationScene({
     triggerCharacterAction(s.player, 'Interact', 0.45);
     forestAudio.unlockAndStart(s.guardian.active ? 'boss' : 'explore');
 
+    const clues = getActiveEcologyClues();
+    const shrines = getActiveKnowledgeShrines();
+    const relics = getActiveWorldRelics();
+    const focusPos = getActiveFocusSitePosition();
+
     if (prompt.kind === 'clue') {
-      const clue = ECOLOGY_CLUES.find((c) => c.id === prompt.id);
+      const clue = clues.find((c) => c.id === prompt.id);
       if (clue && !s.learning.discoveredClues.includes(clue.id)) {
         s.learning.discoveredClues.push(clue.id);
         forestAudio.playRelicPickup();
@@ -261,10 +276,10 @@ function ForestSimulationScene({
     }
 
     if (prompt.kind === 'spring') {
-      if (s.learning.discoveredClues.length < ECOLOGY_CLUES.length) {
+      if (s.learning.discoveredClues.length < clues.length) {
         onDiscovery(
-          'Nascente Comprometida',
-          `Investigue as ${ECOLOGY_CLUES.length - s.learning.discoveredClues.length} pistas ecológicas restantes ao redor do riacho para restaurar o fluxo.`,
+          manifest.focusSiteName,
+          `Investigue as ${clues.length - s.learning.discoveredClues.length} pistas restantes ao redor para restaurar o equilíbrio.`,
           'amber'
         );
         return;
@@ -276,7 +291,7 @@ function ForestSimulationScene({
         s.combat.energy = s.combat.maxEnergy;
         s.fxList.push({
           kind: 'water_pulse',
-          position: { ...SPRING_BASIN_POSITION },
+          position: { ...focusPos },
           yaw: 0,
           maxRadius: 7.5,
           age: 0,
@@ -285,11 +300,11 @@ function ForestSimulationScene({
         forestAudio.playSpringRestore();
         triggerCompanionCelebrate(
           s.companion,
-          'Pulso das Águas (Q) despertado! Use-o para estilhaçar o escudo do Guardião.'
+          `${manifest.abilityName} (Q) despertado! Use-o para estilhaçar o escudo de ${manifest.guardian.name}.`
         );
         onDiscovery(
-          'Nascente Restaurada · Pulso das Águas Desbloqueado!',
-          'A mata ciliar e a serapilheira devolveram a pureza à água. Pressione Q (ou Clique Dir.) para lançar o Pulso das Águas em combate!',
+          `${manifest.focusSiteName} Restaurado · ${manifest.abilityName} Desbloqueado!`,
+          `Pressione Q (ou Clique Dir.) para lançar ${manifest.abilityName} em combate e quebrar o escudo de ${manifest.guardian.name}!`,
           'emerald'
         );
         syncWorldVisuals();
@@ -298,7 +313,7 @@ function ForestSimulationScene({
     }
 
     if (prompt.kind === 'shrine') {
-      const shrine = KNOWLEDGE_SHRINES.find((k) => k.id === prompt.id);
+      const shrine = shrines.find((k) => k.id === prompt.id);
       if (shrine && !s.learning.completedShrines.includes(shrine.id)) {
         forestAudio.playUiTick();
         onOpenShrineChallenge(shrine.id, shrine.questionIndex, shrine.name, shrine.topic);
@@ -307,12 +322,12 @@ function ForestSimulationScene({
     }
 
     if (prompt.kind === 'relic') {
-      const relic = WORLD_RELICS.find((r) => r.id === prompt.id);
+      const relic = relics.find((r) => r.id === prompt.id);
       if (relic && !s.learning.discoveredRelics.includes(relic.id)) {
         s.learning.discoveredRelics.push(relic.id);
         s.combat.relicBonusMultiplier = 1 + s.learning.discoveredRelics.length * 0.1;
         forestAudio.playRelicPickup();
-        triggerCompanionCelebrate(s.companion, `Semente de Luz encontrada (${s.learning.discoveredRelics.length}/5)!`);
+        triggerCompanionCelebrate(s.companion, `Relíquia encontrada (${s.learning.discoveredRelics.length}/${relics.length})!`);
         onDiscovery(relic.name, relic.fact, 'emerald');
         syncWorldVisuals();
       }
@@ -454,8 +469,12 @@ function ForestSimulationScene({
     };
   }, [gl.domElement, paused]);
 
-  // Diagnostic & QA automation hook (allows real gameplay verification & camera inspection without bypassing simulation!)
+  // Ponte interna de QA (exclusiva para DEV ou execucao automatizada com ?qa=1 — nunca exposta ao jogador em producao!)
   useEffect(() => {
+    const isDev = Boolean((import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV);
+    const qaAllowed =
+      isDev || (typeof window !== 'undefined' && window.location.search.includes('qa=1'));
+    if (!qaAllowed) return;
     const win = window as unknown as Record<string, unknown>;
     win.__terravoxV2 = {
       getState: () => {
@@ -518,6 +537,22 @@ function ForestSimulationScene({
         textures: gl.info.memory.textures,
         shadowsEnabled: gl.shadowMap.enabled,
       }),
+      getWorldPoints: () => {
+        const m = getActiveTerritory();
+        return {
+          territoryId: m.id,
+          name: m.name,
+          physicsMode: m.physicsMode,
+          biomeKit: m.biomeKit,
+          guardianArchetype: m.guardian.archetype,
+          clues: m.clues.map((c) => ({ id: c.id, x: c.position.x, z: c.position.z })),
+          focusSite: { x: m.focusSitePosition.x, z: m.focusSitePosition.z },
+          shrines: m.shrines.map((s) => ({ id: s.id, x: s.position.x, z: s.position.z, answer: s.correctAnswer })),
+          relics: m.relics.map((r) => ({ id: r.id, x: r.position.x, z: r.position.z })),
+          guardianHome: { x: GUARDIAN_HOME.x, z: GUARDIAN_HOME.z },
+          portal: { x: PORTAL_POSITION.x, z: PORTAL_POSITION.z },
+        };
+      },
     };
     return () => {
       delete win.__terravoxV2;
@@ -775,11 +810,19 @@ function ForestSimulationScene({
         activePrompt,
         companionMood: s.companion.mood,
         companionHint: s.companion.hintText,
+        territoryId: manifest.id,
+        territoryName: manifest.name,
+        territoryLevel: manifest.level,
+        abilityName: manifest.abilityName,
+        abilityColor: manifest.abilityColor,
+        guardianName: manifest.guardian.name,
+        guardianTitle: manifest.guardian.title,
+        portalName: manifest.portalName,
+        physicsMode: manifest.physicsMode,
       });
     }
   });
 
-  // Sincroniza shadowMap e toneMappingExposure ao vivo ao alternar entre os 3 Perfis Graficos (sem perder contexto WebGL!)
   useEffect(() => {
     gl.shadowMap.enabled = profile.shadows;
     gl.shadowMap.needsUpdate = true;
@@ -788,16 +831,16 @@ function ForestSimulationScene({
 
   return (
     <>
-      <ForestLightingAndAtmosphere profile={profile} portalAwakened={worldVisuals.portalAwakened} />
+      <ForestLightingAndAtmosphere profile={profile} portalAwakened={worldVisuals.portalAwakened} manifest={manifest} />
       <Suspense fallback={null}>
-        <ForestEnvironmentV2 springRestored={worldVisuals.springRestored} profile={profile} />
-        <CompromisedSpringV2 restored={worldVisuals.springRestored} profile={profile} />
-        <PortalOfWatersV2 awakened={worldVisuals.portalAwakened} profile={profile} />
-        <EcologyCluesLayerV2 discoveredClues={worldVisuals.discoveredClues} />
-        <KnowledgeShrinesLayerV2 completedShrines={worldVisuals.completedShrines} profile={profile} />
-        <WorldRelicsLayerV2 discoveredRelics={worldVisuals.discoveredRelics} profile={profile} />
+        <ForestEnvironmentV2 springRestored={worldVisuals.springRestored} profile={profile} manifest={manifest} />
+        <CompromisedSpringV2 restored={worldVisuals.springRestored} profile={profile} manifest={manifest} />
+        <PortalOfWatersV2 awakened={worldVisuals.portalAwakened} profile={profile} manifest={manifest} />
+        <EcologyCluesLayerV2 discoveredClues={worldVisuals.discoveredClues} manifest={manifest} />
+        <KnowledgeShrinesLayerV2 completedShrines={worldVisuals.completedShrines} profile={profile} manifest={manifest} />
+        <WorldRelicsLayerV2 discoveredRelics={worldVisuals.discoveredRelics} profile={profile} manifest={manifest} />
         <IaraCharacterV2 playerRef={playerRef} profile={profile} />
-        <GuardianBossV2 guardianRef={guardianRef} profile={profile} />
+        <GuardianBossV2 guardianRef={guardianRef} profile={profile} manifest={manifest} />
         <BeijaLuzCompanionV2 companionRef={companionRef} profile={profile} />
         <CanopySunbeamsV2 profile={profile} />
         <AtlanticFirefliesV2 profile={profile} restored={worldVisuals.portalAwakened} />
@@ -808,6 +851,8 @@ function ForestSimulationScene({
 }
 
 export function Forest3D(props: Forest3DProps) {
+  const territoryId = props.territoryId || 'brasil';
+  const manifest = useMemo(() => setActiveTerritory(territoryId), [territoryId]);
   const profile = useMemo(() => GRAPHICS_PROFILES[props.profileId] || GRAPHICS_PROFILES.balanced, [props.profileId]);
   const [contextLost, setContextLost] = useState(false);
 
@@ -816,7 +861,7 @@ export function Forest3D(props: Forest3DProps) {
       <Canvas
         shadows={profile.shadows}
         dpr={profile.dpr}
-        camera={{ fov: 50, near: 0.15, far: 190 }}
+        camera={{ fov: 50, near: 0.15, far: 210 }}
         gl={{
           antialias: true,
           powerPreference: 'high-performance',
@@ -837,6 +882,8 @@ export function Forest3D(props: Forest3DProps) {
         }}
       >
         <ForestSimulationScene
+          key={manifest.id}
+          manifest={manifest}
           profile={profile}
           cameraSensitivity={props.cameraSensitivity}
           reducedMotion={props.reducedMotion}
@@ -856,7 +903,7 @@ export function Forest3D(props: Forest3DProps) {
           <div className="max-w-sm rounded-3xl border border-emerald-300/35 bg-[#0b1918] p-6">
             <p className="text-lg font-black text-emerald-200">Restaurando contexto gráfico 3D...</p>
             <p className="mt-2 text-xs text-slate-300">
-              Seu progresso na Floresta do Brasil permanece salvo. Aguarde um instante.
+              Seu progresso em {manifest.name} permanece salvo. Aguarde um instante.
             </p>
           </div>
         </div>

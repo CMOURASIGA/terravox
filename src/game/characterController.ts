@@ -1,6 +1,10 @@
 import { ObstacleCylinder, PlayerActionState, SurfaceType, Vec3 } from './types';
-import { PLAYER_SPAWN, sampleTerrainHeight } from './worldData';
+import { PLAYER_SPAWN, getActiveTerritory, sampleTerrainHeight } from './worldData';
 import { recoverInvalidPosition, resolveHorizontalCollision } from './physicsSystem';
+
+function resolvedApproxFloor(pos: Vec3): number {
+  return sampleTerrainHeight(pos.x, pos.z);
+}
 
 export interface CharacterInput {
   moveX: number; // -1..1 (A/D ou stick X)
@@ -185,18 +189,26 @@ export function stepCharacterController(
     result.dodged = true;
   }
 
+  // Territory-aware physics (standard / underwater / low_gravity / icy)
+  const manifest = getActiveTerritory();
+  const speedScale = manifest.moveSpeedScale;
+  const jumpVel = JUMP_VELOCITY * manifest.jumpImpulseScale;
+  const gravityVal = -manifest.gravity;
+  const groundDecel = manifest.physicsMode === 'icy' ? 7.5 : GROUND_DECEL;
+  const groundAccel = manifest.physicsMode === 'icy' ? 14.0 : GROUND_ACCEL;
+
   // Horizontal velocity update
   let isSprinting = false;
   if (state.dodgeTimer > 0) {
     state.dodgeTimer = Math.max(0, state.dodgeTimer - dt);
     const boost = 0.65 + 0.35 * (state.dodgeTimer / DODGE_DURATION);
-    state.velocity.x = state.dodgeDirX * DODGE_SPEED * boost;
-    state.velocity.z = state.dodgeDirZ * DODGE_SPEED * boost;
+    state.velocity.x = state.dodgeDirX * DODGE_SPEED * speedScale * boost;
+    state.velocity.z = state.dodgeDirZ * DODGE_SPEED * speedScale * boost;
   } else {
     const canSprint = input.sprint && wishMag > 0.25 && state.stamina > 2 && state.actionLockTimer <= 0;
     isSprinting = canSprint;
     const lockScale = state.actionLockTimer > 0 ? 0.28 : 1.0;
-    const targetSpeed = (canSprint ? RUN_SPEED : WALK_SPEED) * lockScale;
+    const targetSpeed = (canSprint ? RUN_SPEED : WALK_SPEED) * speedScale * lockScale;
     const targetVx = wishX * targetSpeed;
     const targetVz = wishZ * targetSpeed;
 
@@ -207,8 +219,8 @@ export function stepCharacterController(
 
     const rate = state.grounded
       ? wishMag > 0.05
-        ? GROUND_ACCEL
-        : GROUND_DECEL
+        ? groundAccel
+        : groundDecel
       : AIR_ACCEL;
     const factor = 1 - Math.exp(-rate * dt);
     state.velocity.x += (targetVx - state.velocity.x) * factor;
@@ -226,9 +238,10 @@ export function stepCharacterController(
     state.stamina = Math.min(state.maxStamina, state.stamina + 28 * dt);
   }
 
-  // Jump execution (supports coyote time + jump buffer)
-  if (state.jumpBufferTimer > 0 && state.coyoteTimer > 0 && state.dodgeTimer <= 0) {
-    state.velocity.y = JUMP_VELOCITY;
+  // Jump execution (supports coyote time + jump buffer; underwater allows buoyancy hop!)
+  const canBuoyantHop = manifest.physicsMode === 'underwater' && state.position.y < resolvedApproxFloor(state.position) + 3.2;
+  if (state.jumpBufferTimer > 0 && (state.coyoteTimer > 0 || canBuoyantHop) && state.dodgeTimer <= 0) {
+    state.velocity.y = jumpVel;
     state.grounded = false;
     state.coyoteTimer = 0;
     state.jumpBufferTimer = 0;
@@ -236,7 +249,10 @@ export function stepCharacterController(
   }
 
   // Gravity & vertical integration
-  state.velocity.y += GRAVITY * dt;
+  state.velocity.y += gravityVal * dt;
+  if (manifest.physicsMode === 'underwater' && state.velocity.y < -4.2) {
+    state.velocity.y = -4.2; // Gentle underwater terminal sink speed
+  }
   const nextX = state.position.x + state.velocity.x * dt;
   const nextZ = state.position.z + state.velocity.z * dt;
   const nextY = state.position.y + state.velocity.y * dt;

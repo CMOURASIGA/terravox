@@ -174,4 +174,13 @@ export interface AdventureSnapshot {
   activePrompt: InteractivePrompt | null;
   companionMood: CompanionStateId;
   companionHint: string | null;
+  territoryId?: string;
+  territoryName?: string;
+  territoryLevel?: number;
+  abilityName?: string;
+  abilityColor?: string;
+  guardianName?: string;
+  guardianTitle?: string;
+  portalName?: string;
+  physicsMode?: 'standard' | 'underwater' | 'low_gravity' | 'icy';
 }

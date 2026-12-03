@@ -1,7 +1,7 @@
 import type { PlayerProfile } from '../types';
 import type { GraphicsProfileId } from '../game/types';
 
-export const PROGRESS_SCHEMA_VERSION = 3;
+export const PROGRESS_SCHEMA_VERSION = 4;
 
 export interface GameSettings {
   audioMuted: boolean;
@@ -30,6 +30,8 @@ export interface BrazilAdventureState {
   guardianPurified: boolean;
   portalAwakened: boolean;
 }
+
+export type TerritoryAdventureState = BrazilAdventureState;
 
 export interface BrazilJournal {
   discoveredRelics: string[];
@@ -61,6 +63,9 @@ export interface ProgressRepository {
   loadBrazilAdventure(playerName: string): BrazilAdventureState;
   saveBrazilAdventure(playerName: string, state: BrazilAdventureState): void;
   clearBrazilAdventure(playerName: string): void;
+  loadTerritoryAdventure(playerName: string, territoryId: string): TerritoryAdventureState;
+  saveTerritoryAdventure(playerName: string, territoryId: string, state: TerritoryAdventureState): void;
+  clearTerritoryAdventure(playerName: string, territoryId: string): void;
 }
 
 const LAST_PLAYER_KEY = 'terravox.last-player';
@@ -73,6 +78,8 @@ const routeKey = (name: string, territoryId: string) =>
   `terravox.route.${name.trim().toLowerCase()}.${territoryId}`;
 const journalKey = (name: string) => `terravox.journal.v2.${name.trim().toLowerCase()}`;
 const brazilAdvKey = (name: string) => `terravox.brazil-adventure.v3.${name.trim().toLowerCase()}`;
+const territoryAdvKey = (name: string, territoryId: string) =>
+  `terravox.territory.v4.${name.trim().toLowerCase()}.${territoryId}`;
 
 export function defaultSettings(): GameSettings {
   const prefersReduced =
@@ -210,11 +217,12 @@ export class LocalStorageProgressRepository implements ProgressRepository {
       localStorage.removeItem(profileKey(normalized));
       localStorage.removeItem(journalKey(normalized));
       localStorage.removeItem(brazilAdvKey(normalized));
-      const prefix = `terravox.route.${normalized}.`;
+      const routePrefix = `terravox.route.${normalized}.`;
+      const territoryPrefix = `terravox.territory.v4.${normalized}.`;
       const keysToRemove: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.startsWith(prefix)) keysToRemove.push(k);
+        if (k && (k.startsWith(routePrefix) || k.startsWith(territoryPrefix))) keysToRemove.push(k);
       }
       for (const k of keysToRemove) localStorage.removeItem(k);
     } catch {}
@@ -319,13 +327,30 @@ export class LocalStorageProgressRepository implements ProgressRepository {
   }
 
   loadBrazilAdventure(playerName: string): BrazilAdventureState {
+    return this.loadTerritoryAdventure(playerName, 'brasil');
+  }
+
+  saveBrazilAdventure(playerName: string, state: BrazilAdventureState): void {
+    this.saveTerritoryAdventure(playerName, 'brasil', state);
+  }
+
+  clearBrazilAdventure(playerName: string): void {
+    this.clearTerritoryAdventure(playerName, 'brasil');
+  }
+
+  loadTerritoryAdventure(playerName: string, territoryId: string): TerritoryAdventureState {
     const base = emptyBrazilAdventure();
     if (!playerName.trim()) return base;
     try {
-      const raw = localStorage.getItem(brazilAdvKey(playerName));
-      const parsed = safeParse<Partial<BrazilAdventureState>>(raw);
+      const key = territoryAdvKey(playerName, territoryId);
+      let raw = localStorage.getItem(key);
+      // Migracao automatica sem perda de dados v3 -> v4 para Floresta do Brasil
+      if (!raw && territoryId === 'brasil') {
+        raw = localStorage.getItem(brazilAdvKey(playerName));
+      }
+      const parsed = safeParse<Partial<TerritoryAdventureState>>(raw);
       if (raw && !parsed) {
-        localStorage.removeItem(brazilAdvKey(playerName));
+        localStorage.removeItem(key);
         return base;
       }
       if (!parsed) return base;
@@ -348,17 +373,24 @@ export class LocalStorageProgressRepository implements ProgressRepository {
     }
   }
 
-  saveBrazilAdventure(playerName: string, state: BrazilAdventureState): void {
+  saveTerritoryAdventure(playerName: string, territoryId: string, state: TerritoryAdventureState): void {
     if (!playerName.trim()) return;
     try {
-      localStorage.setItem(brazilAdvKey(playerName), JSON.stringify(state));
+      const serialized = JSON.stringify(state);
+      localStorage.setItem(territoryAdvKey(playerName, territoryId), serialized);
+      if (territoryId === 'brasil') {
+        localStorage.setItem(brazilAdvKey(playerName), serialized);
+      }
     } catch {}
   }
 
-  clearBrazilAdventure(playerName: string): void {
+  clearTerritoryAdventure(playerName: string, territoryId: string): void {
     if (!playerName.trim()) return;
     try {
-      localStorage.removeItem(brazilAdvKey(playerName));
+      localStorage.removeItem(territoryAdvKey(playerName, territoryId));
+      if (territoryId === 'brasil') {
+        localStorage.removeItem(brazilAdvKey(playerName));
+      }
     } catch {}
   }
 }

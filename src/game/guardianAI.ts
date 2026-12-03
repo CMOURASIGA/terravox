@@ -5,7 +5,7 @@ import {
   GuardianStateId,
   Vec3,
 } from './types';
-import { GUARDIAN_HOME, sampleTerrainHeight } from './worldData';
+import { getActiveGuardianHome, getActiveTerritory, sampleTerrainHeight } from './worldData';
 
 export interface GuardianState {
   position: Vec3;
@@ -28,6 +28,9 @@ export interface GuardianState {
   projectiles: GuardianProjectile[];
   shockwaves: GuardianShockwave[];
   nextFxId: number;
+  speedScale?: number;
+  damageScale?: number;
+  attackFocus?: 'balanced' | 'melee' | 'ranged' | 'aoe';
 }
 
 export const GUARDIAN_MAX_HP = 240;
@@ -37,11 +40,20 @@ const MELEE_RANGE = 3.9;
 const ARENA_MAX_RADIUS = 10.5;
 
 export function createGuardianState(): GuardianState {
+  const manifest = getActiveTerritory();
+  const home = getActiveGuardianHome();
+  const maxHp = manifest.guardian.maxHp || GUARDIAN_MAX_HP;
+  const startAttack: 'melee' | 'magic' | 'aoe' =
+    manifest.guardian.attackFocus === 'ranged'
+      ? 'magic'
+      : manifest.guardian.attackFocus === 'aoe'
+        ? 'aoe'
+        : 'melee';
   return {
-    position: { ...GUARDIAN_HOME },
-    facingYaw: 0, // olhando para o sul (+Z, em direcao a entrada da arena)
-    hp: GUARDIAN_MAX_HP,
-    maxHp: GUARDIAN_MAX_HP,
+    position: { ...home },
+    facingYaw: 0,
+    hp: maxHp,
+    maxHp,
     phase: 1,
     state: 'Rest',
     stateTimer: 0,
@@ -52,12 +64,15 @@ export function createGuardianState(): GuardianState {
     vulnerableTimer: 0,
     attackCooldown: 1.4,
     shieldCooldown: 6.0,
-    nextAttackType: 'melee',
+    nextAttackType: startAttack,
     attackTriggered: false,
     hitFlashTimer: 0,
     projectiles: [],
     shockwaves: [],
     nextFxId: 1,
+    speedScale: manifest.guardian.speedScale,
+    damageScale: manifest.guardian.damageScale,
+    attackFocus: manifest.guardian.attackFocus,
   };
 }
 
@@ -285,12 +300,13 @@ export function stepGuardianAI(
         const nz = dz / Math.max(0.01, distToPlayer);
         let nextX = g.position.x + nx * step;
         let nextZ = g.position.z + nz * step;
-        const fromHomeX = nextX - GUARDIAN_HOME.x;
-        const fromHomeZ = nextZ - GUARDIAN_HOME.z;
+        const home = getActiveGuardianHome();
+        const fromHomeX = nextX - home.x;
+        const fromHomeZ = nextZ - home.z;
         const fromHomeDist = Math.hypot(fromHomeX, fromHomeZ);
         if (fromHomeDist > ARENA_MAX_RADIUS) {
-          nextX = GUARDIAN_HOME.x + (fromHomeX / fromHomeDist) * ARENA_MAX_RADIUS;
-          nextZ = GUARDIAN_HOME.z + (fromHomeZ / fromHomeDist) * ARENA_MAX_RADIUS;
+          nextX = home.x + (fromHomeX / fromHomeDist) * ARENA_MAX_RADIUS;
+          nextZ = home.z + (fromHomeZ / fromHomeDist) * ARENA_MAX_RADIUS;
         }
         g.position.x = nextX;
         g.position.z = nextZ;

@@ -1,11 +1,12 @@
 import { InteractivePrompt, Vec3 } from './types';
 import {
-  ECOLOGY_CLUES,
-  GUARDIAN_HOME,
-  KNOWLEDGE_SHRINES,
-  PORTAL_POSITION,
-  SPRING_BASIN_POSITION,
-  WORLD_RELICS,
+  getActiveEcologyClues,
+  getActiveFocusSitePosition,
+  getActiveGuardianHome,
+  getActiveKnowledgeShrines,
+  getActivePortalPosition,
+  getActiveTerritory,
+  getActiveWorldRelics,
 } from './worldData';
 
 export interface LearningProgressState {
@@ -40,40 +41,45 @@ export function resolveCurrentObjective(
   progress: LearningProgressState,
   guardianPurified: boolean
 ): CurrentObjective {
+  const manifest = getActiveTerritory();
+  const clues = getActiveEcologyClues();
+  const portalPos = getActivePortalPosition();
+  const focusPos = getActiveFocusSitePosition();
+  const guardianPos = getActiveGuardianHome();
+
   if (progress.adventureCompleted) {
     return {
-      title: 'Floresta do Brasil Restaurada',
-      detail: 'Explore livremente o vale ou atravesse o Portal das Águas quando desejar.',
-      target: PORTAL_POSITION,
+      title: `${manifest.name} Restaurada`,
+      detail: `Explore livremente ou atravesse o ${manifest.portalName} quando desejar.`,
+      target: portalPos,
     };
   }
   if (guardianPurified) {
     return {
-      title: 'Ative o Portal das Águas',
-      detail: 'O Guardião foi purificado. Aproxime-se do Portal das Águas ao norte.',
-      target: PORTAL_POSITION,
+      title: `Ative o ${manifest.portalName}`,
+      detail: `${manifest.guardian.name} foi purificado! Aproxime-se do ${manifest.portalName} ao norte.`,
+      target: portalPos,
     };
   }
   if (!progress.springRestored) {
-    if (progress.discoveredClues.length < ECOLOGY_CLUES.length) {
-      const nextClue =
-        ECOLOGY_CLUES.find((c) => !progress.discoveredClues.includes(c.id)) || ECOLOGY_CLUES[0];
+    if (progress.discoveredClues.length < clues.length) {
+      const nextClue = clues.find((c) => !progress.discoveredClues.includes(c.id)) || clues[0];
       return {
-        title: `Investigue a Nascente (${progress.discoveredClues.length}/${ECOLOGY_CLUES.length})`,
+        title: `Investigue ${manifest.focusSiteName} (${progress.discoveredClues.length}/${clues.length})`,
         detail: `Siga o Beija-luz para examinar: ${nextClue.title}.`,
         target: nextClue.position,
       };
     }
     return {
-      title: 'Restaure a Bacia da Nascente',
-      detail: 'Integre as 3 descobertas ecológicas na Nascente para despertar o Pulso das Águas.',
-      target: SPRING_BASIN_POSITION,
+      title: `Restaure ${manifest.focusSiteName}`,
+      detail: `Integre as 3 descobertas para despertar ${manifest.abilityName}.`,
+      target: focusPos,
     };
   }
   return {
-    title: 'Purifique o Guardião das Raízes',
-    detail: 'Avance à Arena Norte. Use o cajado, esquiva e o Pulso das Águas (Q) no escudo.',
-    target: GUARDIAN_HOME,
+    title: `Purifique ${manifest.guardian.name}`,
+    detail: manifest.guardian.vulnerabilityHint,
+    target: guardianPos,
   };
 }
 
@@ -82,6 +88,12 @@ export function findNearestInteractivePrompt(
   progress: LearningProgressState,
   guardianPurified: boolean
 ): InteractivePrompt | null {
+  const manifest = getActiveTerritory();
+  const clues = getActiveEcologyClues();
+  const shrines = getActiveKnowledgeShrines();
+  const relics = getActiveWorldRelics();
+  const focusPos = getActiveFocusSitePosition();
+  const portalPos = getActivePortalPosition();
   const candidates: InteractivePrompt[] = [];
 
   const pushIfClose = (
@@ -98,31 +110,31 @@ export function findNearestInteractivePrompt(
     }
   };
 
-  for (const clue of ECOLOGY_CLUES) {
+  for (const clue of clues) {
     if (!progress.discoveredClues.includes(clue.id)) {
       pushIfClose(clue.id, 'clue', `Examinar ${clue.shortLabel}`, clue.title, clue.position, 2.9);
     }
   }
 
   if (!progress.springRestored) {
-    const ready = progress.discoveredClues.length >= ECOLOGY_CLUES.length;
+    const ready = progress.discoveredClues.length >= clues.length;
     pushIfClose(
       'spring-basin',
       'spring',
-      ready ? 'Restaurar Nascente' : `Nascente (${progress.discoveredClues.length}/3 pistas)`,
-      ready ? 'Desbloqueia o Pulso das Águas' : 'Investigue as 3 pistas ao redor',
-      SPRING_BASIN_POSITION,
-      3.4
+      ready ? `Restaurar ${manifest.focusSiteName}` : `${manifest.focusSiteName} (${progress.discoveredClues.length}/3 pistas)`,
+      ready ? `Desbloqueia ${manifest.abilityName}` : 'Investigue as 3 pistas ao redor',
+      focusPos,
+      3.5
     );
   }
 
-  for (const shrine of KNOWLEDGE_SHRINES) {
+  for (const shrine of shrines) {
     if (!progress.completedShrines.includes(shrine.id)) {
       pushIfClose(shrine.id, 'shrine', `Despertar ${shrine.name}`, shrine.rewardLabel, shrine.position, 3.0);
     }
   }
 
-  for (const relic of WORLD_RELICS) {
+  for (const relic of relics) {
     if (!progress.discoveredRelics.includes(relic.id)) {
       pushIfClose(relic.id, 'relic', `Coletar ${relic.name}`, relic.region, relic.position, 2.6);
     }
@@ -132,10 +144,10 @@ export function findNearestInteractivePrompt(
     pushIfClose(
       'portal-aguas',
       'portal',
-      'Ativar Portal das Águas',
-      'Concluir a Floresta do Brasil',
-      PORTAL_POSITION,
-      4.2
+      `Ativar ${manifest.portalName}`,
+      `Concluir ${manifest.name}`,
+      portalPos,
+      4.4
     );
   }
 

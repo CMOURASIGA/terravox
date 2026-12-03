@@ -5,7 +5,16 @@ import { buildApp } from './app';
 
 async function startServer() {
   const app = await buildApp();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
+
+  // Serve favicon cleanly so browsers never emit a 404 console error (OS-TVX-003 Secao 21)
+  app.get('/favicon.ico', (_req, res) => {
+    const svgPath = path.join(process.cwd(), 'dist', 'terravox-icon.svg');
+    res.type('image/svg+xml');
+    res.sendFile(svgPath, (err) => {
+      if (err) res.status(204).end();
+    });
+  });
 
   // Bundled offline previews contain compiled assets, not Vite source files.
   // Detect the bundled entry point so npm start works on Windows without NODE_ENV.
@@ -15,8 +24,15 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-    // Express 4 does not interpret '*all' as a catch-all route.
+    app.use(
+      express.static(distPath, {
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('.glb')) {
+            res.setHeader('Cache-Control', 'public, max-age=604800');
+          }
+        },
+      })
+    );
     app.get('*', (_req, res) => res.sendFile(path.join(distPath, 'index.html')));
   }
   app.listen(PORT, '0.0.0.0', () => console.log(`Server running on http://0.0.0.0:${PORT}`));

@@ -1,7 +1,7 @@
 import { ObstacleCylinder, SurfaceType, Vec3 } from './types';
 import {
-  STATIC_OBSTACLES,
   WORLD_BOUNDS,
+  getActiveStaticObstacles,
   sampleSurfaceType,
   sampleTerrainHeight,
 } from './worldData';
@@ -30,7 +30,12 @@ export function resolveHorizontalCollision(
   z: number,
   options: PhysicsResolveOptions
 ): PhysicsResolveResult {
-  const { radius, obstacles = STATIC_OBSTACLES, dynamicBlockers = [], bounds = WORLD_BOUNDS } = options;
+  const {
+    radius,
+    obstacles = getActiveStaticObstacles(),
+    dynamicBlockers = [],
+    bounds = WORLD_BOUNDS,
+  } = options;
   let rx = x;
   let rz = z;
   let collided = false;

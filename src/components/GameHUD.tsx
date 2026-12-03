@@ -121,9 +121,20 @@ export function GameHUD({
             </div>
           </div>
         </div>
-        <p className="pl-10 text-[11px] font-semibold tracking-wide text-emerald-100/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
-          {snapshot.zoneName}
-        </p>
+        <div className="flex items-center gap-2 pl-10">
+          <p className="text-[11px] font-semibold tracking-wide text-emerald-100/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
+            {snapshot.zoneName}
+          </p>
+          {snapshot.physicsMode && snapshot.physicsMode !== 'standard' && (
+            <span className="rounded-full border border-cyan-300/40 bg-slate-950/70 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-cyan-200">
+              {snapshot.physicsMode === 'low_gravity'
+                ? 'Baixa Gravidade'
+                : snapshot.physicsMode === 'underwater'
+                  ? 'Subaquático'
+                  : 'Superfície Glacial'}
+            </span>
+          )}
+        </div>
       </div>
 
       {/* 2. TOP-CENTER: Bussola Translucida Discreta + Objetivo Sutil */}
@@ -152,8 +163,8 @@ export function GameHUD({
         <button
           type="button"
           onClick={onToggleJournal}
-          aria-label="Abrir Diário da Floresta (J)"
-          title="Diário da Floresta (J)"
+          aria-label="Abrir Diário de Exploração (J)"
+          title="Diário de Exploração (J)"
           className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-slate-950/50 text-emerald-100 transition hover:border-emerald-300/60 hover:bg-slate-900/75"
         >
           <BookOpen className="h-4 w-4" />
@@ -182,13 +193,13 @@ export function GameHUD({
       {snapshot.guardianActive && !snapshot.guardianPurified && (
         <div className="absolute left-1/2 top-16 w-[min(90vw,440px)] -translate-x-1/2 sm:top-20">
           <div className="flex items-center justify-between px-1 text-[11px] font-black tracking-[0.16em] drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">
-            <span className="flex items-center gap-1.5 text-amber-100">
+            <span className="flex items-center gap-1.5 uppercase text-amber-100">
               {snapshot.guardianPhase === 2 ? (
                 <Flame className="h-3.5 w-3.5 text-orange-400" />
               ) : (
                 <Shield className="h-3.5 w-3.5 text-teal-300" />
               )}
-              GUARDIÃO DAS RAÍZES
+              {snapshot.guardianName || 'Guardião das Raízes'}
             </span>
             <span className="text-[10px] text-amber-200/90">
               {snapshot.guardianShielded
@@ -215,7 +226,7 @@ export function GameHUD({
         </div>
       )}
 
-      {/* 5. DICA SUTIL DO BEIJA-LUZ / TOAST DE DESCOBERTA ECOLOGICA */}
+      {/* 5. DICA SUTIL DO BEIJA-LUZ / TOAST DE DESCOBERTA */}
       {(toast || snapshot.companionHint) && !paused && !journalOpen && (
         <div className="absolute bottom-24 left-1/2 w-[min(90vw,460px)] -translate-x-1/2 sm:bottom-20">
           {toast ? (
@@ -239,7 +250,7 @@ export function GameHUD({
         </div>
       )}
 
-      {/* 6. BOTTOM-LEFT: 3 Medalhoes Circulares Compactos de Habilidade (Estilo Kena / Zelda) */}
+      {/* 6. BOTTOM-LEFT: 3 Medalhoes Circulares Compactos de Habilidade */}
       <div className="pointer-events-auto absolute bottom-4 left-4 flex items-center gap-2.5 sm:bottom-6 sm:left-6">
         <button
           type="button"
@@ -256,7 +267,7 @@ export function GameHUD({
         <button
           type="button"
           onClick={() => onAction('magic')}
-          title="Pulso das Águas (Q / Clique Dir.)"
+          title={`${snapshot.abilityName || 'Pulso das Águas'} (Q / Clique Dir.)`}
           className={`relative grid h-12 w-12 place-items-center rounded-full border shadow-lg transition ${
             magicReady
               ? 'border-cyan-300/75 bg-cyan-950/65 text-cyan-200 hover:scale-105'

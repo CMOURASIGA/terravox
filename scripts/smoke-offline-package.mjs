@@ -32,6 +32,10 @@ try {
     await sleep(250);
   }
   if (!started) throw new Error('Offline server did not serve the SPA: ' + logs);
+  const fav = await fetch('http://127.0.0.1:3000/favicon.ico');
+  if (fav.status !== 200 && fav.status !== 204) {
+    throw new Error('Bundled offline favicon failed: ' + fav.status);
+  }
   for (const path of [
     '/assets/forest-v2/environment.glb',
     '/assets/forest-v2/portal.glb',
@@ -45,6 +49,18 @@ try {
     '/assets/forest-v2/cc0/anthurium_botany_01.glb',
     '/assets/forest-v2/cc0/calathea_orbifolia_01.glb',
     '/assets/forest-v2/cc0/dead_tree_trunk.glb',
+    '/assets/v3/guardians/guardian-sunstone.glb',
+    '/assets/v3/guardians/guardian-wind.glb',
+    '/assets/v3/guardians/guardian-coral.glb',
+    '/assets/v3/guardians/guardian-frost.glb',
+    '/assets/v3/guardians/guardian-astral.glb',
+    '/assets/v3/biomes/mexico_pyramid.glb',
+    '/assets/v3/biomes/egypt_temple.glb',
+    '/assets/v3/biomes/japan_pagoda.glb',
+    '/assets/v3/biomes/ocean_ruins.glb',
+    '/assets/v3/biomes/lunar_outpost.glb',
+    '/assets/v3/biomes/classical_monument.glb',
+    '/assets/v3/biomes/alpine_peak.glb',
   ]) {
     const response = await fetch('http://127.0.0.1:3000' + path);
     const bytes = new Uint8Array(await response.arrayBuffer());
@@ -52,7 +68,7 @@ try {
       throw new Error('Bundled offline asset unavailable: ' + path);
     }
   }
-  console.log(JSON.stringify({ ok: true, platform: process.platform, version: version.trim(), checks: ['offline server boots', 'built SPA served', 'GLB assets served'] }, null, 2));
+  console.log(JSON.stringify({ ok: true, platform: process.platform, version: version.trim(), checks: ['offline server boots', 'built SPA served', 'favicon 204 clean', '24 V2+V3 GLB assets served'] }, null, 2));
 } finally {
   server.kill();
 }

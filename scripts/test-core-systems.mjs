@@ -40,11 +40,29 @@ function createMemoryStorage() {
 
 globalThis.localStorage = createMemoryStorage();
 
-async function bundleAndImport(entryFile) {
+async function bundleAllModules() {
   await fs.mkdir(TMP_OUT, { recursive: true });
-  const outFile = path.join(TMP_OUT, path.basename(entryFile, '.ts') + '.mjs');
+  const outFile = path.join(TMP_OUT, 'all-modules.mjs');
+  const contents = `
+    export * as worldData from './src/game/worldData.ts';
+    export * as physics from './src/game/physicsSystem.ts';
+    export * as charCtrl from './src/game/characterController.ts';
+    export * as camCtrl from './src/game/cameraController.ts';
+    export * as guardianAI from './src/game/guardianAI.ts';
+    export * as combat from './src/game/combatEngine.ts';
+    export * as companion from './src/game/companionAI.ts';
+    export * as learning from './src/game/learningSystem.ts';
+    export * as profiles from './src/game/graphicsProfiles.ts';
+    export * as catalog from './src/game/territories/catalog.ts';
+    export * as repoMod from './src/lib/progressRepository.ts';
+    export * as questions from './src/lib/brazilTrailQuestions.ts';
+  `;
   await esbuild.build({
-    entryPoints: [path.join(ROOT, entryFile)],
+    stdin: {
+      contents,
+      resolveDir: ROOT,
+      loader: 'ts',
+    },
     bundle: true,
     format: 'esm',
     platform: 'node',
@@ -55,18 +73,20 @@ async function bundleAndImport(entryFile) {
 
 async function runTests() {
   const results = {};
-
-  const worldData = await bundleAndImport('src/game/worldData.ts');
-  const physics = await bundleAndImport('src/game/physicsSystem.ts');
-  const charCtrl = await bundleAndImport('src/game/characterController.ts');
-  const camCtrl = await bundleAndImport('src/game/cameraController.ts');
-  const guardianAI = await bundleAndImport('src/game/guardianAI.ts');
-  const combat = await bundleAndImport('src/game/combatEngine.ts');
-  const companion = await bundleAndImport('src/game/companionAI.ts');
-  const learning = await bundleAndImport('src/game/learningSystem.ts');
-  const profiles = await bundleAndImport('src/game/graphicsProfiles.ts');
-  const repoMod = await bundleAndImport('src/lib/progressRepository.ts');
-  const questions = await bundleAndImport('src/lib/brazilTrailQuestions.ts');
+  const {
+    worldData,
+    physics,
+    charCtrl,
+    camCtrl,
+    guardianAI,
+    combat,
+    companion,
+    learning,
+    profiles,
+    catalog,
+    repoMod,
+    questions,
+  } = await bundleAllModules();
 
   // 1. Terreno, Superficies e Colisoes
   {
@@ -312,6 +332,187 @@ async function runTests() {
     assert.equal(initialCoins + rewardCoins, 50);
     assert.equal(rewardXp, 150);
     results.persistenceAndRewards = 'PASS';
+  }
+
+  // 8. Catalogo integral dos 40 Territorios (10 Niveis), Fisica Especial e Conteudo 100% Offline (OS-TVX-003)
+  {
+    const all = catalog.ALL_TERRITORY_MANIFESTS;
+    assert.equal(all.length, 40, 'Catalogo deve conter exatamente 40 territorios');
+    assert.equal(catalog.MAX_TERRITORY_LEVEL, 10, 'Catalogo deve cobrir 10 niveis');
+
+    // Conferir integracao de fonte unica com MapScreen.tsx e IDs canonicos preservados
+    const mapSrc = await fs.readFile(path.join(ROOT, 'src/components/MapScreen.tsx'), 'utf8');
+    assert(
+      mapSrc.includes('ALL_TERRITORY_MANIFESTS'),
+      'MapScreen.tsx deve consumir o catalogo oficial unico ALL_TERRITORY_MANIFESTS'
+    );
+    const expectedIds = [
+      'brasil', 'mexico', 'egito', 'japao',
+      'andes', 'oceano', 'savana', 'espaco',
+      'india', 'china', 'grecia', 'australia',
+      'canada', 'russia', 'italia', 'marrocos',
+      'peru', 'quenia', 'noruega', 'tailandia',
+      'eua', 'franca', 'novazelandia', 'indonesia',
+      'galapagos', 'antartida', 'islandia', 'turquia',
+      'coreia', 'vietna', 'escocia', 'chile',
+      'suica', 'holanda', 'portugal', 'argentina',
+      'alasca', 'havai', 'estacaolunar', 'templodosaber',
+    ];
+    assert.deepEqual(
+      all.map((m) => m.id),
+      expectedIds,
+      'Os 40 IDs de territorio devem corresponder exatamente aos 10 niveis originais do TerraVox'
+    );
+    const uniqueIds = new Set();
+    let totalClues = 0;
+    let totalShrines = 0;
+    let totalRelics = 0;
+    for (let lvl = 1; lvl <= 10; lvl++) {
+      const byLvl = catalog.getTerritoriesByLevel(lvl);
+      assert.equal(byLvl.length, 4, `Nivel ${lvl} deve possuir exatamente 4 territorios`);
+    }
+    for (const m of all) {
+      assert(!uniqueIds.has(m.id), `ID duplicado encontrado: ${m.id}`);
+      uniqueIds.add(m.id);
+      assert.equal(m.clues.length, 3, `${m.id} deve ter 3 pistas contextuais offline`);
+      assert.equal(m.shrines.length, 3, `${m.id} deve ter 3 santuarios educacionais offline`);
+      assert.equal(m.relics.length, 5, `${m.id} deve ter 5 reliquias coletaveis`);
+      for (const s of m.shrines) {
+        assert.equal(s.options.length, 4, `Pergunta em ${m.id}/${s.id} deve ter 4 alternativas`);
+        assert(
+          s.options.includes(s.correctAnswer),
+          `correctAnswer ausente das opcoes em ${m.id}/${s.id}`
+        );
+      }
+      totalClues += m.clues.length;
+      totalShrines += m.shrines.length;
+      totalRelics += m.relics.length;
+    }
+    assert.equal(totalClues, 120, 'Devem existir 120 pistas contextuais offline');
+    assert.equal(totalShrines, 120, 'Devem existir 120 desafios de santuario offline');
+    assert.equal(totalRelics, 200, 'Devem existir 200 reliquias no catalogo');
+    assert.equal(catalog.getTerritoryManifest('templodosaber').level, 10, 'Templo do Saber deve estar no Nivel 10');
+
+    // Fisica especial: Baixa gravidade (estacaolunar) deve atingir altura de salto muito superior ao Brasil
+    worldData.setActiveTerritory('brasil');
+    const pStd = charCtrl.createCharacterState(worldData.PLAYER_SPAWN);
+    const stdStartY = pStd.position.y;
+    charCtrl.stepCharacterController(
+      pStd,
+      { moveX: 0, moveZ: 0, sprint: false, jumpPressed: true, dodgePressed: false, cameraYaw: 0 },
+      0.016
+    );
+    let stdMaxY = stdStartY;
+    for (let i = 0; i < 60; i++) {
+      charCtrl.stepCharacterController(
+        pStd,
+        { moveX: 0, moveZ: 0, sprint: false, jumpPressed: false, dodgePressed: false, cameraYaw: 0 },
+        0.02
+      );
+      if (pStd.position.y > stdMaxY) stdMaxY = pStd.position.y;
+    }
+
+    worldData.setActiveTerritory('estacaolunar');
+    const pLow = charCtrl.createCharacterState(worldData.PLAYER_SPAWN);
+    const lowStartY = pLow.position.y;
+    charCtrl.stepCharacterController(
+      pLow,
+      { moveX: 0, moveZ: 0, sprint: false, jumpPressed: true, dodgePressed: false, cameraYaw: 0 },
+      0.016
+    );
+    let lowMaxY = lowStartY;
+    for (let i = 0; i < 90; i++) {
+      charCtrl.stepCharacterController(
+        pLow,
+        { moveX: 0, moveZ: 0, sprint: false, jumpPressed: false, dodgePressed: false, cameraYaw: 0 },
+        0.02
+      );
+      if (pLow.position.y > lowMaxY) lowMaxY = pLow.position.y;
+    }
+    assert(
+      lowMaxY - lowStartY > (stdMaxY - stdStartY) * 1.4,
+      'Baixa gravidade lunar deve produzir salto significativamente mais alto que gravidade padrao'
+    );
+
+    // Fisica especial: Subaquatico (oceano) deve limitar velocidade de queda (flutuabilidade)
+    worldData.setActiveTerritory('oceano');
+    const pWater = charCtrl.createCharacterState({ x: 0, y: 8, z: 0 });
+    pWater.grounded = false;
+    for (let i = 0; i < 40; i++) {
+      charCtrl.stepCharacterController(
+        pWater,
+        { moveX: 0, moveZ: 0, sprint: false, jumpPressed: false, dodgePressed: false, cameraYaw: 0 },
+        0.025
+      );
+    }
+    assert(pWater.velocity.y >= -4.0, 'Flutuabilidade subaquatica deve limitar velocidade de afundamento');
+
+    // Fisica especial: Glacial (antartida) deve ter maior inercia de deslize apos soltar direcao
+    worldData.setActiveTerritory('antartida');
+    const pIce = charCtrl.createCharacterState(worldData.PLAYER_SPAWN);
+    for (let i = 0; i < 20; i++) {
+      charCtrl.stepCharacterController(
+        pIce,
+        { moveX: 0, moveZ: 1, sprint: true, jumpPressed: false, dodgePressed: false, cameraYaw: 0 },
+        0.02
+      );
+    }
+    const zBeforeSlide = pIce.position.z;
+    for (let i = 0; i < 15; i++) {
+      charCtrl.stepCharacterController(
+        pIce,
+        { moveX: 0, moveZ: 0, sprint: false, jumpPressed: false, dodgePressed: false, cameraYaw: 0 },
+        0.02
+      );
+    }
+    assert(Math.abs(pIce.position.z - zBeforeSlide) > 0.35, 'Superficie glacial deve manter deslize inercial');
+
+    // Restaura Brasil como padrao
+    worldData.setActiveTerritory('brasil');
+    results.fortyTerritoriesCatalogAndPhysics = 'PASS';
+  }
+
+  // 9. Remocao do Laboratorio 3D Publico e Persistencia Schema v4 Multi-Territorio (OS-TVX-003)
+  {
+    const appSrc = await fs.readFile(path.join(ROOT, 'src/App.tsx'), 'utf8');
+    const mapSrc = await fs.readFile(path.join(ROOT, 'src/components/MapScreen.tsx'), 'utf8');
+    assert(!mapSrc.includes('Explorar laboratório 3D'), 'Botao "Explorar laboratorio 3D" nao deve existir no MapScreen');
+    assert(!appSrc.includes("'ARENA_3D'"), 'Rota publica ARENA_3D nao deve existir no App.tsx');
+
+    globalThis.localStorage.clear();
+    globalThis.localStorage.setItem('terravox.schema-version', '3');
+    globalThis.localStorage.setItem(
+      'terravox.brazil-adventure.v3.jogadora',
+      JSON.stringify({
+        discoveredClues: ['clue-raizes-ciliares'],
+        springRestored: true,
+        completedShrines: ['shrine-mata-atlantica'],
+        discoveredRelics: ['semente-jequitiba'],
+        guardianPurified: true,
+        portalAwakened: false,
+      })
+    );
+    const repo = new repoMod.LocalStorageProgressRepository();
+    assert.equal(repoMod.PROGRESS_SCHEMA_VERSION, 4);
+    const migratedBrasil = repo.loadTerritoryAdventure('Jogadora', 'brasil');
+    assert.equal(migratedBrasil.springRestored, true, 'Migracao v3->v4 deve preservar progresso do Brasil');
+    assert.equal(migratedBrasil.guardianPurified, true);
+
+    repo.saveTerritoryAdventure('Jogadora', 'estacaolunar', {
+      discoveredClues: ['estacaolunar-clue-1'],
+      springRestored: true,
+      completedShrines: ['estacaolunar-shrine-1'],
+      discoveredRelics: ['estacaolunar-relic-1'],
+      guardianPurified: true,
+      portalAwakened: true,
+    });
+    const loadedMoon = repo.loadTerritoryAdventure('Jogadora', 'estacaolunar');
+    assert.equal(loadedMoon.portalAwakened, true, 'Persistencia v4 deve salvar qualquer um dos 40 territorios');
+
+    repo.resetProfile('Jogadora');
+    const afterResetMoon = repo.loadTerritoryAdventure('Jogadora', 'estacaolunar');
+    assert.equal(afterResetMoon.portalAwakened, false, 'resetProfile deve limpar chaves v4 de todos os territorios');
+    results.noPublic3DLabAndSchemaV4 = 'PASS';
   }
 
   await fs.rm(TMP_OUT, { recursive: true, force: true });
