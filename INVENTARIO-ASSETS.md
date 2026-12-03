@@ -1,58 +1,71 @@
-# INVENTÁRIO DE ASSETS — TerraVox V2 (OS-TVX-002)
+# INVENTÁRIO DE ASSETS 3D, TEXTURAS PBR E FONTES — TerraVox V3 (OS-TVX-003)
 
-> **Data:** 2026-12-02
-> **Branch:** `work/antigravity-terravox-art-gameplay-v2`
-> **Orçamento Ativo da Cena Base (8 GLBs V2):** `87.508 triângulos` | `36 animações esqueléticas/props`
-> **Arquivos-Fonte Editáveis:** Todos os scripts Python reprodutíveis (`art/v2/*.py`) e os 8 arquivos-fonte Blender (`art/v2/sources/*.blend`) acompanham a entrega (Seção 23).
+Inventário auditado diretamente sobre os binários `.glb` servidos em `public/assets/` e fontes `.blend` em `art/v3/sources/`. Todos os assets são **100% livres de royalties / autorais do projeto ou CC0-1.0 (Poly Haven)** e operam **100% offline**.
 
 ---
 
-## 1. Assets 3D Originais Reconstruídos em Blender 4.0.2 (Autorais TerraVox)
+## 1. Personagens e Criaturas V3 (Blender 4.0.2 PBR Unificado)
 
-| ID | Asset | Caminho GLB | Arquivo-Fonte | Triângulos | Ossos | Materiais PBR / Texturas | Animações | Origem & Licença |
-|---|---|---|---|---:|---:|---|---|---|
-| **TVX-CHR-01** | **Cartógrafa Iara V2** | `public/assets/forest-v2/explorer.glb` | `art/v2/build_iara_v2.py` + `art/v2/sources/explorer.blend` | `12.092` | `28` | 13 PBR (pele, olhos 3D, linho bordado + normal `cotton_jersey`, couro `brown_leather`, madeira `bark_brown_01`, latão, cristal) | **14:** `Idle`, `IdleAlt`, `Walk`, `Run`, `Turn`, `Jump`, `Land`, `Dodge`, `Interact`, `AttackBasic`, `AttackMagic`, `Hit`, `Recover`, `Celebrate` | Original TerraVox (texturas PBR CC0-1.0 integradas) |
-| **TVX-BOS-01** | **Guardião das Raízes V2** | `public/assets/forest-v2/guardian.glb` | `art/v2/build_guardian_v2.py` + `art/v2/sources/guardian.blend` | `13.254` | `24` | 8 PBR (`bark_brown_01`, `bark_willow`, `dark_rock`, `aerial_grass_rock`, máscara rúnica talhada, núcleo luminoso, bromélias) | **14:** `Rest`, `Awaken`, `Alert`, `Move`, `Windup`, `AttackMelee`, `AttackMagic`, `AttackAoE`, `Defend`, `Hit`, `Recover`, `PhaseChange`, `Purify`, `Defeat` | Original TerraVox (texturas PBR CC0-1.0 integradas) |
-| **TVX-CMP-01** | **Beija-luz V2** | `public/assets/forest-v2/spirit.glb` | `art/v2/build_spirit_v2.py` + `art/v2/sources/spirit.blend` | `2.352` | `10` | 7 PBR (plumagem iridescente, peito luminoso, fitas caudais, olhos com pupila e reflexo) | **6:** `Hover`, `Dart`, `Alert`, `Guide`, `Celebrate`, `MagicAssist` | Original TerraVox |
-| **TVX-ARC-01** | **Portal das Águas V2** | `public/assets/forest-v2/portal.glb` | `art/v2/build_portal_props_v2.py` + `art/v2/sources/portal.blend` | `8.188` | `0` | 6 PBR (`dark_rock`, `aerial_grass_rock`, `bark_brown_01`, runas gravadas turquesa, bromélias) | Cortina d'água e vórtice animados em tempo real | Original TerraVox |
-| **TVX-PRP-01** | **Marco do Saber V2** | `public/assets/forest-v2/shrine.glb` | `art/v2/build_portal_props_v2.py` + `art/v2/sources/shrine.blend` | `914` | `0` | 5 PBR (estela talhada, musgo, raízes, runas, cristal suspenso) | **1:** `Idle` | Original TerraVox |
-| **TVX-PRP-02** | **Nascente Comprometida V2** | `public/assets/forest-v2/spring.glb` | `art/v2/build_portal_props_v2.py` + `art/v2/sources/spring.blend` | `5.072` | `0` | 5 PBR (pedras úmidas/musgosas, raízes ciliares, bromélias) | Espelho d'água reativo (turvo → cristalino) | Original TerraVox |
-| **TVX-PRP-03** | **Semente de Luz V2** | `public/assets/forest-v2/relic.glb` | `art/v2/build_portal_props_v2.py` + `art/v2/sources/relic.blend` | `620` | `0` | 2 PBR (cálice botânico em espiral + núcleo bioluminescente) | **1:** `Idle` | Original TerraVox |
-| **TVX-ENV-01** | **Floresta do Brasil V2 (Terreno, Serras 3D, Árvores e Ruínas)** | `public/assets/forest-v2/environment.glb` | `art/v2/build_forest_v2.py` + `art/v2/sources/environment.blend` | `45.016` | `0` | 11 PBR (`aerial_grass_rock`, `brown_mud_leaves_01`, `bark_brown_01`, `dark_rock`, jacarandá, bromélias, serra distante) | Riacho e cachoeira animados | Original TerraVox |
-
----
-
-## 2. Texturas PBR Fotogramétricas CC0-1.0 (Poly Haven — Licenciamento Verificável)
-
-Baixadas de forma reproduzível por `scripts/fetch-polyhaven-cc0.mjs` e registradas em `public/assets/forest-v2/cc0/manifest.json`. Condição de distribuição: **CC0-1.0 (Domínio Público — uso comercial, modificação e redistribuição offline permitidos sem restrições)**.
-
-| ID | Nome | Autores | Licença | Origem | Alterações Realizadas | Uso no Projeto |
-|---|---|---|---|---|---|---|
-| `bark_brown_01` | Bark Brown 01 (1K Diffuse/Normal/Rough) | Poly Haven / Rob Tuytel | `CC0-1.0` | `https://polyhaven.com/a/bark_brown_01` | Tintagem leve e empacotamento JPEG 82% no GLB | Guardião, Jequitibás, Cajado da Iara, Raízes do Portal |
-| `bark_willow` | Bark Willow (1K Diffuse/Normal/Rough) | Dario Barresi, Dimitrios Savva | `CC0-1.0` | `https://polyhaven.com/a/bark_willow` | Tintagem casca avermelhada | Braço assimétrico do Guardião |
-| `dark_rock` | Dark Rock (1K Diffuse/Normal/Rough) | Amal Kumar | `CC0-1.0` | `https://polyhaven.com/a/dark_rock` | Escala UV e mesclagem de runas | Portal das Águas, Marcos do Saber, Joelhos do Guardião, Ruínas |
-| `aerial_grass_rock` | Aerial Grass Rock (1K Diffuse/Normal/Rough) | Rob Tuytel | `CC0-1.0` | `https://polyhaven.com/a/aerial_grass_rock` | Tintagem Mata Atlântica | Solo da floresta, Ombros musgosos do Guardião, Nascente |
-| `brown_mud_leaves_01` | Brown Mud Leaves 01 (1K Diffuse/Normal/Rough) | Rob Tuytel | `CC0-1.0` | `https://polyhaven.com/a/brown_mud_leaves_01` | Escala UV contínua | Trilha batida e solo da Arena |
-| `brown_leather` | Brown Leather (1K Diffuse/Normal/Rough) | Rob Tuytel | `CC0-1.0` | `https://polyhaven.com/a/brown_leather` | Variação clara/escura para contraste | Bolsa, mochila, cinto, braçadeiras e botas de Iara |
-| `cotton_jersey` | Cotton Jersey (1K Diffuse/Normal/Rough) | colormass, Rico Cilliers | `CC0-1.0` | `https://polyhaven.com/a/cotton_jersey` | Normal map combinado à pintura esmeralda bordada | Túnica e calças de exploração de Iara |
+| Asset GLB | Fonte `.blend` | Tamanho | Meshes | Primitivas | Triângulos | Bones | Clipes de Animação | Licença / Origem |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| `public/assets/forest-v2/explorer.glb` (**Iara V3**) | `art/v3/sources/iara_v3.blend` | 5,58 MB | 1 | 13 | 7.682 | 28 | 14 | Autoral TerraVox + PBR CC0 |
+| `public/assets/forest-v2/spirit.glb` (**Beija-luz V3**) | `art/v3/sources/spirit_v3.blend` | 196 KB | 1 | 7 | 2.880 | 10 | 6 | Autoral TerraVox |
+| `public/assets/forest-v2/guardian.glb` (**Guardião das Raízes V3 — alias core**) | `art/v3/sources/guardian_roots_v3.blend` | 6,31 MB | 1 | 7 | 7.064 | 24 | 14 | Autoral TerraVox + PBR CC0 |
+| `public/assets/v3/guardians/guardian-roots.glb` (**Arquétipo Raízes**) | `art/v3/sources/guardian_roots_v3.blend` | 6,31 MB | 1 | 7 | 7.064 | 24 | 14 | Autoral TerraVox + PBR CC0 |
+| `public/assets/v3/guardians/guardian-sunstone.glb` (**Arquétipo Pedra Solar**) | `art/v3/sources/guardian_sunstone_v3.blend` | 434 KB | 1 | 5 | 2.912 | 24 | 14 | Autoral TerraVox + PBR CC0 |
+| `public/assets/v3/guardians/guardian-wind.glb` (**Arquétipo Ventos**) | `art/v3/sources/guardian_wind_v3.blend` | 2,01 MB | 1 | 5 | 3.560 | 24 | 14 | Autoral TerraVox + PBR CC0 |
+| `public/assets/v3/guardians/guardian-coral.glb` (**Arquétipo Corais**) | `art/v3/sources/guardian_coral_v3.blend` | 446 KB | 1 | 5 | 3.082 | 24 | 14 | Autoral TerraVox + PBR CC0 |
+| `public/assets/v3/guardians/guardian-frost.glb` (**Arquétipo Glacial**) | `art/v3/sources/guardian_frost_v3.blend` | 1,95 MB | 1 | 4 | 2.076 | 24 | 14 | Autoral TerraVox + PBR CC0 |
+| `public/assets/v3/guardians/guardian-astral.glb` (**Arquétipo Astral**) | `art/v3/sources/guardian_astral_v3.blend` | 446 KB | 1 | 4 | 3.636 | 24 | 14 | Autoral TerraVox + PBR CC0 |
 
 ---
 
-## 3. Modelos Naturais Fotogramétricos CC0-1.0 Integrados na Cena (Poly Haven)
+## 2. Floresta do Brasil V3 & Props Interativos Globais
 
-| ID | Caminho no Projeto | Autores | Licença | Origem | Alterações Realizadas |
-|---|---|---|---|---|---|
-| `anthurium_botany_01` | `public/assets/forest-v2/cc0/anthurium_botany_01.glb` | Rob Tuytel, Rico Cilliers | `CC0-1.0` | `https://polyhaven.com/a/anthurium_botany_01` | Decimate 35% + texturas 512px via `optimize_cc0_nature.py` |
-| `calathea_orbifolia_01` | `public/assets/forest-v2/cc0/calathea_orbifolia_01.glb` | Rob Tuytel, Rico Cilliers | `CC0-1.0` | `https://polyhaven.com/a/calathea_orbifolia_01` | Decimate 38% + texturas 512px via `optimize_cc0_nature.py` |
-| `dead_tree_trunk` | `public/assets/forest-v2/cc0/dead_tree_trunk.glb` | Rob Tuytel | `CC0-1.0` | `https://polyhaven.com/a/dead_tree_trunk` | Decimate 25% + texturas 512px via `optimize_cc0_nature.py` |
-| `fern_02` | `public/assets/forest-v2/nature/fern_02.glb` | Poly Haven | `CC0-1.0` | `https://polyhaven.com/a/fern_02` | Integrado em primeiro/médio plano |
-| `pine_roots` | `public/assets/forest-v2/nature/pine_roots.glb` | Poly Haven | `CC0-1.0` | `https://polyhaven.com/a/pine_roots` | Integrado na margem da Nascente Comprometida |
-| `moss_01` | `public/assets/forest-v2/nature/moss_01.glb` | Poly Haven | `CC0-1.0` | `https://polyhaven.com/a/moss_01` | Catalogado no manifesto CC0 |
-| `boulder_01` | `public/assets/forest-v2/nature/boulder_01.glb` | Poly Haven | `CC0-1.0` | `https://polyhaven.com/a/boulder_01` | Catalogado no manifesto CC0 |
+| Asset GLB | Fonte `.blend` / Script | Tamanho | Meshes | Primitivas (V2 → V3) | Triângulos | Animações | Papel na Cena |
+|---|---|---:|---:|---:|---:|---:|---|
+| `public/assets/forest-v2/environment.glb` | `art/v3/sources/environment_v3.blend` | 9,20 MB | 1 | **380 → 14** | 46.144 | 0 | Vale da Floresta do Brasil + ruínas monumentais + arcos + raízes |
+| `public/assets/forest-v2/portal.glb` | `art/v3/optimize_forest_and_props_v3.py` | 5,46 MB | 1 | **32 → 6** | 8.188 | 0 | Portal Elemental de conclusão em todos os territórios |
+| `public/assets/forest-v2/spring.glb` | `art/v3/optimize_forest_and_props_v3.py` | 5,28 MB | 1 | **19 → 5** | 5.072 | 0 | Sítio Focal / Nascente restaurável |
+| `public/assets/forest-v2/shrine.glb` | `art/v2/` | 5,16 MB | 7 | 7 | 914 | 1 | Marco do Saber (Santuário educacional 3D) |
+| `public/assets/forest-v2/relic.glb` | `art/v2/` | 24 KB | 6 | 6 | 620 | 1 | Relíquia / Semente de Luz coletável |
 
 ---
 
-## 4. Áudio Procedural Offline & Artes Conceituais
+## 3. Kits Arquitetônicos 3D de Bioma V3 (`public/assets/v3/biomes/`)
 
-- **Áudio:** 100% sintetizado localmente em tempo real via Web Audio API (`src/lib/forestAudio.ts`) — zero dependências externas ou licenças de terceiros.
-- **Artes Conceituais (exclusivamente Art Bible — NÃO são screenshots do jogo):** `docs/art-bible/concepts/concept-{iara,guardian,forest,beijaluz-portal,hud}.jpg`.
+Carregados **sob demanda** conforme o manifesto do território ativo (`src/game/territories/catalog.ts`):
+
+| Kit GLB | Script Gerador | Tamanho | Meshes | Primitivas | Triângulos | Territórios Atendidos (Exemplos) |
+|---|---|---:|---:|---:|---:|---|
+| `mexico_pyramid.glb` | `art/v3/build_biome_kits_v3.py` | 3,20 MB | 1 | 4 | 568 | Vale do México, Trilhas do Peru, Arquipélago da Indonésia, Havaí |
+| `egypt_temple.glb` | `art/v3/build_biome_kits_v3.py` | 1,64 MB | 1 | 3 | 1.716 | Areias do Egito, Desertos de Marrocos, Outback da Austrália, Savanas, Chile |
+| `japan_pagoda.glb` | `art/v3/build_biome_kits_v3.py` | 3,64 MB | 1 | 6 | 4.132 | Ilhas do Japão, Muralhas da China, Templos da Tailândia, Índia, Coreia do Sul, Vietnã |
+| `ocean_ruins.glb` | `art/v3/build_biome_kits_v3.py` | 1,73 MB | 1 | 5 | 5.800 | Recifes do Pacífico, Ilhas Galápagos, Canais da Holanda, Nova Zelândia |
+| `lunar_outpost.glb` | `art/v3/build_biome_kits_v3.py` | 1,61 MB | 1 | 4 | 1.044 | Estação Estelar, Base Lunar, Inovação dos EUA |
+| `classical_monument.glb` | `art/v3/build_biome_kits_v3.py` | 1,63 MB | 1 | 3 | 1.516 | Ruínas da Grécia, Ateliês da Itália, França, Turquia, Escócia, Portugal, Templo Final do Saber |
+| `alpine_peak.glb` | `art/v3/build_biome_kits_v3.py` | 1,60 MB | 1 | 3 | 808 | Cordilheira dos Andes, Canadá, Rússia, Noruega, Antártida, Islândia, Suíça, Argentina, Alasca |
+
+---
+
+## 4. Flora e Texturas Fotogramétricas CC0-1.0 (Poly Haven)
+
+Renderizados via **`THREE.InstancedMesh`** (`InstancedBotanicalSpecies` em `src/components/ForestCinematicAssets.tsx`), reduzindo 23 árvores individuais para **3 draw calls totais**:
+
+| Asset GLB | Tamanho | Meshes | Primitivas (V2 → V3) | Triângulos | Licença |
+|---|---:|---:|---:|---:|---|
+| `public/assets/forest-v2/nature/fern_02.glb` | 1,05 MB | 1 | **4 → 1** | 6.232 | CC0-1.0 (Poly Haven) |
+| `public/assets/forest-v2/cc0/anthurium_botany_01.glb` | 1,06 MB | 1 | **6 → 1** | 23.499 | CC0-1.0 (Poly Haven) |
+| `public/assets/forest-v2/cc0/calathea_orbifolia_01.glb` | 567 KB | 1 | **5 → 1** | 6.337 | CC0-1.0 (Poly Haven) |
+| `public/assets/forest-v2/cc0/dead_tree_trunk.glb` | 722 KB | 1 | 1 | 25.450 | CC0-1.0 (Poly Haven) |
+| `public/assets/forest-v2/nature/pine_roots.glb` | 4,79 MB | 1 | 2 | 162.693 | CC0-1.0 (Poly Haven) |
+| `public/assets/forest-v2/nature/boulder_01.glb` | 3,36 MB | 1 | 1 | 66.122 | CC0-1.0 (Poly Haven) |
+| `public/assets/forest-v2/nature/moss_01.glb` | 206 KB | 12 | 12 | 204 | CC0-1.0 (Poly Haven) |
+
+- **Texturas PBR CC0-1.0 embutidas via Blender 4.0.2:** `bark_brown_02`, `forest_leaves_02`, `mossy_rock`, `brown_mud_leaves_01`, `rock_face` (Poly Haven — `https://polyhaven.com/license`, domínio público CC0-1.0, sem exigência de atribuição comercial e sem dependências externas em tempo de execução).
+
+---
+
+## 5. Áudio Procedural e Feedback Sonoro (100% Offline)
+
+- **`src/lib/forestAudio.ts`:** Síntese Web Audio API 100% offline sem arquivos externos pesados, com timbres temáticos adaptados por bioma, passos diferenciados por superfície (`grass`, `dirt`, `stone`, `water`), efeitos de golpe de cajado, pulso elemental, esquiva perfeita, despertar do Guardião e purificação do Portal.

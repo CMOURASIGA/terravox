@@ -1,18 +1,11 @@
-# STATUS DE DESENVOLVIMENTO — TerraVox (OS-TVX-002)
+# STATUS DE DESENVOLVIMENTO — TerraVox V3 (OS-TVX-003)
 
-> **Data:** 2026-12-02
-> **Branch:** `work/antigravity-terravox-art-gameplay-v2` (base: `3abf58d`)
-> **Status Global:** `ENTREGUE PARA HOMOLOGAÇÃO DO PRODUCT OWNER (OS-TVX-002 — Floresta do Brasil V2)` — **GATE 01, GATE 02, GATE 03 e GATE 04 marcados como `AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`**
+**Estado Geral:** **CANDIDATA À PRODUÇÃO ENTREGUE EM BRANCH ISOLADA — AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER (GATES 01 a 05)**
 
-## Resumo por Disciplina
-
-| Disciplina | Estado | Progresso Técnico | Estado de Homologação | Observação |
-|---|---|---|---|---|
-| **Governança & Branch V2** | Concluído | 100% | Conformidade verificada | `3abf58d` preservado intacto em `work/antigravity-terravox-game`; `main` e `develop` intocadas |
-| **Art Bible & Especificações V2 (GATE 01)** | Entregue | 100% | `AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER` | `ART-BIBLE-TERRAVOX.md`, 5 artes conceituais e 6 `SPEC-*-V2.md` |
-| **Pipeline PBR CC0 & Modelagem 3D V2 (GATE 02)** | Entregue | 100% | `AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER` | 8 GLBs core (87.508 tris, 36 clips), `.blend` editáveis, 3 modelos CC0 Poly Haven e 10 renders Cycles |
-| **Controlador, Física & Câmera 360° (GATE 03)** | Entregue | 100% | `AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER` | `src/game/` desacoplado (salto, esquiva, terreno contínuo, orbital 360°, lock-on `Tab`, Gamepad/toque) |
-| **Combate em Tempo Real & IA Guardião (GATE 03)** | Entregue | 100% | `AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER` | Combo 3 golpes, *Pulso das Águas*, 2 fases autônomas, escudo de raízes e aprendizagem integrada da Nascente |
-| **3 Perfis Gráficos, Sombras & HUD Jogo (GATE 02/03)** | Entregue | 100% | `AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER` | `Econômico`/`Equilibrado`/`Cinematográfico`, PBR + `PCFSoftShadowMap` ao vivo, `GameHUD.tsx` responsivo |
-| **Testes, Vídeos Reais & Empacotamento (GATE 04)** | Entregue | 100% | `AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER` | 7/7 testes unitários, 11 screenshots reais, comparativo Antes×Depois, vídeo MP4 (`5,0 MB`) na branch V2 e 3 ZIPs validados em `dist-package/` (`BLK-005` para upload >100 MB em `uploads.github.com`) |
-| **Validação Física Windows / GPU Dedicada** | Pendente de hardware | 0% | `BLK-002 (ABERTO)` | VM remota Linux headless usa SwiftShader; validação em GPU física Windows aguarda ambiente do PO |
+| Disciplina | Evolução V2 → V3 | Verificação Automatizada | Homologação PO |
+|---|---|---|---|
+| **Direção Artística & Blender PBR** | Iara V3, Beija-luz V3, 6 Guardiões, Floresta V3 (`380→14 prims`), 7 kits de bioma, `.blend` + 15 renders Cycles | `validate:assets` PASS · 15 renders + comparativo Referências×V3 | **AGUARDANDO PO (GATE 01)** |
+| **Fluxo Oficial (Sem Lab 3D) & Nível 1** | Botão/rota `'ARENA_3D'` removidos; tutorial integrado; Nível 1 → Nível 2 orgânico com reload | `test:core` (9/9) + QA navegador PASS (0 erros) | **AGUARDANDO PO (GATE 02)** |
+| **40 Territórios (10 Níveis) & Física Especial** | 40 territórios 3D jogáveis, 120 pistas, 120 santuários offline, 200 relíquias, 4 físicos, Grand Finale + Créditos, Schema v4 | **40 / 40 territórios PASS** + 9 flagship completos + mosaico 40 telas | **AGUARDANDO PO (GATE 03)** |
+| **Performance, Memória & Segurança** | Draw calls `1.216 → 204` (`Equilibrado`, **−83,2%**) e `31–129` (`Econômico`); memória plana em 40 trocas; `0 critical/high` npm; cabeçalhos HTTP; sem debug hook em prod | **17/17 checks QA PASS** · `0 console / 0 page / 0 HTTP errors` | **AGUARDANDO PO + GPU FÍSICA (GATE 04 / BLK-002)** |
+| **Empacotamento & 20 Documentos** | `TerraVox-{Windows,Offline,Source}.zip` + `SHA256SUMS.txt` + 20 documentos sincronizados + `PLANO-ROLLBACK.md` | `smoke-local-build` + `smoke-offline-package` PASS | **AGUARDANDO PO + WINDOWS FÍSICO (GATE 05 / BLK-002, BLK-005)** |

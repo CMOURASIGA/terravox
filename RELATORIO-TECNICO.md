@@ -1,48 +1,77 @@
-# RELATÓRIO TÉCNICO — TerraVox V2 (OS-TVX-002)
+# RELATÓRIO TÉCNICO — TerraVox V3 (OS-TVX-003 Release Candidate)
 
-> **Versão:** 2.0 (OS-TVX-002)
-> **Data:** 2026-12-02
-> **Branch:** `work/antigravity-terravox-art-gameplay-v2` (base preservada: `3abf58d`)
-> **Status dos Gates Artísticos/Funcionais:** `AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`
+## 1. Identificação da Entrega
+
+- **Ordem de Serviço:** OS-TVX-003 (Versão 3.0 — Refinamento artístico, implementação integral dos 40 territórios e preparação para produção)
+- **Branch de trabalho isolada:** `work/antigravity-terravox-production-v3`
+- **Commit de origem (V2 preservado):** `b642f36` (`work/antigravity-terravox-art-gameplay-v2`)
+- **Commit histórico (V1 preservado):** `3abf58d` (`work/antigravity-terravox-game`)
+- **Branches protegidas e intactas:** `main`, `develop`, `work/antigravity-terravox-game`, `work/antigravity-terravox-art-gameplay-v2`
 
 ---
 
-## 1. Sumário Executivo da Reconstrução
+## 2. Arquitetura Unificada para 40 Territórios (10 Níveis)
 
-Em resposta direta às **10 Não Conformidades (NC-001 a NC-010)** da auditoria anterior (`3abf58d`), o TerraVox passou por uma reconstrução estrutural, artística e de jogabilidade completa para a região de referência **Floresta do Brasil**, preservando integralmente os 10 níveis, 40 territórios, Passaporte, Perfil, `questionSource.ts` e funcionamento 100% offline.
+A V3 consolidou o motor modular introduzido na V2 em uma arquitetura orientada por manifestos determinísticos (`src/game/territories/`), eliminando duplicação de código e retirando integralmente o antigo protótipo público `"Explorar laboratório 3D"` / rota `'ARENA_3D'` da interface do jogador.
 
-## 2. Arquitetura Modular de Simulação (Resolução de NC-003, NC-004, NC-005 e Seção 30)
+### 2.1. Camada de Dados e Catálogo (`src/game/territories/`)
 
-Toda a lógica de jogo foi desacoplada dos componentes React e do Scene Graph Three.js em módulos TypeScript puros e testáveis (`src/game/`):
+- **`types.ts`:** Contrato `TerritoryManifest` especificando ID canônico, nível (`1..10`), título regional, bioma, paleta de iluminação/névoa/céu, estilo de água/lava/gelo, parâmetros de terreno, modo de física (`standard`, `underwater`, `low_gravity`, `icy`), kit arquitetônico 3D (`forest_brazil` + 7 kits PBR), arquétipo de Guardião (6 modelos 3D), 3 pistas contextuais, 3 santuários educacionais 100% offline, 5 relíquias coletáveis, tema sonoro e recompensas.
+- **`levels1to5.ts` & `levels6to10.ts` & `catalog.ts`:** Fonte única da verdade consumida por `MapScreen.tsx`, `BattleScreen.tsx`, `Arena3DPreview.tsx`, `Forest3D.tsx`, `worldData.ts` e testes automatizados. Contém exatamente os **40 territórios canônicos** (`120` pistas, `120` desafios revisados de 4 alternativas 100% offline, `200` relíquias, `40` Guardiões temáticos), culminando no **Templo Final do Saber (`templodosaber`)** com tela épica de conclusão e créditos.
+- **`terrainMath.ts`:** Amostrador determinístico compartilhado 1:1 entre a malha visual 3D (`ParametricTerritoryTerrain` / `environment.glb`) e a física (`physicsSystem.ts`), preservando exatamente a fórmula matemática e colisores da Floresta do Brasil e gerando relevo coerente para os territórios 2–40.
 
-| Módulo | Responsabilidade | Principais Recursos |
+### 2.2. Simulação Pura e Física Especial (`src/game/`)
+
+- **`worldData.ts`:** Introduz `setActiveTerritory(territoryId)` e getters dinâmicos mantendo exportações retrocompatíveis da Floresta do Brasil.
+- **`characterController.ts`:** Implementa 4 modos físicos reais e verificados por testes unitários:
+  - `standard`: gravidade terrestre (`-22.5 m/s²`), salto responsivo, corrida e esquiva com *i-frames*.
+  - `low_gravity` (`espaco`, `estacaolunar`): gravidade lunar reduzida com saltos >1,4× mais altos e longa sustentação aérea.
+  - `underwater` (`oceano`): flutuabilidade limitando velocidade terminal de descida (`vy >= -4.0 m/s`).
+  - `icy` (`antartida`, `alasca`): menor atrito de solo gerando inércia de deslize real após soltar direção.
+- **`guardianAI.ts`, `combatEngine.ts`, `cameraController.ts`, `companionAI.ts`, `learningSystem.ts`:** Totalmente parametrizados pelo manifesto ativo (HP/velocidade/foco de ataque do Guardião, nome da habilidade elemental, pistas, santuários e portal).
+
+### 2.3. Renderização 3D e Otimização (`src/components/`)
+
+- **`ForestCinematicAssets.tsx`:**
+  - `InstancedBotanicalSpecies`: renderiza toda a flora fotogramétrica CC0 com `THREE.InstancedMesh` (3 *draw calls* totais).
+  - `BiomeKit3D` e `GuardianBossV2`: carregamento sob demanda dos 7 kits arquitetônicos em `public/assets/v3/biomes/` e dos 6 arquétipos de Guardião em `public/assets/v3/guardians/`.
+  - `ParametricTerritoryTerrain`: malha de terreno em 1 *draw call* com *vertex colors* (solo, trilha, picos) e descarte explícito de geometria (`dispose()`) ao desmontar.
+  - `TerritorySignatureLandmarks`: planeta Terra gigante no horizonte lunar/espacial (Ref 10), Aurora Boreal animada, espelhos d'água turquesa/lava/gelo.
+- **`Forest3D.tsx`:** Aplica iluminação/céu/névoa do manifesto e restringe o gancho interno `window.__terravoxV2` estritamente a `DEV || ?qa=1` (nunca exposto ao jogador em produção).
+- **`Arena3DPreview.tsx`, `BattleScreen.tsx`, `MapScreen.tsx`, `GameHUD.tsx`, `App.tsx`, `PassportScreen.tsx`:** Fluxo unificado em 3D para todos os 40 territórios; seletor de capítulos `Nv 1..Nv 10`, contador global `X/40`, guia rápido integrado na primeira entrada do Brasil, modal de santuário 100% offline, cabeçalho de pausa dinâmico e tela de Grand Finale + Créditos no `templodosaber`.
+
+### 2.4. Persistência Offline Schema v4 (`src/lib/progressRepository.ts`)
+
+- Elevado para **`PROGRESS_SCHEMA_VERSION = 4`**, adicionando `loadTerritoryAdventure`, `saveTerritoryAdventure` e `clearTerritoryAdventure` no namespace `terravox.territory.v4.<jogador>.<territorio>`.
+- Migração automática não destrutiva `v1/v2/v3 → v4` preservando perfis existentes, configurações (`lowQuality → economic`) e progresso da Floresta do Brasil.
+- `resetProfile()` limpa todas as chaves v4 do jogador sem afetar outros perfis.
+
+---
+
+## 3. Segurança, Servidor de Produção e Compatibilidade
+
+- **Servidor real (`server.ts` → `dist/server.cjs`):**
+  - Responde `/favicon.ico` com `terravox-icon.svg` (`HTTP 200`, fallback `204`) — **0 alertas 404/501**.
+  - Suporta variável `PORT` configurável e `Cache-Control: public, max-age=604800` para `.glb`.
+  - Cabeçalhos de segurança HTTP adicionados: `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `X-Frame-Options: SAMEORIGIN` e remoção de `X-Powered-By`.
+- **Auditoria de Dependências (`npm audit --omit=dev`):**
+  - Executado `npm audit fix`: eliminadas **todas as 2 vulnerabilidades críticas** (`cross-spawn`, `proxy-addr`) e **todas as 4 vulnerabilidades altas** (`body-parser`, `nanoid`, `source-map-js`, `vite` atualizado para `6.4.6`).
+  - Remanescentes em `express 4.x`: apenas **2 moderadas transitivas** em `qs` (`qs.stringify` não exposto a entradas não confiáveis na SPA offline).
+- **Segredos e Ganchos de Debug:**
+  - Varredura `rg` em `src/`, `server.ts` e `public/`: **0 segredos, chaves ou tokens expostos**.
+  - Verificação automatizada em navegador real sem `?qa=1`: `window.__terravoxV2 === undefined` (**PASS**).
+- **Compatibilidade Vercel / Offline:** `vercel.json` preservado intacto (sem publicação automática em produção). Build Vite + `dist/server.cjs` verificado e empacotado para Windows e Linux/macOS offline com `SHA256SUMS.txt`.
+
+---
+
+## 4. Resultados dos Testes Automatizados Executados
+
+| Suíte / Comando | Escopo | Resultado |
 |---|---|---|
-| `src/game/worldData.ts` | Layout semi-aberto e terreno analítico | `sampleTerrainHeight(x,z)` sincronizada 1:1 com Blender (`build_forest_v2.py`), `sampleSurfaceType`, 6 zonas (Clareira, Nascente Comprometida, Bosque dos Jacarandás, Mirante das Samambaias, Ruínas do Saber, Arena do Guardião, Santuário do Portal), 3 pistas ecológicas, 3 Marcos, 5 Sementes de Luz. |
-| `src/game/physicsSystem.ts` | Física determinística e colisões | Resolução iterativa em 3 passagens contra cilindros de obstáculos e limites do vale, cálculo de inclinação, recuperação automática anti-stuck (`recoverInvalidPosition`). |
-| `src/game/characterController.ts` | Controlador da Iara | Movimento relativo à câmera (`cameraYaw`), caminhada (`4,35 m/s`), corrida (`7,25 m/s`), aceleração/desaceleração suaves, rotação por menor arco, **salto** com gravidade (`-22,5 m/s²`), *coyote time* (`0,12s`), *jump buffer* (`0,12s`), **esquiva** com **invulnerabilidade (`0,36s` i-frames)** e consumo/regeneração de vigor, passos sincronizados à distância real no solo (zero foot sliding). |
-| `src/game/cameraController.ts` | Câmera livre 360° em 3ª pessoa | Rotação horizontal 360° irrestrita + pitch limitado `[-0,20, +0,90]`, mouse drag + pointer lock opcional + scroll zoom + toque + **Gamepad API**, ray-march de anti-oclusão contra solo/troncos, recentragem (`R`), **Lock-On opcional no Guardião (`Tab`)**, sensibilidade configurável e `reducedMotion`. |
-| `src/game/combatEngine.ts` | Motor de combate 3D em tempo real | Combo de 3 golpes com cajado (setor hitbox frontal), habilidade mágica *Pulso das Águas* (`Q`/Clique Dir.), detecção de impacto hitbox/hurtbox, i-frames com recompensa de Esquiva Perfeita, ondas sísmicas puláveis, hitstop sutil e recuperação limpa após derrota. |
-| `src/game/guardianAI.ts` | IA autônoma de 2 Fases do Guardião | Máquina de estados (`Rest`, `Awaken`, `Alert`, `Move`, `Windup`, `AttackMelee`, `AttackMagic`, `AttackAoE`, `Defend`, `Hit`, `Recover`, `PhaseChange`, `Purify`). **Fase 2 (≤50% HP)** altera de fato o comportamento: +35% velocidade, telégrafos mais rápidos, leque de 3 projéteis, **Onda Sísmica AoE pulável** e **Escudo de Corrupção** quebrável pelo *Pulso das Águas*! |
-| `src/game/companionAI.ts` | IA contextual do Beija-luz | Modos `Hover`, `Guide` (orbita pistas/POIs próximos), `Alert` (avisa telégrafos e escudo), `Dart`, `MagicAssist` (mergulha com Iara no Pulso das Águas) e `Celebrate`. |
-| `src/game/learningSystem.ts` | Aprendizagem integrada à jogabilidade | Investigar 3 pistas ambientais → restaurar a Nascente → **desbloquear o Pulso das Águas** + revelar vulnerabilidade do Guardião; 3 Marcos do Saber opcionais ampliam Vida/Energia máxima; 5 Sementes de Luz ampliam dano mágico (+10% cada). |
-| `src/game/graphicsProfiles.ts` | 3 Perfis Gráficos (NC-006) | `Econômico` (sem sombras, fallback leve), `Equilibrado` (**PBR `MeshStandardMaterial` preservado + `PCFSoftShadowMap 1024px`**), `Cinematográfico` (**PBR completo + `PCFSoftShadowMap 2048px` + sunbeams + 100% flora/partículas**). |
-| `src/game/animationController.ts` | Máquina de animações | `crossFadeTo` suave com política automática de loop/clamp para os **36 clipes** (14 Iara + 14 Guardião + 6 Beija-luz + Shrine/Relic). |
-
-## 3. Reconstrução Artística 3D & Pipeline PBR CC0 (Resolução de NC-001 e NC-002)
-
-- **Pipeline Blender 4.0.2 (`art/v2/`):** Todos os 8 GLBs principais foram reconstruídos com scripts reprodutíveis e arquivos-fonte `.blend` em `art/v2/sources/`, integrando **7 conjuntos de texturas PBR 1K CC0-1.0** (Diffuse + Normal GL + Roughness) e **modelos naturais fotogramétricos CC0-1.0** do Poly Haven (`anthurium_botany_01`, `calathea_orbifolia_01`, `dead_tree_trunk`, `fern_02`, `pine_roots`).
-- **Orçamento poligonal da cena base:** `87.508 triângulos` (8 GLBs principais), mantendo teto leve para 60 FPS em hardware desktop dedicado.
-- **Limitação transparente (`BLK-003`):** Conforme `SPEC-ART-DIRECTION-V2.md`, a modelagem via Blender CLI headless + PBR CC0 eliminou integralmente o aspecto de "boneco modular/robô" da entrega anterior e entregou rigging de 28/24/10 ossos com 36 animações, mas micro-escultura facial artística feita à mão em GUI (ZBrush/Blender Sculpt) continua disponível como etapa opcional sobre os `.blend` fonte após o GATE 02.
-
-## 4. Persistência Schema v3 e Regra de Recompensas (Resolução de NC-010)
-
-- `src/lib/progressRepository.ts` evoluiu para `PROGRESS_SCHEMA_VERSION = 3`, com migração automática de v2 → v3 (`lowQuality` → `graphicsProfile`), persistência do estado completo da aventura Brasil (`discoveredClues`, `springRestored`, `completedShrines`, `discoveredRelics`, `guardianPurified`, `portalAwakened`) e recuperação silenciosa de JSON corrompido.
-- **Resolução definitiva da NC-010:** Todo novo perfil inicia com `coins = 10` (`emptyProfile()` em `src/App.tsx`). A conclusão idempotente da Floresta do Brasil concede **`+150 XP` e `+40 moedas`** uma única vez, resultando em saldo final exato de **`150 XP` e `50 moedas`**.
-
-## 5. Empacotamento e Distribuição Offline (Resolução de NC-009)
-
-- `scripts/build-offline-package.mjs` produz os 3 pacotes oficiais:
-  1. `TerraVox-Windows.zip` — **autocontido com runtime oficial portátil `Node.js v22.14.0` (MIT) embutido em `runtime\node.exe`** (zero instalação manual no Windows!).
-  2. `TerraVox-Offline.zip` — pacote multiplataforma (Windows/Linux/macOS).
-  3. `TerraVox-Source.zip` — snapshot completo do código-fonte.
-- Os pacotes são publicados como anexos de **Release de Homologação (Prerelease)** no GitHub para download direto pelo Product Owner (sem publicar em produção nem alterar `main`/`develop`).
+| `npm run lint` | TypeScript estrito (`tsconfig.game.json`) | **PASS (0 erros)** |
+| `npm run validate:assets` | 8 GLBs core (`78.496` tris, `36` animações, esqueletos válidos) | **PASS** |
+| `npm run test:core` | 9 suítes unitárias/simulação (incl. catálogo 40 territórios, 4 modos físicos, sem Lab 3D e Schema v4) | **PASS (9/9)** |
+| `npm run build` | Build produção Vite 6.4.6 + `esbuild` `dist/server.cjs` | **PASS** |
+| `npm run test:smoke` | Servidor real `dist/server.cjs`, SPA, `/favicon.ico` (200), 26 GLBs V2+V3 e invariantes | **PASS (29 checks)** |
+| `scripts/qa-os-tvx-003.py` | Playwright 100% offline contra `node dist/server.cjs`: vídeo MP4, Nível 1→2, 9 jornadas completas, **40/40 territórios**, memória, mobile `390×844`, segurança produção | **PASS (17/17 checks, 0 console/page/HTTP errors)** |
+| `scripts/smoke-offline-package.mjs` | Boot e verificação dos 24 GLBs + favicon no pacote offline extraído | **PASS** |

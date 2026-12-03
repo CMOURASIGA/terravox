@@ -1,147 +1,57 @@
-# ART BIBLE — TERRAVOX (V2.0)
+# ART-BIBLE-TERRAVOX.md — Direção Artística Oficial V3 (OS-TVX-003)
 
-> **Status do GATE 01 (Direção Artística):** `AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`
-> **Versão:** 2.0 (OS-TVX-002)
-> **Referência de Qualidade Artística:** *Kena: Bridge of Spirits* (Ember Lab — `https://www.emberlab.com/`) — utilizada exclusivamente como padrão de direção artística, acabamento PBR estilizado, iluminação atmosférica e narrativa ambiental, preservando **100% de identidade original brasileira do TerraVox**.
-> **Aviso sobre Imagens:** Todas as imagens referenciadas em `docs/art-bible/concepts/` são **ARTES CONCEITUAIS** de direção visual. Elas **NÃO** representam screenshots do jogo renderizado em tempo real (as evidências reais de render e gameplay são registradas separadamente em `docs/validation/os-tvx-002/`).
+## 1. Visão Artística e Referências Oficiais
 
----
+A direção artística do **TerraVox V3** alia a referência de qualidade estilizada e cinematográfica de *Kena: Bridge of Spirits* à identidade brasileira e intercultural do TerraVox, ancorada nas **10 imagens de referência fornecidas pelo Product Owner** (analisadas integralmente em [`RELATORIO-GAP-ARTISTICO-V3.md`](./RELATORIO-GAP-ARTISTICO-V3.md)):
 
-## 1. Conceito Artístico e Personalidade Visual
+- **Estilo:** Estilizado pictórico de alta fidelidade com proporções heroicas naturais, superfícies PBR (`MeshStandardMaterial` com albedo, roughness e normal maps fotogramétricos CC0), iluminação solar expressiva, leitura limpa de silhueta em câmera de terceira pessoa e elementos bioluminescentes que guiam o olhar do jogador.
+- **Princípio de Coesão Global:** Todos os **40 territórios (10 níveis)** compartilham o mesmo padrão de acabamento PBR, contraste atmosférico, escala de câmera e legibilidade de combate estabelecidos na **Floresta do Brasil**, variando paleta de cores, arquitetura 3D, vegetação, iluminação, partículas e arquétipo do Guardião conforme a identidade cultural e ambiental de cada destino.
 
-**TerraVox** é um jogo de aventura 3D de ação, exploração e descoberta onde a aprendizagem nasce do contato vivo com ecossistemas e patrimônios culturais do mundo. A primeira região de referência é a **Floresta do Brasil (Mata Atlântica)**.
+## 2. Protagonista — Iara V3 (`public/assets/forest-v2/explorer.glb`)
 
-- **Personalidade Visual:** *Realismo Estilizado Orgânico* — superfícies táteis com materiais PBR críveis (madeira lascada, granito musgoso, linho tramado, couro desgastado), silhuetas expressivas e limpas, cores ricas e quentes equilibradas por sombras esmeralda profundas e luz solar filtrada pelo dossel.
-- **Público-Alvo:** Adolescentes (12+) e adultos. Evitar estritamente estética infantil simplificada, proporções "chibi" exageradas ou aspecto de brinquedo plástico/geométrico.
-- **Pilares Visuais:**
-  1. **Natureza Viva e Assimétrica:** Nenhuma árvore, pedra, raiz ou ruína deve parecer repetida mecanicamente. Curvas orgânicas, erosão e sobreposição de vida (musgo sobre pedra, bromélias sobre troncos).
-  2. **Legibilidade na Ação:** O jogador sempre lê em <0,3s o caminho navegável, o objeto interativo, a postura de ataque do Guardião e os efeitos mágicos sem depender de setas de sistema administrativo.
-  3. **Magia como Fenômeno Natural:** Energia espiritual de água e floresta (turquesa, esmeralda e âmbar solar), sutil e orgânica — nunca neon industrial ou emissão estourada que oculte a modelagem.
+- **Referência principal:** Ref 01 (`Screenshot_20261202_203128_ChatGPT.jpg`).
+- **Proporções:** Anatomia estilizada jovem esguia (~1:6,8 cabeças), silhueta elegante e leitura imediata de costas, perfil e frente.
+- **Cabeça e Expressividade:** Crânio arredondado contínuo, rosto estilizado quente com olhos expressivos em camadas (esclera, íris âmbar-dourada, pupila e brilho especular), sobrancelhas suaves e boca esculpida.
+- **Cabelo:** Cascata longa ondulada de cabelo castanho-quente (`Iara_HairCascade`), acompanhada por mechas laterais fluidas emoldurando o rosto — eliminando os cachos tubulares rígidos da V2.
+- **Vestimenta:** Capa longa verde-esmeralda esvoaçante com gola em V rebaixada e forro dourado, túnica interna creme/bege, cinto largo de couro com fivela redonda metálica e alça transversal sobre o peito, braçadeiras de couro e botas altas de exploração.
+- **Cajado Vivo:** Galho orgânico esguio com nós sutis e cristal turquesa/âmbar bioluminescente no topo que reage aos golpes e ao despertar das habilidades elementais.
+- **Rigging & Otimização:** **1 malha unificada multi-material (13 primitivas)**, esqueleto completo com **28 bones** e **14 clipes de animação** (`Idle`, `IdleBreathe`, `Walk`, `Run`, `Jump`, `Fall`, `Land`, `Dodge`, `StaffAttack1`, `StaffAttack2`, `MagicPulse`, `Interact`, `Hit`, `Victory`).
 
----
+## 3. Companheiro Espiritual — Beija-luz V3 (`public/assets/forest-v2/spirit.glb`)
 
-## 2. Linguagem de Formas e Silhuetas
+- **Referência principal:** Ref 03 (`Screenshot_20261202_203142_ChatGPT.jpg`).
+- **Design:** Corpo aerodinâmico em gota dourada cintilante, bico fino delicado, asas translúcidas em camadas verde-esmeralda com pontas douradas luminosas e longas plumas caudais turquesa-esmeralda bioluminescentes.
+- **Papel Visual:** Guia espacial diegético (órbita suave ao lado da Iara, avança para pistas e santuários próximos, pulsa com luz ciano-esmeralda durante descobertas e combate).
+- **Otimização:** **1 malha unificada (7 primitivas)**, **10 bones** e **6 clipes de animação**.
 
-- **Formas Primárias:**
-  - **Iara (Heroína):** Silhueta ágil e acolhedora, baseada em curvas suaves com ângulos práticos de equipamento (túnica assimétrica, trança lateral com movimento, alça diagonal da bolsa de cartógrafa, cajado orgânico sinuoso mais alto que o ombro).
-  - **Guardião das Raízes (Chefe Ancestral):** Silhueta monumental em triângulo invertido assimétrico — ombros largos de granito musgoso e vegetação epífita, tronco entrelaçado de raízes vazadas ao redor de um núcleo energético, braços longos assimétricos terminando em garras de madeira viva, pernas-raízes ancoradas no solo.
-  - **Beija-luz (Companheiro Espiritual):** Gota aerodinâmica elegante com crista de penas luminosas e cauda dupla longa em fitas translúcidas que desenham a trajetória do voo no ar.
-  - **Portal das Águas (Arquitetura Ancestral):** Dois monólitos assimétricos de pedra talhada inclinados em arco aberto, abraçados por raízes vivas e atravessados por uma cortina de água — quebrando completamente a forma circular modular repetitiva da entrega anterior.
+## 4. Família de 6 Arquétipos de Guardiões V3 (`public/assets/v3/guardians/`)
 
----
+Cada Guardião possui escultura orgânica própria, **24 bones**, **14 clipes de animação** e **1 malha unificada multi-material (4 a 7 primitivas)**, com pélvis esculpida, saias/placas de quadril e articulações orgânicas contínuas:
 
-## 3. Proporções dos Personagens
+1. **Guardião das Raízes (`guardian-roots.glb` — Ref 02):** Galhada monumental de cervo em raízes entrelaçadas, rosto arbóreo solene, olhos âmbar incandescentes, orelhas-folhas luminosas, cristal esmeralda lapidado + gema âmbar no peito. (Brasil, Canadá, Nova Zelândia, Indonésia, Vietnã, Galápagos, etc.)
+2. **Guardião da Pedra Solar (`guardian-sunstone.glb` — Refs 06/07):** Monólito esculpido em arenito dourado-quente com relevos solares e núcleo incandescente frontal. (México, Egito, Peru, Marrocos, Austrália, Turquia, Chile, Savanas)
+3. **Guardião dos Ventos (`guardian-wind.glb` — Ref 08):** Silhueta ágil de madeira laqueada carmim, placas de bronze e asas rúnicas flutuantes. (Japão, China, Tailândia, Índia, Coreia do Sul, França, Itália, Grécia, Escócia, Portugal)
+4. **Guardião dos Corais (`guardian-coral.glb` — Ref 09):** Estrutura de recife turquesa com placas de coral magenta/dourado e núcleo bioluminescente marinho. (Recifes do Pacífico, Holanda, Havaí)
+5. **Guardião Glacial (`guardian-frost.glb`):** Colosso de gelo translúcido azul-safira com cristas cristalinas e aura boreal. (Andes, Antártida, Islândia, Noruega, Rússia, Suíça, Alasca)
+6. **Guardião Astral (`guardian-astral.glb` — Ref 10):** Entidade cósmica de obsidiana estelar, anéis orbitais dourados e núcleo nebular ciano-violeta. (Estação Estelar, EUA, Base Lunar, Templo Final do Saber)
 
-| Personagem | Altura (m) | Proporção Cabeça:Corpo | Silhueta-Chave | Observações |
-|---|---:|---|---|---|
-| **Iara** | `1,68 m` | `1 : 5,8` (estilizada jovem-adulta) | Trança lateral, túnica esmeralda, bolsa diagonal, cajado de `1,85 m` | Anatomia contínua, mãos com 5 dedos, ombros e cintura definidos, botas firmes |
-| **Guardião das Raízes** | `3,85 m` | `1 : 6,5` (massivo/ombros `2,7 m`) | Ombros rochosos assimétricos, bromélias vivas, máscara de madeira rúnica | Centro de massa baixo e imponente; 2,3× a altura de Iara |
-| **Beija-luz** | `0,38 m` (envergadura `0,56 m`) | Cabeça expressiva com olhos luminosos | Bico fino curvado, asas em leque, cauda de fitas de `0,65 m` | Sempre legível a média distância sem virar esfera de luz |
+## 5. Kits Arquitetônicos 3D de Bioma V3 (`public/assets/v3/biomes/`)
 
----
+Além da **Floresta do Brasil V3** (`environment.glb` unificada de 380 para 14 primitivas, enriquecida com arcos monumentais de pedra, raízes gigantes, degraus iluminados e cachoeiras turquesa conforme Refs 04 e 05), foram produzidos **7 kits arquitetônicos PBR** em Blender 4.0.2 (3 a 6 primitivas cada):
 
-## 4. Paleta de Cores Oficial (Floresta do Brasil)
+- `mexico_pyramid.glb` (Ref 06): pirâmide escalonada mesoamericana com portal esculpido e relevos turquesa.
+- `egypt_temple.glb` (Ref 07): templo de colunas papiriformes, obeliscos e esfinge monumental.
+- `japan_pagoda.glb` (Ref 08): pagode curvo carmim, portal *torii* e lanternas de pedra entre bordos de outono.
+- `ocean_ruins.glb` (Ref 09): arcos submersos musgosos, corais-prato vibrantes e anêmonas luminosas.
+- `lunar_outpost.glb` (Ref 10): módulos lunares com faróis âmbar quentes, antenas parabólicas e planeta Terra gigante no céu estrelado.
+- `classical_monument.glb`: colunata clássica, arcos de mármore/pedra antiga e obeliscos culturais (Grécia, Itália, França, Escócia, Portugal, EUA, Templo Final do Saber).
+- `alpine_peak.glb`: cumes cristalinos, pontes de pedra alpina e santuários de montanha (Andes, Antártida, Islândia, Noruega, Suíça, Alasca).
 
-| Função | Hex Principal | Hex Secundário | Uso |
-|---|---|---|---|
-| **Dossel & Mata Atlântica** | `#234B36` (Verde Mata) | `#3D6E47` (Folha Iluminada) | Folhagens, samambaias, musgo |
-| **Terra Úmida & Troncos** | `#4E3B2B` (Casca Escura) | `#7D6145` (Trilha Batida) | Solo da trilha, troncos, raízes |
-| **Granito & Ruínas** | `#4A5550` (Pedra Sombreada) | `#6E786E` (Granito Erodido) | Rochas, Portal, Marcos do Saber |
-| **Flora Focal (Acento)** | `#8A56AC` (Jacarandá) | `#C84638` (Bromélia Rubra) | Pontos de interesse e contraste quente |
-| **Vestuário Iara** | `#1E6B63` (Linho Esmeralda) | `#6E432C` (Couro Curtido) | Identidade da heroína legível contra a mata |
-| **Magia da Água (Iara/Beija-luz)** | `#38E8D8` (Turquesa Nascente) | `#99FFF4` (Brilho Espiritual) | Pulso das Águas, runas purificadas, Beija-luz |
-| **Corrupção / Fase 2 Guardião** | `#D95B26` (Âmbar Brasa) | `#8F1D2C` (Cerne Tensionado) | Telégrafo de ataque, corrupção das raízes |
-| **Luz Solar (Key Light)** | `#FFE4B5` (Sol Dourado) | `#7EA9C4` (Céu / Fill Frio) | Contraste quente/frio estilo *Kena* |
+## 6. Padrão PBR, Iluminação e Perfis Gráficos
 
----
-
-## 5. Materiais, Texturas e Padrão PBR
-
-Todos os ativos nos perfis **Equilibrado** e **Cinematográfico** utilizam `MeshStandardMaterial` com PBR completo (Albedo/BaseColor, Normal Map, Roughness Map e Ambient Occlusion quando aplicável). O perfil **Econômico** reduz resolução/sombras e simplifica shaders apenas onde necessário, sem nunca degradar permanentemente os arquivos-fonte ou os perfis superiores.
-
-- **Pele (Iara):** Roughness `0,52–0,62`, leve subtom quente nas maçãs do rosto e orelhas, zero brilho plástico.
-- **Tecido de Linho (Túnica):** Roughness `0,84–0,92`, micro-relevo de trama PBR (`cotton_jersey` CC0 tintado) com barra bordada em padrão geométrico brasileiro original.
-- **Couro (Botas, Cinto, Bolsa, Braçadeiras):** Roughness `0,55–0,70`, textura PBR `brown_leather` CC0 com normal map e desgaste nas dobras.
-- **Madeira / Casca (Cajado, Guardião, Árvores):** Roughness `0,78–0,94`, textura PBR `bark_brown_01` / `bark_willow` CC0 com fissuras pronunciadas no normal map.
-- **Granito & Musgo (Portal, Rochas, Ombros do Guardião):** Roughness `0,75–0,90`, texturas PBR `dark_rock` e `aerial_grass_rock` CC0 com variação de umidade perto da água (`roughness 0,25` nas bordas molhadas).
-- **Metal (Bússola, Fivelas, Fecho da Trança):** Latão envelhecido (`metalness 0,82`, `roughness 0,32`).
-- **Água (Nascente, Riacho, Cachoeira, Portal):** Superfície translúcida esmeralda-turquesa com ondulação animada, espuma nas quedas e baixa rugosidade (`roughness 0,08`).
-
----
-
-## 6. Vegetação, Arquitetura, Iluminação e Atmosfera
-
-- **Vegetação em 4 Estratos:**
-  1. *Emergente / Dossel:* Jequitibás monumentais com raízes sapopemas e Jacarandás floridos (lilás-violeta), criando arco natural sobre clareiras.
-  2. *Sub-bosque Médio:* Árvores jovens tropicais, embaúbas, cipós suspensos.
-  3. *Arbustivo / Epífito:* Samambaias (`fern_02`), antúrios (`anthurium_botany_01`), calatéias (`calathea_orbifolia_01`), bromélias rubras sobre rochas e troncos.
-  4. *Rasteiro:* Tapetes de musgo (`moss_01`), raízes expostas (`pine_roots`), folhas caídas no solo (`brown_mud_leaves_01`).
-- **Arquitetura Ancestral:** Ruínas megalíticas pré-coloniais estilizadas — blocos assimétricos de granito talhado, degraus parcialmente engolidos por raízes, bacias de água esculpidas e glifos geométricos originais inspirados em fluxos de rio e espirais botânicas.
-- **Iluminação e Atmosfera:**
-  - Sol direcional quente (`#FFE0A8`, ângulo lateral 38° para gerar sombras longas e volume nos rostos e rochas).
-  - Luz hemisférica (`#A8D5E8` céu / `#2D4532` rebote úmido do solo).
-  - Rim light suave nas silhuetas dos personagens para separá-los do fundo escuro da mata.
-  - Neblina atmosférica exponencial sutil (`#8CB6A6` / `#3C6658` conforme a zona) criando profundidade real entre primeiro plano, plano médio e serras distantes 3D (proibido usar parede plana como substituto de horizonte).
-  - Raios crepusculares volumétricos suaves (god rays) e vagalumes/esporos discretos.
-
----
-
-## 7. Linguagem Visual da Magia
-
-- **Pulso das Águas (Iara + Beija-luz):** Onda concêntrica translúcida turquesa com filamentos de gotículas e runa espiral no chão; ao atingir corrupção ou mecanismos naturais, converte tons escuros/âmbar em luz esmeralda viva.
-- **Ataque Básico (Cajado):** Arco de luz fluida seguindo a ponta do cajado (trilha rápida em crescente turquesa-branco, <0,25s).
-- **Magia do Guardião:**
-  - *Fase 1 (Equilíbrio Tensionado):* Fendas turquesa-douradas pulsantes, ondas de raízes brotando do solo com poeira e folhas.
-  - *Fase 2 (Corrupção Desperta):* Veios âmbar-brasa e escudo entrelaçado de corrupção que somente o *Pulso das Águas* (aprendido na Nascente) consegue estilhaçar.
-
----
-
-## 8. Direção de Animação e Direção Sonora
-
-- **Animação:** Curvas orgânicas com antecipação, peso e follow-through. Transições com `crossFade` (0,12s–0,24s), velocidade do ciclo sincronizada ao deslocamento real no solo (zero foot sliding), sobreposição de movimento secundário (trança e capa de Iara; fitas da cauda do Beija-luz; cipós do Guardião).
-- **Áudio:** Paisagem sonora 100% offline e reativa — vento nas copas, fluxo espacializado da nascente/cachoeira, pássaros da Mata Atlântica (bem-te-vi/sabiá sintetizados organicamente), passos diferenciados por superfície (terra, grama, pedra, água rasa), madeira/energia no cajado, percussão ancestral grave no confronto com o Guardião e harpa/flauta pentatônica suave nas descobertas.
-
----
-
-## 9. Interface, Tipografia e Iconografia
-
-- **Filosofia:** 90%+ da tela livre para o mundo 3D. Aparência de jogo de aventura AAA/indie de alto acabamento — **zero cartões administrativos, zero bordas grossas de dashboard web**.
-- **HUD Ativo:**
-  - *Topo esquerdo:* Barra esguia orgânica de Vida (esmeralda) + segmentos de Energia Espiritual (turquesa) + barra fina de Vigor/Esquiva com ornamento botânico sutil.
-  - *Topo centro:* Bússola horizontal translúcida discreta indicando pontos cardeais e ícone do objetivo atual.
-  - *Canto inferior esquerdo:* 3 medalhões circulares compactos (Ataque Cajado, Pulso das Águas, Esquiva) com preenchimento radial de cooldown.
-  - *Contextual/Diegético:* Anel discreto `[E]` quando próximo a elemento interativo; barra cinematográfica do Guardião no topo/base somente durante o confronto.
-  - *Sob demanda (`Esc` / `Tab` / `J`):* Diário da Floresta, Mapa, Passaporte, Configurações e Perfis Gráficos.
-- **Tipografia:** Sans-serif geométrica limpa para HUD (`Inter`/`Plus Jakarta Sans`/system UI) combinada com títulos serifados/orgânicos elegantes nos nomes de regiões e chefes.
-
----
-
-## 10. Identidade dos Territórios Futuros e Guardiões
-
-Esta Art Bible estabelece a regra estrutural para os 40 territórios (10 níveis): cada território preserva o núcleo **Iara + Beija-luz + Portal + Guardião Elemental + Aprendizagem Prática**, variando paleta, bioma, arquitetura e silhueta do Guardião (ex.: Brasil = Mata Atlântica / Guardião das Raízes; México = Floresta de Pedra / Guardião Solar; Egito = Oásis e Dunas / Guardião das Areias; Japão = Bosque de Bambu / Guardião das Brumas). Nenhum território adicional será produzido em escala antes da aprovação do **GATE 02/04** da Floresta do Brasil.
-
----
-
-## 11. Referências Visuais Conceituais (ARTE CONCEITUAL — NÃO É SCREENSHOT DO JOGO)
-
-| Componente | Arquivo Conceitual | Foco de Direção |
-|---|---|---|
-| **Iara (Frente, 3/4, Costas)** | `docs/art-bible/concepts/concept-iara.jpg` | Anatomia estilizada, túnica esmeralda bordada, couro, bolsa de cartógrafa, cajado orgânico |
-| **Guardião das Raízes** | `docs/art-bible/concepts/concept-guardian.jpg` | Raízes entrelaçadas, granito musgoso, bromélias vivas, máscara rúnica, núcleo no peito |
-| **Floresta do Brasil (Mood)** | `docs/art-bible/concepts/concept-forest.jpg` | Jacarandás, jequitibás, cachoeira, ruínas, iluminação volumétrica, profundidade em camadas |
-| **Beija-luz & Portal das Águas** | `docs/art-bible/concepts/concept-beijaluz-portal.jpg` | Plumagem e cauda em fitas; monólitos assimétricos erodidos com raízes e cascata |
-| **HUD Minimalista de Aventura** | `docs/art-bible/concepts/concept-hud.jpg` | 90% tela limpa, barras orgânicas, bússola superior, medalhões de habilidade |
-
----
-
-## 12. Exemplos de Resultados Inadequados (O Que Fica Explicitamente Proibido)
-
-Com base na auditoria da entrega anterior (`3abf58d`), os seguintes padrões são **reprovados automaticamente**:
-
-1. **Personagem modular / "boneco de cápsulas":** Guardião montado por esferas, tubos soltos e anéis flutuantes (NC-001 — `3abf58d`).
-2. **Rosto projetado em ovo geométrico / mãos sem articulação:** Iara v1 com 8 ossos, dedos em bolinhas desconectadas e sem cotovelos/pulsos/joelhos completos (NC-002 — `3abf58d`).
-3. **Portal em anel de blocos idênticos:** 21 cilindros repetidos em círculo sem erosão, raízes ou arquitetura orgânica (NC-002 — `3abf58d`).
-4. **Floresta plana com cilindros retos e parede de fundo fake:** Terreno sem desníveis jogáveis e imagem plana substituindo profundidade 3D.
-5. **Degradação permanente para `MeshLambertMaterial` sem sombras:** Sacrificar PBR e sombras reais em todos os perfis gráficos (NC-006).
-6. **HUD administrativo com cartões pesados:** Múltiplos botões, badges e barras cobrindo a cena 3D (NC-008).
-7. **Combate-questionário estático:** Reduzir o confronto a clicar em alternativas enquanto o chefe fica parado aguardando (NC-003).
+- **Materiais PBR preservados em todos os perfis:** `MeshStandardMaterial` com texturas reais CC0 (`Poly Haven`), nunca substituídos por flat shading.
+- **Vegetação instanciada (`THREE.InstancedMesh`):** Espécies botânicas CC0 (`fern_02`, `anthurium_botany_01`, `calathea_orbifolia_01`) agrupadas em **3 draw calls totais** na cena da floresta.
+- **3 Perfis Gráficos oficiais:**
+  - `Econômico`: ideal para GPUs integradas e renderização por software (DPR 1.0, sombras desativadas, PBR preservado).
+  - `Equilibrado` (padrão recomendado): sombras reais `PCFSoftShadowMap` 1024×1024, DPR até 1.5, partículas e iluminação volumétrica.
+  - `Cinematográfico`: sombras `PCFSoftShadowMap` 2048×2048, DPR até 2.0, alcance de luz e névoa estendidos.

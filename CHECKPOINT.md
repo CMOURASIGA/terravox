@@ -1,47 +1,24 @@
-# CHECKPOINT — TerraVox (OS-TVX-002)
+# CHECKPOINT — TerraVox V3 (OS-TVX-003 Release Candidate)
 
-- **Data/Hora:** 2026-12-02 (UTC-8)
-- **Branch Ativa:** `work/antigravity-terravox-art-gameplay-v2`
-- **Commit Base Preservado:** `3abf58d` (`work/antigravity-terravox-game` integralmente preservada; `main` e `develop` intocadas)
-- **Marco Atual:** **MARCO 4 CONCLUÍDO TECNICAMENTE** — Todas as entregas de OS-TVX-002 (Floresta do Brasil V2) concluídas e submetidas para homologação do Product Owner.
+- **Data / Ciclo:** OS-TVX-003 — Entrega Completa da Versão Candidata à Produção (V3.0 RC1)
+- **Branch ativa:** `work/antigravity-terravox-production-v3` (derivada do commit `b642f36`)
+- **Entregas anteriores preservadas:**
+  - `main`: inalterada
+  - `develop`: inalterada
+  - `work/antigravity-terravox-game`: preservada em `3abf58d`
+  - `work/antigravity-terravox-art-gameplay-v2`: preservada em `b642f36`
 
-## Estado dos Gates Obrigatórios
+## Marcos Concluídos nesta Sessão
 
-| Gate | Descrição | Estado Atual |
-|---|---|---|
-| **GATE 01** | Direção Artística, Art Bible, Conceitos, Avaliação Tecnológica e de Capacidade | **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`** |
-| **GATE 02** | Art Quality Gate (Nova Iara, Guardião, Beija-luz, Portal, Floresta, PBR, Sombras, HUD) | **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`** |
-| **GATE 03** | Gameplay Quality Gate (Controlador, Câmera 360°, Combate Real, IA, Aprendizagem) | **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`** |
-| **GATE 04** | Homologação Final (Testes, Vídeos Reais, Empacotamento Distribuível, Offline) | **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`** |
+1. **Fase 0 — Governança e Gap Artístico (`496f3b0`):** Análise das 10 imagens de referência anexadas e criação da fundação documental dos 40 territórios (`RELATORIO-GAP-ARTISTICO-V3.md`, `WORLD-BUILDING-TERRAVOX.md`, `TERRITORY-FRAMEWORK.md`, `TERRITORY-ART-MATRIX.md`, `MATRIZ-HOMOLOGACAO-40-TERRITORIOS.md`).
+2. **Fase 1 — Pipeline Artístico Blender 4.0.2 PBR (`c8e6118`):** Refinamento iterativo de Iara V3, Beija-luz V3, Família de 6 Guardiões, Floresta do Brasil V3 (`380 → 14 prims`) e 7 kits arquitetônicos de bioma (`public/assets/v3/`), com fontes `.blend` em `art/v3/sources/` e 15 renders Cycles em `docs/validation/os-tvx-003/renders/`.
+3. **Fase 2 — Motor Unificado dos 40 Territórios, Física Especial, Schema v4 e Remoção do Laboratório 3D (`1c0ae3f`):** Catálogo unificado (`src/game/territories/`), 4 modos físicos, `THREE.InstancedMesh` para flora CC0, remoção de `"Explorar laboratório 3D"` / `'ARENA_3D'`, Grand Finale com Créditos no `templodosaber` e servidor de produção limpo (`server.ts`).
+4. **Fase 3 — Segurança, Hardening e Bateria Completa de QA Real (`17/17 checks PASS`):**
+   - `npm audit fix` (0 vulnerabilidades críticas/altas), cabeçalhos HTTP de segurança em `server.ts`, polimento arenítico de México/Egito e cabeçalho de pausa dinâmico.
+   - Execução real em navegador contra `node dist/server.cjs` (100% offline): vídeo MP4 (`6,42 MB`), Nível 1 → Nível 2 orgânico, 9 jornadas completas flagship, **40/40 territórios verificados** com memória WebGL plana (`geometries: 87→66`, `textures: 59→44`), mobile `390×844`, `noPublicDebugHookInProd: true` e **0 erros de console/página/HTTP**.
+   - Painéis comparativos reais (`comparativo-v1-v2-v3.jpg`, `comparativo-referencias-v3.jpg`, `guardian_family_sheet.jpg`, `mosaico-40-territorios.jpg`).
+5. **Fase 4 — Empacotamento Final (`SHA256SUMS.txt`) e 20 Documentos Sincronizados:** Pacotes `TerraVox-Offline.zip`, `TerraVox-Windows.zip`, `TerraVox-Source.zip` validados via `smoke-offline-package.mjs` e todos os 20 documentos obrigatórios sincronizados na branch V3.
 
-## Linha do Tempo de Commits na Branch V2
+## Próximo Passo Exclusivo
 
-1. `299f5b9` — **GATE 01:** Art Bible (`ART-BIBLE-TERRAVOX.md`), 5 artes conceituais em `docs/art-bible/concepts/`, 6 especificações V2 (`SPEC-*-V2.md`) e governança (`AGENTS.md`, `BLOQUEIOS.md`).
-2. `cccb564` — **GATE 02:** Pipeline Poly Haven CC0 (`fetch-polyhaven-cc0.mjs`, `optimize_cc0_nature.py`), 8 GLBs core reconstruídos em Blender 4.0.2 (`art/v2/`, 87.508 tris, 36 animações), `.blend` editáveis em `art/v2/sources/` e `INVENTARIO-ASSETS.md`.
-3. `871849c` — **GATE 03:** Arquitetura modular desacoplada (`src/game/*`), câmera 360°, controlador com salto/esquiva/terreno, combate em tempo real + IA do Guardião em 2 fases, aprendizagem contextual da Nascente, 3 perfis gráficos com PBR/sombras reais, `GameHUD.tsx`, áudio por superfície, Schema v3 e empacotador self-contained.
-4. `256a8f6` — Correções finais de QA (troca ao vivo de perfil gráfico sem perda de contexto WebGL, `key` dinâmico nos vaga-lumes, layout mobile da bússola, remoção de `__pycache__`).
-5. `f1f8b31` — Evidências reais de GATE 04: 10 renders Cycles, 11 screenshots reais, painel comparativo `comparativo-antes-depois.jpg`, vídeo real `gameplay-floresta-brasil-v2.mp4` (`5,0 MB`), scripts de QA e documentação sincronizada.
-
-## Verificações Executadas Neste Checkpoint
-
-- `npm run lint` (`tsc --noEmit -p tsconfig.game.json`): **PASS (0 erros)**
-- `npm run test:core` (`scripts/test-core-systems.mjs`): **PASS (7/7 suítes)**
-- `node scripts/validate-forest-v2-assets.mjs`: **PASS (8 GLBs core | 87.508 tris | 36 animações)**
-- `npm run build` (`vite build` + `esbuild server.ts`): **PASS**
-- `node scripts/smoke-local-build.mjs`: **PASS (13/13 GLBs core+CC0 servidos + bundles validados)**
-- `npm run package:offline` + `node scripts/smoke-offline-package.mjs offline-preview`: **PASS (3 ZIPs gerados e testados offline)**
-- `scripts/qa-os-tvx-002.py` (Chromium + Playwright): **0 erros de página, 0 erros WebGL, 14/14 GLBs carregados offline, combate completo em tempo real até purificação (Fase 1 + Escudo + Fase 2 + Portal + Persistência 150 XP / 50 moedas), 11 screenshots reais + vídeo MP4 real (`5,0 MB`)**
-
-## Artefatos de Homologação e Limitações Documentadas
-
-- **Evidências visuais reais (no repositório GitHub):** `docs/validation/os-tvx-002/renders/` (10 renders Cycles), `docs/validation/os-tvx-002/gameplay/` (11 screenshots reais), `docs/validation/os-tvx-002/comparativo-antes-depois.jpg` e `docs/validation/os-tvx-002/videos/gameplay-floresta-brasil-v2.mp4`.
-- **Download direto do código-fonte + assets + evidências:** `https://github.com/CMOURASIGA/terravox/archive/refs/heads/work/antigravity-terravox-art-gameplay-v2.zip`
-- **Pacotes distribuíveis gerados e validados localmente (`dist-package/`):** `TerraVox-Windows.zip` (`157 MB`, self-contained com Node.js v22.14.0 MIT), `TerraVox-Offline.zip` (`127 MB`) e `TerraVox-Source.zip` (`113 MB`), reproduzíveis em ~15s via `npm ci && npm run build && npm run package:offline`.
-- **Pendências/Bloqueios transparentes (`BLOQUEIOS.md`):**
-  - `BLK-002`: Execução física em máquina Windows real com GPU dedicada (esta VM usa 2 vCPUs + Vulkan SwiftShader; FPS de hardware físico não foi fabricado).
-  - `BLK-003`: Teto natural de escultura headless via Blender CLI em comparação a escultura manual em tablet gráfico (`.blend` editáveis entregues em `art/v2/sources/`).
-  - `BLK-004`: Aprovação formal do Product Owner nos 4 Gates antes de qualquer replicação para os demais territórios ou merge.
-  - `BLK-005`: Upload de binários >100 MB para `uploads.github.com` retornou `HTTP 401: Bad credentials` no proxy OAuth desta VM; pacotes ficam prontos em `dist-package/` e reproduzíveis via `npm run package:offline`.
-
-## Próxima Ação
-Aguardar revisão e decisão do Product Owner sobre os Gates 01–04. Não realizar merge nem alterar `main`, `develop` ou `work/antigravity-terravox-game`.
+- **Submissão ao Product Owner** para avaliação presencial dos **GATES 01 a 05**, testes em GPU física e Windows 10/11 (`BLK-002`), e eventual autorização explícita de promoção/publicação.

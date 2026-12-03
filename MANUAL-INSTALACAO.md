@@ -1,94 +1,89 @@
-# MANUAL DE INSTALAÇÃO E UTILIZAÇÃO — TerraVox V2 (Floresta do Brasil 3D)
+# MANUAL DE INSTALAÇÃO E UTILIZAÇÃO — TerraVox V3 (OS-TVX-003)
 
-> **Versão:** 2.0 (OS-TVX-002)
-> **Branch:** `work/antigravity-terravox-art-gameplay-v2`
-> **Modo de Operação:** **100% Offline** (não requer internet, APIs externas, Supabase, Vercel nem login remoto).
+Este guia orienta a instalação, verificação de integridade (SHA-256), execução 100% offline e desenvolvimento local do **TerraVox V3 (10 Níveis · 40 Territórios 3D)**.
 
 ---
 
-## 1. Instalação Rápida no Windows (Sem Instalar Node.js — Autocontido)
+## 1. Requisitos do Sistema
 
-O pacote **`TerraVox-Windows.zip`** incorpora o runtime oficial portátil do Node.js v22 LTS (licença MIT em `runtime/node.exe`), eliminando completamente a necessidade de instalar dependências manuais no computador do jogador (NC-009).
-
-1. Obtenha `TerraVox-Windows.zip` (gerado em `dist-package/` via `npm ci && npm run build && npm run package:offline` a partir da branch `work/antigravity-terravox-art-gameplay-v2`, ou baixado do pacote de homologação disponibilizado pelo Product Owner — ver `BLK-005` em `BLOQUEIOS.md`).
-2. Extraia o conteúdo em uma pasta local (ex.: `C:\TerraVox`).
-3. Dê **duplo clique em `INICIAR_TERRAVOX.cmd`**.
-4. O servidor local offline será iniciado automaticamente e seu navegador abrirá em `http://localhost:3000`.
-5. Mantenha a janela do terminal aberta enquanto joga; pressione `Ctrl+C` ou feche a janela para encerrar.
-
-> **Nota sobre validação física Windows:** O pacote foi construído e testado em servidor local Linux (verificando SPA + todos os 12 GLBs) e inclui o binário oficial Windows x64 `node.exe`. A validação física de desempenho (FPS em GPU dedicada Windows) permanece registrada como pendente de teste em hardware físico do Product Owner (`BLK-002`).
+| Componente | Mínimo (Perfil Econômico) | Recomendado (Perfil Equilibrado / Cinematográfico) |
+|---|---|---|
+| **Sistema Operacional** | Windows 10/11 (64-bit), macOS 12+ ou Linux Ubuntu 22.04+ | Windows 11 (64-bit) / macOS 14+ / Linux recente |
+| **Navegador** | Google Chrome 120+, Edge 120+, Firefox 120+ com WebGL2 | Chrome/Edge atualizado com aceleração de hardware ativada |
+| **Placa de Vídeo (GPU)** | GPU integrada com suporte WebGL2 | GPU dedicada (GTX 1050 / RX 560 / Apple M1 ou superior) |
+| **Memória RAM** | 4 GB | 8 GB ou mais |
+| **Espaço em Disco** | 350 MB livres | 500 MB livres |
+| **Conexão com Internet** | **Não necessária** (100% offline após extração) | **Não necessária** (100% offline) |
 
 ---
 
-## 2. Instalação em Linux / macOS (ou Pacote Multiplataforma)
+## 2. Opção A — Windows Autocontido (`TerraVox-Windows.zip`) — Recomendado
 
-Usando **`TerraVox-Offline.zip`** (requer Node.js 22+ instalado):
+O pacote `TerraVox-Windows.zip` inclui o runtime oficial do **Node.js v22.14.0 LTS (licença MIT)** em `runtime\node.exe`. **Não é necessário instalar Node.js nem possuir internet.**
+
+1. Extraia `TerraVox-Windows.zip` em uma pasta local simples (ex.: `C:\TerraVox`).
+2. *(Opcional — Verificação SHA-256 no PowerShell)*:
+   ```powershell
+   Get-FileHash .\TerraVox-Windows.zip -Algorithm SHA256
+   ```
+   Compare o hash retornado com o arquivo `SHA256SUMS.txt`.
+3. Dê duplo clique em **`INICIAR_TERRAVOX.cmd`**.
+4. O terminal local iniciará o servidor em `http://localhost:3000` e abrirá o navegador automaticamente.
+5. Mantenha a janela do terminal aberta enquanto estiver jogando. Para encerrar, pressione `Ctrl + C` ou feche a janela.
+
+> **Nota sobre Windows Defender / SmartScreen:** Caso o Windows exiba um aviso ao executar um script `.cmd` baixado da internet, clique em *"Mais informações"* → *"Executar assim mesmo"* após conferir o hash em `SHA256SUMS.txt`.
+
+---
+
+## 3. Opção B — Linux e macOS Offline (`TerraVox-Offline.zip`)
+
+Requer **Node.js 22+** instalado localmente (nenhuma conexão com internet necessária após extração).
+
 ```bash
-unzip TerraVox-Offline.zip -d terravox-offline
-cd terravox-offline
+unzip TerraVox-Offline.zip -d terravox-v3
+cd terravox-v3
 ./INICIAR_TERRAVOX.sh
 ```
-Depois abra `http://localhost:3000` em um navegador moderno com WebGL2 (Chrome, Edge, Firefox ou Safari).
+
+Abra `http://localhost:3000` no navegador. Caso a porta `3000` já esteja em uso, defina outra porta:
+
+```bash
+PORT=3030 ./INICIAR_TERRAVOX.sh
+```
 
 ---
 
-## 3. Execução a Partir do Código-Fonte (`TerraVox-Source.zip` ou Git)
+## 4. Opção C — Execução a partir do Código-Fonte (`TerraVox-Source.zip` ou Git)
+
+Requer **Node.js 22+** e `npm` (internet necessária apenas durante o `npm ci` inicial):
 
 ```bash
-git clone https://github.com/CMOURASIGA/terravox.git
+git clone -b work/antigravity-terravox-production-v3 https://github.com/CMOURASIGA/terravox.git
 cd terravox
-git checkout work/antigravity-terravox-art-gameplay-v2
 npm ci
 npm run build
 npm start
 ```
 
-### Reprodução dos Assets 3D no Blender (Opcional — já vêm pré-compilados)
-Requer Blender 4.0+ e Python 3 com `Pillow`:
-```bash
-node scripts/fetch-polyhaven-cc0.mjs
-blender -b -P art/v2/optimize_cc0_nature.py
-blender -b -P art/v2/build_iara_v2.py
-blender -b -P art/v2/build_guardian_v2.py
-blender -b -P art/v2/build_spirit_v2.py
-blender -b -P art/v2/build_portal_props_v2.py
-blender -b -P art/v2/build_forest_v2.py
-node scripts/validate-forest-v2-assets.mjs
-```
+Acesse `http://localhost:3000`.
+
+### Comandos Úteis para Desenvolvimento e Validação
+
+| Comando | Finalidade |
+|---|---|
+| `npm run dev` | Inicia servidor de desenvolvimento com hot-reload (`tsx server.ts`) |
+| `npm run lint` | Verificação estrita TypeScript (`tsconfig.game.json`) |
+| `npm run test:core` | Executa as 9 suítes unitárias/simulação (incluindo 40 territórios, física especial e Schema v4) |
+| `npm run validate:assets` | Valida estrutura glTF/GLB, contagem de animações e esqueletos dos assets 3D |
+| `npm run build` | Gera build de produção do cliente (`dist/`) e servidor (`dist/server.cjs`) |
+| `npm run test:smoke` | Sobe `dist/server.cjs` e testa SPA, `/favicon.ico`, 26 GLBs V2+V3 e invariantes arquiteturais |
+| `npm run package:offline` | Constrói `TerraVox-Offline.zip`, `TerraVox-Windows.zip`, `TerraVox-Source.zip` e `SHA256SUMS.txt` |
 
 ---
 
-## 4. Controles e Mecânicas do Jogo
+## 5. Solução de Problemas Comuns
 
-| Ação | Teclado & Mouse | Gamepad | Toque (Mobile) |
-|---|---|---|---|
-| **Mover (relativo à câmera)** | `W A S D` ou Setas | Analógico Esquerdo | Botão `AVANÇAR` |
-| **Correr** | Segurar `Shift` enquanto anda | — | — |
-| **Câmera Livre 360°** | **Arrastar o mouse** (ou `[` / `]`) | Analógico Direito | Arrastar na tela |
-| **Zoom da Câmera** | Roda do mouse (Scroll) | — | — |
-| **Recentragem / Foco no Chefe** | `R` / `Home` (Recentralizar) · `Tab` (Lock-On) | `R3` | — |
-| **Saltar** (evita ondas sísmicas!) | `Espaço` | Botão `A` / `X` | Botão `SALTAR` |
-| **Esquiva com Invulnerabilidade** | `Shift` (toque), `Alt` ou `K` | Botão `B` / `O` | Medalhão `SHIFT` |
-| **Ataque de Cajado (Combo 3x)** | `Clique Esquerdo` ou `F` | Botão `X` / `Quadrado` | Medalhão `LMB` |
-| **Pulso das Águas (Magia)** | `Q` ou `Clique Direito` | Botão `Y` / `Triângulo` | Medalhão `Q` |
-| **Interagir / Examinar / Ativar** | `E` | — | Botão contextual `[E]` |
-| **Diário da Floresta** | `J` | — | Ícone Livro (topo dir.) |
-| **Silenciar Áudio** | `M` | — | Ícone Som (topo dir.) |
-| **Pausa & Perfis Gráficos** | `Esc` | — | Ícone Pausa (topo dir.) |
-
----
-
-## 5. Guia da Aventura — Floresta do Brasil
-
-1. **Exploração & Nascente Comprometida (Leste):** Siga o Beija-luz até a nascente e examine as **3 Pistas Ecológicas** (*Raízes da Mata Ciliar*, *Esponja de Serapilheira*, *Bromélia-Tanque*). Depois ative a bacia da nascente para restaurar o fluxo da água e desbloquear o **Pulso das Águas (`Q`)**!
-2. **Exploração Livre:** Visite o **Mirante das Samambaias** (leste elevado, com saltos em rochas), o **Bosque dos Jacarandás** (oeste) e as **Ruínas do Saber** (3 Marcos opcionais que ampliam sua Vida e Energia Máxima). Colete até **5 Sementes de Luz** para fortalecer o *Pulso das Águas* (+10% cada).
-3. **Combate em Tempo Real contra o Guardião das Raízes (Arena Norte):** Esquive dos golpes pesados, salte sobre as **Ondas Sísmicas** na Fase II e use o **Pulso das Águas (`Q`)** para estilhaçar o **Escudo de Corrupção**!
-4. **Portal das Águas & Recompensa:** Com o Guardião purificado, o Portal desperta ao norte. Ative-o para concluir o território e coletar **+150 XP e +40 moedas** (um novo perfil inicia com 10 moedas, totalizando **50 moedas** e **150 XP**).
-
----
-
-## 6. Perfis Gráficos (`Esc` → Perfil Gráfico)
-
-- **Econômico:** Ideal para notebooks modestos ou renderização por software (sombras simplificadas, menor densidade de partículas).
-- **Equilibrado (Padrão Desktop):** Materiais PBR completos (`Normal` + `Roughness`), sombras suaves (`PCFSoftShadowMap 1024px`) e atmosfera balanceada.
-- **Cinematográfico:** Máxima fidelidade PBR, sombras 2048px, raios solares volumétricos e densidade máxima de flora e vagalumes.
+- **Porta 3000 ocupada (`EADDRINUSE`):** Execute com `PORT=3010 node dist/server.cjs` (Linux/macOS) ou `set PORT=3010 && runtime\node.exe dist\server.cjs` (Windows).
+- **Queda de FPS em notebooks sem GPU dedicada:** Pressione `Esc` dentro de qualquer território e selecione o perfil gráfico **`Econômico`** (desativa shadow maps preservando 100% dos materiais PBR e da jogabilidade).
+- **Tela preta ou erro WebGL:** Verifique nas configurações do navegador se *"Usar aceleração gráfica quando disponível"* está ativado e atualize o driver de vídeo.
+- **Reiniciar progresso:** Clique no avatar do explorador no canto superior esquerdo do Mapa → **`Reiniciar progresso`** (limpa com segurança todas as chaves Schema v4 do jogador).

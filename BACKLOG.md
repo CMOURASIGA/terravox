@@ -1,76 +1,45 @@
-# BACKLOG — TerraVox (OS-TVX-002 — Reconstrução Artística & Jogabilidade V2)
+# BACKLOG — TerraVox (OS-TVX-003 — Versão 3.0 Release Candidate)
 
-> **Branch:** `work/antigravity-terravox-art-gameplay-v2` (derivada de `3abf58d`)
-> **Última atualização:** 2026-12-02 (Marco 4 concluído tecnicamente — GATE 01, GATE 02, GATE 03 e GATE 04 entregues e marcados como `AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`)
+Registro completo das entregas executadas na **OS-TVX-003** e dos itens pendentes exclusivamente de validação humana/hardware do Product Owner.
 
----
+## Épico 1 — Análise de Referências e Direção Artística V3 (GATE 01)
+- [x] Inspeção individual das 10 imagens de referência anexadas pelo Product Owner (`RELATORIO-GAP-ARTISTICO-V3.md`)
+- [x] Refinamento PBR em Blender 4.0.2 de **Iara V3** (`explorer.glb` — 1 malha, 13 prims, 28 bones, 14 animações)
+- [x] Refinamento PBR em Blender 4.0.2 do **Beija-luz V3** (`spirit.glb` — 1 malha, 7 prims, 10 bones, 6 animações)
+- [x] Escultura da **Família de 6 Arquétipos de Guardiões** (`guardian-{roots,sunstone,wind,coral,frost,astral}.glb` — 1 malha, 4–7 prims, 24 bones, 14 animações cada)
+- [x] Enriquecimento e unificação da **Floresta do Brasil V3** (`environment.glb`: `380 → 14 prims`, com arcos monumentais, raízes e cachoeiras)
+- [x] Produção dos **7 Kits Arquitetônicos 3D de Bioma** (`public/assets/v3/biomes/*.glb`, 3–6 prims cada)
+- [x] Geração dos 15 renders Cycles em estúdio (`docs/validation/os-tvx-003/renders/`), montagem dos 6 Guardiões (`guardian_family_sheet.jpg`) e comparativo Referências×V3 (`comparativo-referencias-v3.jpg`)
+- [ ] **Aguardando PO:** Homologação artística do GATE 01
 
-## Matriz de Não Conformidades da Auditoria Anterior (NC-001 a NC-010)
+## Épico 2 — Experiência Unificada e Nível 1 Completo (GATE 02)
+- [x] Remoção completa do botão `"Explorar laboratório 3D"` e da rota `'ARENA_3D'` em `MapScreen.tsx` e `App.tsx`
+- [x] Tutorial rápido integrado na primeira entrada da Floresta do Brasil
+- [x] Roteamento direto de todos os 40 territórios para a aventura 3D oficial (`BattleScreen.tsx` → `Arena3DPreview.tsx`)
+- [x] Validação real da jornada orgânica Nível 1 (`brasil` → `mexico` → `egito` → `japao`) desbloqueando Nível 2 (`600 XP`, `170 moedas`) com persistência pós-reload
+- [x] Gravação de vídeo real MP4 H.264 (`docs/validation/os-tvx-003/videos/gameplay-terravox-v3.mp4`) e comparativo V1×V2×V3 (`comparativo-v1-v2-v3.jpg`)
+- [ ] **Aguardando PO:** Homologação funcional do GATE 02
 
-| ID | Severidade | Descrição Resumida | Épico Vinculado | Estado Técnico | Gate / Evidência |
-|---|---|---|---|---|---|
-| **NC-001** | Crítica | Guardião modular com 7 ossos (`build_brazil_props.py`) | EP-02 | RECONSTRUÍDO (`AGUARDANDO PO`) | `art/v2/build_guardian_v2.py` + `art/v2/sources/guardian_v2.blend` + `guardian.glb` (13.254 tris, **24 ossos**, **14 animações**, PBR CC0, renders em `docs/validation/os-tvx-002/renders/guardian_*.jpg`) |
-| **NC-002** | Crítica | Reaproveitamento excessivo de Iara, Portal, Beija-luz e Floresta | EP-02 | RECONSTRUÍDO (`AGUARDANDO PO`) | 8 GLBs core reconstruídos em `art/v2/` (87.508 tris totais, 36 clips) + 3 assets botânicos PBR CC0 otimizados (`anthurium_botany_01.glb`, `calathea_orbifolia_01.glb`, `dead_tree_trunk.glb`) + `.blend` editáveis em `art/v2/sources/` |
-| **NC-003** | Crítica | Combate baseado em questionários (`BattleScreen.tsx`) | EP-03 | RECONSTRUÍDO (`AGUARDANDO PO`) | `src/game/combatEngine.ts` + `src/game/guardianAI.ts`: combate 100% em tempo real com combo de 3 golpes, *Pulso das Águas* (`Q`), esquiva com *i-frames*, escudo de raízes, 2 fases autônomas do Guardião e purificação sem pop-up de perguntas |
-| **NC-004** | Alta | Câmera fixa orientada ao portal (`Forest3D.tsx`) | EP-03 | RECONSTRUÍDO (`AGUARDANDO PO`) | `src/game/cameraController.ts`: câmera orbital livre 360° (mouse/arraste, toque, Gamepad, zoom, anti-oclusão, lock-on `Tab`, sensibilidade ajustável e redução de movimento) |
-| **NC-005** | Alta | Controlador simplificado só X/Z (`Arena3DPreview.tsx`) | EP-03 | RECONSTRUÍDO (`AGUARDANDO PO`) | `src/game/characterController.ts` + `src/game/physicsSystem.ts`: aceleração, inércia, gravidade, terreno contínuo `sampleTerrainHeight`, salto (`Espaço`) com *coyote time* e *jump buffer*, esquiva direcional (`Shift`) e 14 estados de animação |
-| **NC-006** | Alta | Conversão forçada para Lambert e sombras desabilitadas | EP-04 | RECONSTRUÍDO (`AGUARDANDO PO`) | `src/game/graphicsProfiles.ts` + `src/components/Forest3D.tsx`: 3 perfis gráficos (`Econômico`, `Equilibrado`, `Cinematográfico`), `MeshStandardMaterial` PBR preservado e sombras `PCFSoftShadowMap` reais ativas por padrão no `Equilibrado` (troca em tempo real sem perda de contexto WebGL) |
-| **NC-007** | Alta | Homologação só percorre trilha de respostas | EP-05 | RECONSTRUÍDO (`AGUARDANDO PO`) | `scripts/test-core-systems.mjs` (7/7 PASS), `scripts/validate-forest-v2-assets.mjs` (PASS), `scripts/qa-os-tvx-002.py`, 10 renders Cycles, 11 screenshots reais, painel comparativo `comparativo-antes-depois.jpg` e vídeo real `gameplay-floresta-brasil-v2.mp4` |
-| **NC-008** | Alta | HUD com aparência de painel web administrativo | EP-04 | RECONSTRUÍDO (`AGUARDANDO PO`) | `src/components/GameHUD.tsx`: HUD minimalista diegético de jogo (barras orgânicas, bússola superior, medalhões de habilidade, barra de chefe + escudo, menu sob demanda `Esc`/`J`, responsivo em 390×844) |
-| **NC-009** | Média | Empacotamento dependente de Node 22 pré-instalado / inacessível | EP-05 | RECONSTRUÍDO (`BLK-005` / `AGUARDANDO PO`) | `TerraVox-Windows.zip` (`157 MB`, self-contained com Node.js v22.14.0 MIT embarcado), `TerraVox-Offline.zip` (`127 MB`) e `TerraVox-Source.zip` (`113 MB`) gerados e testados em `dist-package/`; upload em `uploads.github.com` bloqueado por `HTTP 401` do proxy OAuth (`BLK-005`), com fonte+evidências+vídeo acessíveis na branch V2 e geração determinística via `npm run package:offline` |
-| **NC-010** | Média | Inconsistência documental 150 XP / 40 moedas vs saldo 50 moedas | EP-01 | RESOLVIDA (`AGUARDANDO PO`) | Confirmado em `src/App.tsx` (`emptyProfile()` inicia com `10 moedas`) + `+40 moedas` na primeira conclusão do Brasil = `50 moedas` e `150 XP`, testado em `test-core-systems.mjs` e `qa-os-tvx-002.py` |
+## Épico 3 — Expansão Integral para 10 Níveis e 40 Territórios (GATE 03)
+- [x] Framework unificado `src/game/territories/` (`types.ts`, `terrainMath.ts`, `levels1to5.ts`, `levels6to10.ts`, `catalog.ts`)
+- [x] 40 territórios canônicos, 120 pistas, 120 desafios de santuário 100% offline, 200 relíquias e 40 Guardiões temáticos
+- [x] 4 modos físicos reais (`standard`, `underwater`, `low_gravity`, `icy`) validados em testes unitários e navegador
+- [x] Tela de Conclusão Final + Créditos no `Templo Final do Saber` (`templodosaber`)
+- [x] Persistência **Schema v4** com migração automática `v1/v2/v3 → v4` e limpeza total em `resetProfile()`
+- [x] Verificação real em navegador dos **40 / 40 territórios** com 40 screenshots + mosaico (`mosaico-40-territorios.jpg`) e `MATRIZ-HOMOLOGACAO-40-TERRITORIOS.md`
+- [ ] **Aguardando PO:** Homologação dos 40 territórios (GATE 03)
 
----
+## Épico 4 — Otimização de Performance, Qualidade e Segurança (GATE 04)
+- [x] Unificação de malhas + `THREE.InstancedMesh` para flora CC0: redução real de **`1.216 → 204 draw calls` (−83,2%)** em `Equilibrado` e **`31–129`** em `Econômico`
+- [x] Estabilidade de memória WebGL verificada em 40 trocas consecutivas (`geometries: 87→66`, `textures: 59→44`)
+- [x] Correção definitiva de `/favicon.ico` (`HTTP 200`) e cabeçalhos de segurança HTTP em `server.ts`
+- [x] `npm audit fix` zerando vulnerabilidades críticas e altas (`0 critical`, `0 high`)
+- [x] Proteção do gancho `window.__terravoxV2` (inexistente em produção sem `?qa=1`)
+- [x] Responsividade Mobile (`390×844`) validada com screenshots reais
+- [ ] **Aguardando Hardware Real (`BLK-002`):** Medição de FPS em GPU física nos 3 perfis gráficos
 
-## Épico EP-01 — Governança, Direção Artística e Arquitetura (GATE 01)
-
-- **US-01.1 (P0) — Governança e preservação da entrega anterior:**
-  - `T-01.1.1`: Criar branch `work/antigravity-terravox-art-gameplay-v2` a partir de `3abf58d` preservando `work/antigravity-terravox-game`. **Estado:** CONCLUÍDA.
-  - `T-01.1.2`: Instalar `ffmpeg 6.1.1` e auditar capacidade real (Blender 4.0.2, Poly Haven CC0, Chrome/Playwright, hardware). **Estado:** CONCLUÍDA.
-- **US-01.2 (P0) — Art Bible e Especificações V2:**
-  - `T-01.2.1`: Gerar artes conceituais originais (`docs/art-bible/concepts/`) e redigir `ART-BIBLE-TERRAVOX.md`. **Estado:** CONCLUÍDA.
-  - `T-01.2.2`: Redigir `SPEC-ART-DIRECTION-V2.md`, `SPEC-GAMEPLAY-V2.md`, `SPEC-COMBAT-V2.md`, `SPEC-CHARACTER-CONTROLLER-V2.md`, `SPEC-CAMERA-V2.md`, `SPEC-WORLD-DESIGN-V2.md`. **Estado:** CONCLUÍDA.
-  - **Status GATE 01:** **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`**.
-
-## Épico EP-02 — Reconstrução Artística 3D & Pipeline PBR CC0 (GATE 02)
-
-- **US-02.1 (P0) — Catálogo PBR CC0 auditado (Poly Haven):**
-  - `T-02.1.1`: `scripts/fetch-polyhaven-cc0.mjs` + `art/v2/optimize_cc0_nature.py` + `public/assets/forest-v2/cc0/manifest.json` (7 conjuntos de texturas PBR CC0-1.0 + 3 modelos naturais otimizados). **Estado:** CONCLUÍDA.
-- **US-02.2 (P0) — Reconstrução da Personagem Iara (NC-002):**
-  - `T-02.2.1`: `art/v2/build_iara_v2.py` → `explorer.glb` (12.092 tris, 28 ossos, 13 materiais PBR, 14 animações) + `art/v2/sources/iara_v2.blend`, revisada visualmente em 2 ciclos Cycles (rosto, olhos 3D com pálpebras, cabelo aberto/nuca, túnica PBR, cajado). **Estado:** CONCLUÍDA.
-- **US-02.3 (P0) — Reconstrução do Guardião das Raízes (NC-001):**
-  - `T-02.3.1`: `art/v2/build_guardian_v2.py` → `guardian.glb` (13.254 tris, 24 ossos, 8 materiais PBR, 14 animações) + `art/v2/sources/guardian_v2.blend`, revisado visualmente em Cycles. **Estado:** CONCLUÍDA.
-- **US-02.4 (P0) — Reconstrução do Beija-luz, Portal das Águas, Marcos, Nascente e Floresta (NC-002):**
-  - `T-02.4.1`: `art/v2/build_spirit_v2.py` → `spirit.glb` (2.352 tris, 10 ossos, 6 animações) + `spirit_v2.blend`. **Estado:** CONCLUÍDA.
-  - `T-02.4.2`: `art/v2/build_portal_props_v2.py` → `portal.glb` (8.188 tris), `shrine.glb` (914 tris), `spring.glb` (5.072 tris), `relic.glb` (620 tris) + `.blend`. **Estado:** CONCLUÍDA.
-  - `T-02.4.3`: `art/v2/build_forest_v2.py` → `environment.glb` (45.016 tris, terreno multi-altura sincronizado com `sampleTerrainHeight`, montanhas 3D sem plano de fundo artificial). **Estado:** CONCLUÍDA.
-  - `T-02.4.4`: 10 renders de inspeção em estúdio (`docs/validation/os-tvx-002/renders/`) + `validate-forest-v2-assets.mjs` (`FOREST_V2_ASSETS_PASS`). **Estado:** CONCLUÍDA.
-  - **Status GATE 02:** **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`**.
-
-## Épico EP-03 — Arquitetura Modular de Gameplay, Câmera 360°, Controlador & Combate Real (GATE 03)
-
-- **US-03.1 (P0) — Física, Terreno e Controlador do Personagem (NC-005):**
-  - `T-03.1.1`: `src/game/types.ts`, `worldData.ts`, `physicsSystem.ts`, `characterController.ts`, `animationController.ts`. **Estado:** CONCLUÍDA.
-- **US-03.2 (P0) — Câmera Livre 360° (NC-004):**
-  - `T-03.2.1`: `src/game/cameraController.ts` (mouse, toque, Gamepad, zoom, anti-oclusão, lock-on `Tab`, sensibilidade, redução de movimento). **Estado:** CONCLUÍDA.
-- **US-03.3 (P0) — Combate em Tempo Real & IA Autônoma do Guardião + Beija-luz (NC-003):**
-  - `T-03.3.1`: `src/game/combatEngine.ts`, `guardianAI.ts` (2 fases distintas), `companionAI.ts`, `learningSystem.ts` (Nascente + 3 pistas + desbloqueio do *Pulso das Águas* + 3 Marcos opcionais + 5 Sementes). **Estado:** CONCLUÍDA.
-  - **Status GATE 03:** **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`**.
-
-## Épico EP-04 — Visual PBR, Perfis Gráficos, HUD de Jogo, Áudio & Persistência V3 (GATE 02/03)
-
-- **US-04.1 (P0) — 3 Perfis Gráficos & Renderização PBR com Sombras Reais (NC-006):**
-  - `T-04.1.1`: `src/game/graphicsProfiles.ts` + reconstrução de `Forest3D.tsx`, `ForestCinematicAssets.tsx` e `ForestMagicFX.tsx` com troca dinâmica sem perda de contexto WebGL. **Estado:** CONCLUÍDA.
-- **US-04.2 (P0) — HUD Minimalista de Jogo (NC-008):**
-  - `T-04.2.1`: `src/components/GameHUD.tsx` (barras orgânicas, bússola, medalhões, barra do chefe + escudo, pausa/diário sob demanda, responsivo mobile 390×844). **Estado:** CONCLUÍDA.
-- **US-04.3 (P1) — Áudio Sensorial & Persistência Schema v3:**
-  - `T-04.3.1`: `src/lib/forestAudio.ts` (passos por superfície `dirt`/`grass`/`stone`/`water`/`wood`, combate, purificação) + `src/lib/progressRepository.ts` (Schema v3 com migração v1/v2 e recuperação de corrupção). **Estado:** CONCLUÍDA.
-
-## Épico EP-05 — Testes, Vídeos Reais, Empacotamento Distribuível & Homologação (GATE 04)
-
-- **US-05.1 (P0) — Suíte de Testes, Evidências & Vídeo Real (NC-007):**
-  - `T-05.1.1`: `npm run lint` (0 erros), `npm run test:core` (7/7 PASS), `validate-forest-v2-assets.mjs` (PASS), `smoke-local-build.mjs` (PASS), `smoke-offline-package.mjs` (PASS). **Estado:** CONCLUÍDA.
-  - `T-05.1.2`: `scripts/qa-os-tvx-002.py` + `scripts/make-before-after.py` gerando 11 screenshots reais, painel comparativo `comparativo-antes-depois.jpg` e vídeo real `gameplay-floresta-brasil-v2.mp4` (5,0 MB H.264). **Estado:** CONCLUÍDA.
-- **US-05.2 (P1) — Empacotamento Acessível & Self-Contained Windows (NC-009):**
-  - `T-05.2.1`: Gerados e validados `TerraVox-Windows.zip` (`157 MB`, self-contained com Node.js v22.14.0 MIT), `TerraVox-Offline.zip` (`127 MB`) e `TerraVox-Source.zip` (`113 MB`) em `dist-package/` + documentação integral atualizada (`MANUAL-INSTALACAO.md`, `RELATORIO-TECNICO.md`, `RELATORIO-HOMOLOGACAO.md`, `INVENTARIO-ASSETS.md`). **Estado:** CONCLUÍDA TECNICAMENTE (pendente validação física Windows/GPU `BLK-002` e upload de binários >100 MB em `uploads.github.com` `BLK-005`).
-  - **Status GATE 04:** **`AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`**.
+## Épico 5 — Empacotamento, Documentação e Prontidão de Produção (GATE 05)
+- [x] Todos os 20 documentos obrigatórios sincronizados (Seção 31)
+- [x] Empacotamento offline (`TerraVox-Offline.zip`, `TerraVox-Windows.zip` autocontido, `TerraVox-Source.zip`) com `SHA256SUMS.txt` e smoke test offline
+- [ ] **Aguardando Windows Físico (`BLK-002`):** Teste presencial de `INICIAR_TERRAVOX.cmd` em Windows 10/11
+- [ ] **Aguardando PO (`BLK-005`):** Anexar pacotes >100 MB à GitHub Release (ou executar workflow Windows CI `.github/workflows/terravox-offline-preview.yml`) e autorizar promoção após homologação
