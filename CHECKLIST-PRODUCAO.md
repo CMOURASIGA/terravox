@@ -1,5 +1,7 @@
 # CHECKLIST DE PRODUÇÃO — TerraVox V3 (OS-TVX-003 Release Candidate)
 
+> **Precedência documental (03/12/2026):** evidência/registro da implementação V3 em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/CHECKLIST-PRODUCAO.md), não aprovação estética nem método obrigatório. A única direção artística vigente é [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md). Iara e Beija-luz reprovados visualmente; demais personagens e cenários ainda não homologados. A prova única de Iara depende de autorização do PO. As não conformidades técnicas NC-V3-001/002/003 constam do backlog e continuam pendentes.
+
 Lista de verificação pré-publicação com separação rigorosa entre **itens verificados automaticamente** e **itens pendentes de hardware físico / aprovação humana do Product Owner**.
 
 ---
@@ -19,7 +21,7 @@ Lista de verificação pré-publicação com separação rigorosa entre **itens 
 - [x] Remoção integral do botão `"Explorar laboratório 3D"` e da rota `'ARENA_3D'`
 - [x] Todos os 40 territórios (10 níveis) entram diretamente na experiência oficial 3D
 - [x] Painéis comparativos reais gerados (`comparativo-v1-v2-v3.jpg`, `comparativo-referencias-v3.jpg`, `guardian_family_sheet.jpg`, `mosaico-40-territorios.jpg`) e vídeo MP4 H.264 (`gameplay-terravox-v3.mp4`)
-- [ ] **Pendente PO:** Homologação artística presencial do Product Owner (`GATE 01` e `GATE 02`)
+- [ ] Gate 01: reprovação visual de Iara e Beija-luz; avaliação dos demais assets e nova homologação após prova autorizada.
 
 ## 3. Funcionalidade, Conteúdo Offline e Persistência
 
@@ -37,7 +39,7 @@ Lista de verificação pré-publicação com separação rigorosa entre **itens 
 - [x] `npm audit fix` executado: **0 vulnerabilidades críticas, 0 altas** (apenas 2 moderadas transitivas em `qs`/Express 4)
 - [x] Cabeçalhos de segurança HTTP ativos em `server.ts` (`nosniff`, `Referrer-Policy`, `X-Frame-Options`, `x-powered-by` desabilitado)
 - [x] Varredura de segredos em `src/`, `server.ts` e `public/`: **0 ocorrências**
-- [x] Gancho `window.__terravoxV2` bloqueado em produção sem `?qa=1` (verificado em navegador real)
+- [ ] NC-V3-001: remover gancho de QA de produção inclusive com parâmetro de URL.
 - [x] [`PLANO-ROLLBACK.md`](./PLANO-ROLLBACK.md), [`MANUAL-INSTALACAO.md`](./MANUAL-INSTALACAO.md), [`MANUAL-JOGADOR.md`](./MANUAL-JOGADOR.md) e [`RELEASE-NOTES.md`](./RELEASE-NOTES.md) publicados
 - [ ] **Pendente Hardware Real (`BLK-002`):** Medição de FPS em GPU física (integrada e dedicada) nos 3 perfis gráficos
 - [ ] **Pendente Windows Físico (`BLK-002`):** Teste presencial de extração + duplo clique em `INICIAR_TERRAVOX.cmd` do `TerraVox-Windows.zip` em Windows 10/11
