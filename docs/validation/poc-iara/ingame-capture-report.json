@@ -1,0 +1,65 @@
+{
+  "initialState": {
+    "player": {
+      "x": 0,
+      "y": 0.12028426192001929,
+      "z": 14.5,
+      "yaw": 3.141592653589793,
+      "state": "Idle",
+      "grounded": true
+    },
+    "camera": {
+      "yaw": 0,
+      "pitch": 0.28,
+      "distance": 5.4
+    },
+    "combat": {
+      "hp": 100,
+      "maxHp": 100,
+      "energy": 68.36510000000327,
+      "maxEnergy": 100,
+      "waterPulseUnlocked": false,
+      "waterPulseCooldown": 0,
+      "waterPulseMaxCooldown": 3.2,
+      "meleeCooldown": 0,
+      "comboStep": 0,
+      "comboResetTimer": 0,
+      "hurtInvulnTimer": 0,
+      "hitstopTimer": 0,
+      "relicBonusMultiplier": 1
+    },
+    "guardian": {
+      "hp": 240,
+      "maxHp": 240,
+      "phase": 1,
+      "state": "Rest",
+      "active": false,
+      "purified": false,
+      "shieldActive": false,
+      "position": {
+        "x": 0,
+        "y": 0.00154144834036926,
+        "z": -17.5
+      }
+    },
+    "learning": {
+      "discoveredClues": [],
+      "springRestored": false,
+      "completedShrines": [],
+      "discoveredRelics": [],
+      "portalAwakened": false,
+      "adventureCompleted": false
+    },
+    "zone": "Floresta do Brasil · Mata Atlântica"
+  },
+  "renderInfo": {
+    "drawCalls": 201,
+    "triangles": 699638,
+    "geometries": 96,
+    "textures": 123,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}
