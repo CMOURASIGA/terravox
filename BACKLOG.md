@@ -1,22 +1,20 @@
 # BACKLOG — TerraVox (OS-TVX-003 — Versão 3.0 Release Candidate)
 
-Registro completo das entregas executadas na **OS-TVX-003** e dos itens pendentes exclusivamente de validação humana/hardware do Product Owner.
+Registro histórico da implementação V3 e pendências reais após revisão do PO. A direção artística vigente está em ART-BIBLE-TERRAVOX.md.
 
-## Épico 1 — Análise de Referências e Direção Artística V3 (GATE 01)
-- [x] Inspeção individual das 10 imagens de referência anexadas pelo Product Owner (`RELATORIO-GAP-ARTISTICO-V3.md`)
-- [x] Refinamento PBR em Blender 4.0.2 de **Iara V3** (`explorer.glb` — 1 malha, 13 prims, 28 bones, 14 animações)
-- [x] Refinamento PBR em Blender 4.0.2 do **Beija-luz V3** (`spirit.glb` — 1 malha, 7 prims, 10 bones, 6 animações)
-- [x] Escultura da **Família de 6 Arquétipos de Guardiões** (`guardian-{roots,sunstone,wind,coral,frost,astral}.glb` — 1 malha, 4–7 prims, 24 bones, 14 animações cada)
-- [x] Enriquecimento e unificação da **Floresta do Brasil V3** (`environment.glb`: `380 → 14 prims`, com arcos monumentais, raízes e cachoeiras)
-- [x] Produção dos **7 Kits Arquitetônicos 3D de Bioma** (`public/assets/v3/biomes/*.glb`, 3–6 prims cada)
-- [x] Geração dos 15 renders Cycles em estúdio (`docs/validation/os-tvx-003/renders/`), montagem dos 6 Guardiões (`guardian_family_sheet.jpg`) e comparativo Referências×V3 (`comparativo-referencias-v3.jpg`)
-- [ ] **Aguardando PO:** Homologação artística do GATE 01
+## Épico 1 - Direção artística revisada (GATE 01)
+- [x] V3 publicada como evidência histórica, sem aceite visual.
+- [ ] Iara: reprovação visual; uma única prova de conceito com técnica livre, após autorização do PO.
+- [ ] Beija-luz: reprovação visual; aguardar aprovação da prova da Iara.
+- [ ] Guardiões e 40 territórios: avaliação artística pendente; não iniciar produção em lote antes do PO.
+- [ ] Gate 01: nova homologação visual.
 
 ## Épico 2 — Experiência Unificada e Nível 1 Completo (GATE 02)
 - [x] Remoção completa do botão `"Explorar laboratório 3D"` e da rota `'ARENA_3D'` em `MapScreen.tsx` e `App.tsx`
 - [x] Tutorial rápido integrado na primeira entrada da Floresta do Brasil
 - [x] Roteamento direto de todos os 40 territórios para a aventura 3D oficial (`BattleScreen.tsx` → `Arena3DPreview.tsx`)
-- [x] Validação real da jornada orgânica Nível 1 (`brasil` → `mexico` → `egito` → `japao`) desbloqueando Nível 2 (`600 XP`, `170 moedas`) com persistência pós-reload
+- [x] Evidência de progressão Nível 1 para Nível 2 reportada em QA com recursos internos.
+- [ ] NC-V3-002: campanha integral e 40 jornadas com controles naturais, sem teleporte ou estado injetado.
 - [x] Gravação de vídeo real MP4 H.264 (`docs/validation/os-tvx-003/videos/gameplay-terravox-v3.mp4`) e comparativo V1×V2×V3 (`comparativo-v1-v2-v3.jpg`)
 - [ ] **Aguardando PO:** Homologação funcional do GATE 02
 
@@ -34,7 +32,7 @@ Registro completo das entregas executadas na **OS-TVX-003** e dos itens pendente
 - [x] Estabilidade de memória WebGL verificada em 40 trocas consecutivas (`geometries: 87→66`, `textures: 59→44`)
 - [x] Correção definitiva de `/favicon.ico` (`HTTP 200`) e cabeçalhos de segurança HTTP em `server.ts`
 - [x] `npm audit fix` zerando vulnerabilidades críticas e altas (`0 critical`, `0 high`)
-- [x] Proteção do gancho `window.__terravoxV2` (inexistente em produção sem `?qa=1`)
+- [ ] NC-V3-001: isolamento completo do QA no build público, inclusive com parâmetros de URL.
 - [x] Responsividade Mobile (`390×844`) validada com screenshots reais
 - [ ] **Aguardando Hardware Real (`BLK-002`):** Medição de FPS em GPU física nos 3 perfis gráficos
 
