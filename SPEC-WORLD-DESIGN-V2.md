@@ -1,5 +1,9 @@
 # SPEC-WORLD-DESIGN-V2 — Level Design da Floresta do Brasil (Mata Atlântica)
 
+> Registro histórico da V3, preservado em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/SPEC-WORLD-DESIGN-V2.md). Não constitui direção artística vigente. Em caso de conflito, siga exclusivamente [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md) e [AGENTS.md](./AGENTS.md).
+
+O percurso e os objetivos são referências funcionais; a composição e geometria da V2 não são obrigatórias. O padrão atual vale para todos os 40 territórios.
+
 > **Versão:** 2.0 (OS-TVX-002 — Seções 13, 14, 15, 26)
 > **Módulos:** `art/v2/build_forest_v2.py`, `src/game/worldData.ts`, `src/lib/forest-world-v2.json`
 
