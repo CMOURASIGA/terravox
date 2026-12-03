@@ -18,7 +18,7 @@ import {
   getActiveWorldRelics,
   sampleTerrainHeight,
 } from '../game/worldData';
-import { EgyptNileEnvironment, MexicoValleyEnvironment } from './Phase2Environments';
+import { EgyptNileEnvironment, JapanMomijiEnvironment, MexicoValleyEnvironment } from './Phase2Environments';
 
 export const CORE_ASSETS = {
   explorer: '/assets/forest-v2/explorer.glb',
@@ -48,6 +48,11 @@ export const CORE_ASSETS = {
   egyptTemple: '/assets/v3/biomes/egypt_temple.glb',
   egyptPalm: '/assets/v3/biomes/egypt_palm.glb',
   cc0DesertRock: '/assets/v3/biomes/cc0_desert_rock.glb',
+  japanTerrain: '/assets/v3/biomes/japan_terrain.glb',
+  japanPagoda: '/assets/v3/biomes/japan_pagoda.glb',
+  japanMapleCrimson: '/assets/v3/biomes/japan_maple_crimson.glb',
+  japanMapleGold: '/assets/v3/biomes/japan_maple_gold.glb',
+  japanCedar: '/assets/v3/biomes/japan_cedar.glb',
   waterfallTex: '/assets/forest-v2/brazil_waterfall_rgba.png',
   anthurium: '/assets/forest-v2/cc0/anthurium_botany_01.glb',
   calathea: '/assets/forest-v2/cc0/calathea_orbifolia_01.glb',
@@ -1514,6 +1519,9 @@ export function ForestEnvironmentV2({
   }
   if (activeManifest.id === 'egito') {
     return <EgyptNileEnvironment springRestored={springRestored} profile={profile} />;
+  }
+  if (activeManifest.id === 'japao') {
+    return <JapanMomijiEnvironment springRestored={springRestored} profile={profile} />;
   }
 
   return (

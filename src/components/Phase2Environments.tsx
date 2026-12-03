@@ -567,3 +567,145 @@ export function EgyptNileEnvironment({
     </group>
   );
 }
+
+/**
+ * FASE 2 — TERRITORIO 3: ILHAS DO JAPAO (MONTANHAS DE MOMIJI & JARDIM DOS VENTOS — REF 08)
+ */
+export function JapanMomijiEnvironment({
+  springRestored,
+  profile,
+}: {
+  springRestored: boolean;
+  profile: GraphicsProfileConfig;
+}) {
+  const terrainGltf = useGLTF(CORE_ASSETS.japanTerrain);
+  const pagodaGltf = useGLTF(CORE_ASSETS.japanPagoda);
+
+  const terrainScene = useMemo(() => {
+    const c = terrainGltf.scene.clone(true);
+    configureSceneForProfile(c, profile, false, true);
+    return c;
+  }, [terrainGltf.scene, profile]);
+
+  const pagodaScene = useMemo(() => {
+    const c = pagodaGltf.scene.clone(true);
+    configureSceneForProfile(c, profile, true, true);
+    return c;
+  }, [pagodaGltf.scene, profile]);
+
+  const placements = useMemo(() => {
+    // Fiery Ref 08 Crimson-Scarlet Japanese Momiji Maples ablaze across terraces & framing the Torii Avenue!
+    const crimsonMaples: MultiMeshPlacement[] = [
+      { pos: [-8.6, sampleTerrainHeight(-8.6, 13.8) - 0.12, 13.8], rot: 0.4, scale: 1.15 },
+      { pos: [8.8, sampleTerrainHeight(8.8, 13.4) - 0.12, 13.4], rot: 2.1, scale: 1.12 },
+      { pos: [-11.4, sampleTerrainHeight(-11.4, 5.4) - 0.12, 5.4], rot: 1.2, scale: 1.25 },
+      { pos: [14.8, sampleTerrainHeight(14.8, 6.2) - 0.12, 6.2], rot: 3.6, scale: 1.22 },
+      { pos: [-9.8, sampleTerrainHeight(-9.8, -1.6) - 0.12, -1.6], rot: 2.8, scale: 1.18 },
+      { pos: [10.4, sampleTerrainHeight(10.4, -1.2) - 0.12, -1.2], rot: 4.5, scale: 1.16 },
+      { pos: [-12.6, sampleTerrainHeight(-12.6, -13.2) - 0.12, -13.2], rot: 0.9, scale: 1.32 },
+      { pos: [12.8, sampleTerrainHeight(12.8, -13.6) - 0.12, -13.6], rot: 3.1, scale: 1.30 },
+      { pos: [-13.8, sampleTerrainHeight(-13.8, -25.4) - 0.12, -25.4], rot: 5.0, scale: 1.36 },
+      { pos: [14.0, sampleTerrainHeight(14.0, -25.8) - 0.12, -25.8], rot: 1.8, scale: 1.36 },
+      { pos: [-21.0, sampleTerrainHeight(-21.0, -16.5) - 0.15, -16.5], rot: 2.4, scale: 1.48 },
+      { pos: [21.5, sampleTerrainHeight(21.5, -17.0) - 0.15, -17.0], rot: 4.1, scale: 1.46 },
+    ];
+
+    // Warm Burnt-Amber & Autumn Gold Momiji Maples harmonizing with crimson slopes (Ref 08!)
+    const goldMaples: MultiMeshPlacement[] = [
+      { pos: [-14.2, sampleTerrainHeight(-14.2, 11.2) - 0.12, 11.2], rot: 1.4, scale: 1.24 },
+      { pos: [15.4, sampleTerrainHeight(15.4, 11.8) - 0.12, 11.8], rot: 3.9, scale: 1.20 },
+      { pos: [14.6, sampleTerrainHeight(14.6, 1.4) - 0.12, 1.4], rot: 0.7, scale: 1.18 },
+      { pos: [-15.8, sampleTerrainHeight(-15.8, 1.6) - 0.12, 1.6], rot: 2.6, scale: 1.28 },
+      { pos: [-19.4, sampleTerrainHeight(-19.4, -10.8) - 0.15, -10.8], rot: 4.8, scale: 1.38 },
+      { pos: [19.8, sampleTerrainHeight(19.8, -11.2) - 0.15, -11.2], rot: 1.1, scale: 1.36 },
+      { pos: [-11.5, sampleTerrainHeight(-11.5, -31.0) - 0.15, -31.0], rot: 3.3, scale: 1.42 },
+      { pos: [11.8, sampleTerrainHeight(11.8, -31.4) - 0.15, -31.4], rot: 5.4, scale: 1.42 },
+    ];
+
+    // Tall Misty Japanese Mountain Sugi Cedars anchoring outer mountain rims behind fiery Momiji!
+    const sugiCedars: MultiMeshPlacement[] = [
+      { pos: [-22.5, sampleTerrainHeight(-22.5, 4.0) - 0.2, 4.0], rot: 0.5, scale: 1.28 },
+      { pos: [23.0, sampleTerrainHeight(23.0, 3.5) - 0.2, 3.5], rot: 2.1, scale: 1.25 },
+      { pos: [-24.5, sampleTerrainHeight(-24.5, -22.0) - 0.2, -22.0], rot: 1.2, scale: 1.42 },
+      { pos: [24.8, sampleTerrainHeight(24.8, -22.5) - 0.2, -22.5], rot: 3.7, scale: 1.40 },
+      { pos: [-18.0, sampleTerrainHeight(-18.0, -34.5) - 0.2, -34.5], rot: 2.8, scale: 1.50 },
+      { pos: [18.4, sampleTerrainHeight(18.4, -34.8) - 0.2, -34.8], rot: 4.9, scale: 1.48 },
+      { pos: [-9.2, sampleTerrainHeight(-9.2, -39.5) - 0.2, -39.5], rot: 0.8, scale: 1.36 },
+      { pos: [9.6, sampleTerrainHeight(9.6, -39.5) - 0.2, -39.5], rot: 3.4, scale: 1.36 },
+    ];
+
+    // Mossy Zen Garden Boulders framing pond & shrines
+    const mossRocks: MultiMeshPlacement[] = [
+      { pos: [7.6, sampleTerrainHeight(7.6, 5.2) - 0.15, 5.2], rot: 0.4, scale: [1.1, 0.82, 1.0] },
+      { pos: [13.2, sampleTerrainHeight(13.2, 5.4) - 0.15, 5.4], rot: 2.0, scale: [1.2, 0.88, 1.1] },
+      { pos: [12.4, sampleTerrainHeight(12.4, 2.0) - 0.15, 2.0], rot: 3.7, scale: [1.05, 0.76, 1.0] },
+      { pos: [-8.4, sampleTerrainHeight(-8.4, 9.6) - 0.15, 9.6], rot: 1.5, scale: [1.25, 0.90, 1.15] },
+      { pos: [-11.8, sampleTerrainHeight(-11.8, -16.8) - 0.18, -16.8], rot: 4.3, scale: [1.35, 1.0, 1.25] },
+      { pos: [12.2, sampleTerrainHeight(12.2, -17.2) - 0.18, -17.2], rot: 2.6, scale: [1.35, 1.0, 1.25] },
+    ];
+
+    const ferns: Array<{ pos: [number, number, number]; rot: number; scale: number }> = [
+      { pos: [8.0, sampleTerrainHeight(8.0, 6.2), 6.2], rot: 0.6, scale: 1.5 },
+      { pos: [12.8, sampleTerrainHeight(12.8, 3.6), 3.6], rot: 2.2, scale: 1.55 },
+      { pos: [-5.8, sampleTerrainHeight(-5.8, 10.2), 10.2], rot: 1.3, scale: 1.6 },
+      { pos: [6.2, sampleTerrainHeight(6.2, -3.5), -3.5], rot: 3.4, scale: 1.6 },
+      { pos: [-7.2, sampleTerrainHeight(-7.2, -11.4), -11.4], rot: 0.9, scale: 1.7 },
+      { pos: [7.6, sampleTerrainHeight(7.6, -11.6), -11.6], rot: 2.8, scale: 1.7 },
+    ];
+
+    const keep = profile.vegetationDensity;
+    return {
+      crimsonMaples: crimsonMaples.slice(0, Math.max(8, Math.round(crimsonMaples.length * keep))),
+      goldMaples: goldMaples.slice(0, Math.max(5, Math.round(goldMaples.length * keep))),
+      sugiCedars: sugiCedars.slice(0, Math.max(5, Math.round(sugiCedars.length * keep))),
+      mossRocks: mossRocks.slice(0, Math.max(4, Math.round(mossRocks.length * keep))),
+      ferns: ferns.slice(0, Math.max(4, Math.round(ferns.length * keep))),
+    };
+  }, [profile.vegetationDensity]);
+
+  return (
+    <group name="JapanMomiji_Phase2_V5">
+      {/* Ref 08: Manha de outono nevoenta em perola-rosa + Montanhas de Momiji em camadas */}
+      <AtmosphericSkyDome
+        zenith="#7c8ea8"
+        mid="#d8c0b8"
+        horizon="#f6dcd0"
+        sunGlow="#fff0d8"
+        sunDir={[0.32, 0.24, -0.91]}
+        sunDiscSize={0.010}
+      />
+      <LayeredMountainHorizon
+        nearBase="#4e302c"
+        nearPeak="#9c4836"
+        farBase="#6d788a"
+        farPeak="#cbd4dc"
+        sunTint="#f6d8c4"
+        nearMaxH={26}
+        farMaxH={44}
+        seed={5.5}
+      />
+
+      {/* Terreno fotogrametrico CC0 1:1 + Pagode 4 andares, Pavilhoes de Encosta, Torii, Lanternas e Ponte Zen */}
+      <primitive object={terrainScene} />
+      <primitive object={pagodaScene} />
+
+      {/* Fonte do Jardim Zen (GLSL espelhado sereno) */}
+      <CrystalWaterPool
+        position={[10.5, sampleTerrainHeight(10.5, 4.5) + 0.16, 4.5]}
+        size={[7.4, 7.2]}
+        deepColor="#123842"
+        shallowColor="#48a8a8"
+        skyColor="#f6ded4"
+        restored={springRestored}
+        profile={profile}
+      />
+
+      {/* Floresta de Outono Momiji (Bordos Carmim + Bordos Ouro + Cedros Sugi + Pedras Musgosas Zen) */}
+      <InstancedMultiMeshSpecies url={CORE_ASSETS.japanMapleCrimson} placements={placements.crimsonMaples} profile={profile} castShadow doubleSideFoliage />
+      <InstancedMultiMeshSpecies url={CORE_ASSETS.japanMapleGold} placements={placements.goldMaples} profile={profile} castShadow doubleSideFoliage />
+      <InstancedMultiMeshSpecies url={CORE_ASSETS.japanCedar} placements={placements.sugiCedars} profile={profile} castShadow={false} />
+      <InstancedMultiMeshSpecies url={CORE_ASSETS.cc0MossRock} placements={placements.mossRocks} profile={profile} castShadow={false} />
+      <InstancedBotanicalSpecies url={CORE_ASSETS.fern} placements={placements.ferns} profile={profile} />
+    </group>
+  );
+}

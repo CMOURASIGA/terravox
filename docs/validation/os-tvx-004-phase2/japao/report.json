@@ -1,0 +1,22 @@
+{
+  "territory": "japao",
+  "renderInfoClearing": {
+    "drawCalls": 238,
+    "triangles": 424393,
+    "geometries": 120,
+    "textures": 150,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 178,
+    "triangles": 398659,
+    "geometries": 121,
+    "textures": 150,
+    "shadowsEnabled": true
+  },
+  "videoBytes": 2649986,
+  "videoDurationSec": 78.84,
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}
