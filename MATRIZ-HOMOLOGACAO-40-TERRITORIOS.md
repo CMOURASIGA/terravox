@@ -1,5 +1,7 @@
 # MATRIZ DE HOMOLOGAÇÃO DOS 40 TERRITÓRIOS — TerraVox V3 (OS-TVX-003)
 
+> **Precedência documental (03/12/2026):** evidência/registro da implementação V3 em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/MATRIZ-HOMOLOGACAO-40-TERRITORIOS.md), não aprovação estética nem método obrigatório. A única direção artística vigente é [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md). Iara e Beija-luz reprovados visualmente; demais personagens e cenários ainda não homologados. A prova única de Iara depende de autorização do PO. As não conformidades técnicas NC-V3-001/002/003 constam do backlog e continuam pendentes.
+
 Registro objetivo dos **40 territórios canônicos (10 níveis)** validados em execução real no navegador via Playwright contra o servidor de produção (`node dist/server.cjs`, 100% offline, **0 erros de console, 0 erros de página e 0 erros HTTP**).
 
 - **Mosaico visual dos 40 territórios:** [`docs/validation/os-tvx-003/mosaico-40-territorios.jpg`](./docs/validation/os-tvx-003/mosaico-40-territorios.jpg)
