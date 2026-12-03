@@ -583,6 +583,25 @@ function BiomeArchitectureKit({
     const cloned = gltf.scene.clone(true);
     const shouldTint = kitId === 'classical_monument' || kitId === 'alpine_peak';
     configureSceneForProfile(cloned, profile, true, true, shouldTint ? manifest.trailColor : undefined);
+    if (kitId === 'mexico_pyramid' || kitId === 'egypt_temple') {
+      const warmTint = new THREE.Color(kitId === 'mexico_pyramid' ? '#e5b884' : '#f2c886');
+      cloned.traverse((node) => {
+        if (!(node as THREE.Mesh).isMesh) return;
+        const mesh = node as THREE.Mesh;
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        mats.forEach((m) => {
+          const std = m as THREE.MeshStandardMaterial;
+          if (std && std.color && (!std.emissiveIntensity || std.emissiveIntensity < 0.3)) {
+            std.color.lerp(warmTint, 0.55);
+            std.color.multiplyScalar(1.45);
+            if (std.emissive) {
+              std.emissive.set(kitId === 'mexico_pyramid' ? '#5c3c1e' : '#6e471c');
+              std.emissiveIntensity = 0.24;
+            }
+          }
+        });
+      });
+    }
     return cloned;
   }, [gltf.scene, profile, kitId, manifest.trailColor]);
 

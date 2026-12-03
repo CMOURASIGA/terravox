@@ -5,6 +5,13 @@ import { buildApp } from './app';
 
 async function startServer() {
   const app = await buildApp();
+  app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'same-origin');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    next();
+  });
   const PORT = Number(process.env.PORT) || 3000;
 
   // Serve favicon cleanly so browsers never emit a 404 console error (OS-TVX-003 Secao 21)

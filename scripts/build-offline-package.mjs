@@ -1,12 +1,14 @@
 /**
- * Builds the 3 official OS-TVX-002 distribution archives:
+ * Builds the 3 official OS-TVX-003 distribution archives + SHA-256 integrity manifest:
  *  1. dist-package/TerraVox-Offline.zip (cross-platform offline bundle)
  *  2. dist-package/TerraVox-Windows.zip (self-contained Windows x64 bundle with embedded official Node.js v22 LTS MIT runtime - ZERO manual Node installation!)
  *  3. dist-package/TerraVox-Source.zip (clean git archive of the source branch)
+ *  4. dist-package/SHA256SUMS.txt (SHA-256 verification hashes for all 3 ZIPs)
  */
 import { execSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { basename, resolve } from 'node:path';
 
 const root = process.cwd();
 const outDir = resolve(root, 'offline-preview');
@@ -15,6 +17,7 @@ const zipDir = resolve(root, 'dist-package');
 const offlineZip = resolve(zipDir, 'TerraVox-Offline.zip');
 const winZip = resolve(zipDir, 'TerraVox-Windows.zip');
 const sourceZip = resolve(zipDir, 'TerraVox-Source.zip');
+const sumsFile = resolve(zipDir, 'SHA256SUMS.txt');
 const nodeCacheZip = resolve(zipDir, 'node-v22.14.0-win-x64.zip');
 const NODE_WIN_URL = 'https://nodejs.org/dist/v22.14.0/node-v22.14.0-win-x64.zip';
 
@@ -30,18 +33,20 @@ mkdirSync(zipDir, { recursive: true });
 cpSync(resolve(root, 'dist'), resolve(outDir, 'dist'), { recursive: true });
 cpSync(resolve(root, 'package.json'), resolve(outDir, 'package.json'));
 cpSync(resolve(root, 'package-lock.json'), resolve(outDir, 'package-lock.json'));
-if (existsSync(resolve(root, 'MANUAL-INSTALACAO.md'))) {
-  cpSync(resolve(root, 'MANUAL-INSTALACAO.md'), resolve(outDir, 'MANUAL-INSTALACAO.md'));
+for (const docName of ['MANUAL-INSTALACAO.md', 'MANUAL-JOGADOR.md', 'RELEASE-NOTES.md']) {
+  if (existsSync(resolve(root, docName))) {
+    cpSync(resolve(root, docName), resolve(outDir, docName));
+  }
 }
 
-let branch = 'work/antigravity-terravox-art-gameplay-v2';
+let branch = 'work/antigravity-terravox-production-v3';
 let commit = 'unknown';
 try {
   branch = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf8' }).trim();
   commit = execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim();
 } catch {}
 
-const versionText = `TerraVox - Floresta do Brasil 3D V2 (OS-TVX-002)\nBranch: ${branch}\nCommit: ${commit}\nBuild UTC: ${new Date().toISOString()}\n`;
+const versionText = `TerraVox V3 - Aventura 3D (10 Niveis / 40 Territorios) — OS-TVX-003\nBranch: ${branch}\nCommit: ${commit}\nBuild UTC: ${new Date().toISOString()}\n`;
 writeFileSync(resolve(outDir, 'VERSAO.txt'), versionText, 'utf8');
 
 const winCmd = `@echo off
@@ -66,7 +71,7 @@ if not exist "node_modules\\express" (
 )
 echo.
 echo ============================================================
-echo   TerraVox V2 - Floresta do Brasil 3D (100%% Offline)
+echo   TerraVox V3 - 10 Niveis / 40 Territorios 3D (100%% Offline)
 echo ============================================================
 echo   URL: http://localhost:3000
 echo   Runtime: %NODE_BIN%
@@ -88,14 +93,14 @@ if ! command -v node >/dev/null 2>&1; then
   echo "Node.js nao encontrado. Instale Node.js 22 ou superior."
   exit 1
 fi
-echo "TerraVox V2 - Floresta do Brasil 3D (Modo Offline): http://localhost:3000"
+echo "TerraVox V3 - 10 Niveis / 40 Territorios 3D (Modo Offline): http://localhost:3000"
 cat VERSAO.txt
 NODE_ENV=production exec node dist/server.cjs
 `;
 writeFileSync(resolve(outDir, 'INICIAR_TERRAVOX.sh'), unixSh, 'utf8');
 chmodSync(resolve(outDir, 'INICIAR_TERRAVOX.sh'), 0o755);
 
-const readmeTxt = `TerraVox V2 - Floresta do Brasil 3D (OS-TVX-002)
+const readmeTxt = `TerraVox V3 - 10 Niveis / 40 Territorios 3D (OS-TVX-003)
 
 Funcionamento 100% OFFLINE (nenhuma conexao com internet necessaria).
 
@@ -108,7 +113,7 @@ LINUX / MACOS (TerraVox-Offline.zip - requer Node.js 22+):
 1. Extraia o ZIP e execute ./INICIAR_TERRAVOX.sh.
 2. Abra http://localhost:3000 no navegador.
 
-Consulte MANUAL-INSTALACAO.md para controles completos (Camera 360, Salto, Esquiva, Combate Real, Pulso das Aguas e 3 Perfis Graficos).
+Consulte MANUAL-INSTALACAO.md e MANUAL-JOGADOR.md para controles completos (Camera 360, Salto, Esquiva, Combate Real, Fisica Especial e 3 Perfis Graficos).
 `;
 writeFileSync(resolve(outDir, 'README.txt'), readmeTxt, 'utf8');
 
@@ -136,11 +141,31 @@ console.log('3/3 Creating TerraVox-Source.zip...');
 rmSync(sourceZip, { force: true });
 execSync(`git archive --format=zip --output="${sourceZip}" HEAD`, { cwd: root, stdio: 'inherit' });
 
+function sha256File(filePath) {
+  const hash = createHash('sha256');
+  hash.update(readFileSync(filePath));
+  return hash.digest('hex');
+}
+
+const packageDetails = [offlineZip, winZip, sourceZip].map((fp) => ({
+  file: basename(fp),
+  path: fp,
+  bytes: statSync(fp).size,
+  sha256: sha256File(fp),
+}));
+
+const sumsContent =
+  packageDetails.map((p) => `${p.sha256}  ${p.file}`).join('\n') + '\n';
+writeFileSync(sumsFile, sumsContent, 'utf8');
+
 console.log(
   JSON.stringify(
     {
       ok: true,
-      packages: [offlineZip, winZip, sourceZip],
+      branch,
+      commit,
+      checksumsFile: sumsFile,
+      packages: packageDetails,
     },
     null,
     2

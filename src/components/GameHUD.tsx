@@ -438,7 +438,9 @@ export function GameHUD({
             role="dialog" aria-modal="true" aria-label="Jogo pausado"
             className="w-full max-w-md rounded-3xl border border-emerald-200/30 bg-[#0b1918] p-6 text-white shadow-2xl"
           >
-            <p className="text-[11px] font-black tracking-[0.22em] text-emerald-300">TERRAVOX · FLORESTA DO BRASIL</p>
+            <p className="text-[11px] font-black tracking-[0.22em] text-emerald-300">
+              TERRAVOX · {(snapshot.zoneName || 'AVENTURA 3D').toUpperCase()}
+            </p>
             <h2 className="mt-1 text-2xl font-black">Jogo Pausado</h2>
 
             {/* Seletor dos 3 Perfis Graficos (NC-006 / Secao 25) */}
