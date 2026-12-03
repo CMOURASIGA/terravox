@@ -1,34 +1,47 @@
-# CHECKPOINT — TerraVox V3 (OS-TVX-003 Release Candidate)
+# CHECKPOINT — TerraVox (OS-TVX-004 — Fase 2 Autorizada)
 
-> Registro histórico da V3, preservado em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/CHECKPOINT.md). Não constitui direção artística vigente. Em caso de conflito, siga exclusivamente [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md) e [AGENTS.md](./AGENTS.md).
+> Registro histórico da V3 preservado em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/CHECKPOINT.md). Em caso de conflito estético, prevalecem exclusivamente [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md), as 10 referências originais do PO e [AGENTS.md](./AGENTS.md).
 
-**Novo checkpoint (03/12/2026 — OS-TVX-004 Intervenção Fase 1B na branch `work/terravox-art-direction-reset`):**
-- **Fase 0 (`71903d2` / Actions `#47108409327`):** **Aprovada pelo PO.**
-- **Iara PoC v2 (`5f22557`) e Beija-luz (`52a9a87`):** **Preservados integralmente sem alterações** (ambos aprovados como base artística com ressalvas de polimento futuro).
-- **OS-TVX-004 Intervenção Fase 1B (Concluída — Aguardando Avaliação PO):**
-  - **Guardião das Raízes v5 (`public/assets/forest-v2/guardian.glb` + `public/assets/v3/guardians/guardian-roots.glb`, `2,73 MB`, `41.458 tris`, `53 ossos`, `14 clipes`):** Reconstrução anatômica orgânica contínua sobre base escultórica MPFB2 CC0-1.0 (eliminação total do aspecto de boneco articulado), rosto ancestral entalhado com olhos High-Poly CC0 âmbar sob pálpebras esculpidas, casca/musgo PBR alinhados às UVs, raízes vivas em spline Catmull-Rom envolvendo o Coração Esmeralda e a Gema Âmbar, musgo esmeralda aveludado nos ombros e galhada monumental de cervo-árvore.
-  - **Floresta do Brasil v5 (`public/assets/forest-v2/environment.glb`, `2,35 MB` + 8 modelos naturais fotogramétricos Poly Haven CC0-1.0 otimizados `8,9 MB` em `public/assets/forest-v2/nature/cc0_*.glb`):** Eliminação total das falésias de tijolo, pedras ovais brancas e aspecto de arena fechada; terreno 100% fotogramétrico CC0 (`aerial_grass_rock` + `brown_mud_leaves_01` + `cliff_side` + `moss_01`), falésias rochosas naturais (`cc0_cliff_01/02`), árvores tropicais e jacarandás fotogramétricos (`cc0_island_tree`, `cc0_jacaranda_tree`, `cc0_pachira`), arbustos (`cc0_shrub`), tufos de grama (`cc0_grass_tuft`), blocos musgosos (`cc0_moss_rock`), cordilheiras distantes em camadas atmosféricas, lagoa/riacho com shader GLSL animado e 4 cachoeiras 3D curvas com neblina.
-- **Evidências publicadas:** `docs/validation/os-tvx-004-phase1b/` (`01-comparativo-guardiao-ref02.jpg`, `02-comparativo-floresta-refs04-05.jpg`, capturas integradas `03..06b`, vídeo real H.264 MP4 `07-video-exploracao-e-combate.mp4` + `07-video-strip.jpg` + `phase1b-report.json`).
-- **Regressão zero:** `validate:assets` PASS, `lint` PASS, `test:core` (9/9) PASS, `build` PASS, `smoke-local-build` PASS, WebGL2 offline (`182–241` draw calls, `shadowsEnabled: true`, `0` erros console/página/HTTP) e novo pacote Windows autocontido publicado no GitHub Actions (`windows-latest`).
+## Estado Atual Consolidado (03/12/2026)
 
-- **Data / Ciclo:** OS-TVX-004 — Intervenção Fase 1B concluída (sobre V3.0 RC1 `4c58da7`, Iara PoC v2 `5f22557`, Fase 0 `71903d2` e Beija-luz `52a9a87`)
 - **Branch ativa:** `work/terravox-art-direction-reset`
-- **Entregas anteriores preservadas:**
-  - `main`: inalterada (`a87b0a2`)
-  - `develop`: inalterada (`348568e`)
-  - `work/antigravity-terravox-game`: preservada em `3abf58d`
-  - `work/antigravity-terravox-art-gameplay-v2`: preservada em `b642f36`
-  - `work/antigravity-terravox-production-v3`: preservada em `4c58da7`
+- **Commit de referência da Fase 1B concluída:** `a8eda5a`
+- **Pacote Windows autocontido Fase 1B:** GitHub Actions Run `#47122205347` (`windows-latest`, `TerraVox-Windows-Autocontido` 176 MB + `TerraVox-Offline-e-Source` 394 MB, 32 GLBs validados com `runtime/node.exe` embarcado)
+- **Ciclo vigente:** **Fase 2 — Lote 1 Autorizado pelo PO (México, Egito e Japão)**, com execução **estritamente sequencial** (México → Egito → Japão) e validação técnica/artística interna entre cada território.
+- **Status global de produção:** **NO-GO para produção** até homologação formal do PO nos Gates 01–05 e encerramento verificável das não conformidades técnicas (`NC-V3-001` a `NC-V3-004` e `BLK-002`).
 
-## Marcos Concluídos nesta Sessão
+## Marcos Concluídos e Preservados
 
-1. **Fase 0 — Governança e Gap Artístico (`496f3b0`):** Análise das 10 imagens de referência anexadas e criação da fundação documental dos 40 territórios.
-2. **Fase 1 V3 (`c8e6118`), Fase 2 V3 (`1c0ae3f`), Fase 3–4 V3 (`4c58da7`):** Motor unificado dos 40 territórios, 4 físicas, Schema v4, remoção do Lab 3D e 20 documentos sincronizados.
-3. **Reset Artístico — Iara PoC v1 (`e10cc4a`) e PoC v2 (`5f22557`):** Base artística da Iara aprovada pelo PO.
-4. **OS-TVX-004 Fase 0 (`71903d2` / Actions `#47108409327`):** Empacotamento Windows autocontido aprovado pelo PO.
-5. **OS-TVX-004 Fase 1 (`52a9a87`):** Beija-luz aprovado pelo PO como base artística.
-6. **OS-TVX-004 Fase 1B (`work/terravox-art-direction-reset`):** Reconstrução orgânica do Guardião das Raízes v5 e fotogramétrica da Floresta do Brasil v5 + evidências comparativas, vídeo H.264 MP4 e novo pacote Windows autocontido.
+1. **V3 RC1 (`4c58da7`):** Motor unificado dos 40 territórios (10 níveis), 4 modos físicos, Schema v4, remoção do Lab 3D e operação 100% offline.
+2. **Iara PoC v2 (`5f22557`):** Aprovada pelo PO como base artística (com ressalvas de polimento futuro) — preservada integralmente.
+3. **OS-TVX-004 Fase 0 (`71903d2` / Actions `#47108409327`):** Empacotamento Windows autocontido aprovado pelo PO.
+4. **OS-TVX-004 Fase 1 (`52a9a87`):** Beija-luz (`spirit.glb`, `18.606 tris`, 6 clipes) aprovado pelo PO como base artística — preservado integralmente.
+5. **OS-TVX-004 Fase 1B (`a8eda5a` / Actions `#47122205347`):** Concluída com reconstrução orgânica do **Guardião das Raízes v5** (`guardian.glb`, `41.458 tris`, `53 ossos`, `14 clipes`) e reconstrução fotogramétrica da **Floresta do Brasil v5** (`environment.glb` + 8 modelos naturais Poly Haven CC0-1.0 `8,9 MB`, cordilheiras distantes, lagoa GLSL e 4 cachoeiras 3D curvas), validada com evidências em `docs/validation/os-tvx-004-phase1b/` e pacote Windows autocontido.
 
-## Próximo passo vigente
+## Critérios de Aceite da Fase 2 — Lote 1 (México, Egito e Japão)
 
-**PARADA OBRIGATÓRIA — Aguardar avaliação e aprovação expressa do Product Owner sobre o Guardião das Raízes v5, a Floresta do Brasil v5 (`docs/validation/os-tvx-004-phase1b/`) e o novo pacote Windows autocontido.** Não expandir para os demais Guardiões e os outros 39 territórios (Fase 2) nem iniciar a Fase 3 antes de nova autorização. Não promover para produção.
+1. **Identidade cultural e visual única por território (proibida reutilização por mera troca de cor/textura):**
+   - **México (`mexico` — Ref 06):** Vale mesoamericano ensolarado com pirâmide escalonada maia/asteca, templos de terracota/pedra/jade, calçadas cerimoniais, penhascos/vegetação tropical CC0, céu/montanhas distantes e **Guardião do Sol** (`guardian-sunstone.glb`) esculpido exclusivo (53 ossos, 14 clipes).
+   - **Egito (`egito` — Ref 07):** Dunas douradas ao pôr-do-sol, colunata monumental de Karnak com relevos hieroglíficos, monumento colossal do Faraó/Esfinge, oásis do Nilo com água GLSL, palmeiras/rochas desérticas CC0 e **Esfinge Guardiã** (`guardian-sphinx.glb`) esculpida exclusiva (sem reaproveitar o modelo do México; 53 ossos, 14 clipes).
+   - **Japão (`japao` — Ref 08):** Montanhas de Momiji envoltas em névoa com bosques de bordos outonais carmesim/âmbar, pagodes/templos tradicionais de telhados curvos, portais Torii, lanternas Tōrō, riacho/lago zen GLSL, pétalas/folhas ao vento e **Guardião dos Ventos** (`guardian-wind.glb`) esculpido exclusivo (53 ossos, 14 clipes).
+2. **Coerência artística e integração real:** Compatibilidade visual com a Iara PoC v2, Beija-luz e padrão da Floresta do Brasil v5; integração integral com terreno (`sampleTerrainHeight`), colisões, pistas, 3 santuários offline, 5 relíquias, portal, foco e combate em tempo real.
+3. **Qualidade técnica e desempenho local:** `validate:assets`, `lint`, `test:core` (9/9), `build`, `smoke-local-build` e captura WebGL2 (`Equilibrado`, PBR + sombras reais) com `0` erros de console, página ou HTTP; orçamento de triângulos e draw calls controlado para execução local.
+4. **Licenciamento comercial gratuito:** 100% de recursos autorais originais e/ou CC0-1.0 gratuitos, documentados em inventário por território, sem serviços pagos.
+5. **Evidências obrigatórias por território (`docs/validation/os-tvx-004-phase2/{mexico,egito,japao}/`):** Capturas reais do cenário, capturas do guardião/personagens, vídeo curto H.264 MP4 (exploração, movimentação e combate), comparativo V3 × Fase 2 (com referência original), inventário de assets/licenças, relatório técnico/funcional e registro de limitações.
+6. **Entrega consolidada e parada obrigatória:** Testes de regressão, documentação sincronizada, push no GitHub, novo pacote Windows autocontido via GitHub Actions (`windows-latest`) informando o commit exato, relatório consolidado de homologação e parada formal aguardando decisão do PO.
+
+## Pendências Técnicas Mantidas Abertas (Não Encerradas na Fase 2 salvo Bloqueio Direto)
+
+- `NC-V3-001`: Isolamento completo dos ganchos internos de QA em produção (inclusive via query string).
+- `NC-V3-002`: Validação integral da campanha sem injeção de estado ou teleporte.
+- `NC-V3-003`: Definição/execução da distribuição definitiva de produção.
+- `NC-V3-004`: Comprovação funcional da corrida (`Shift` → `Run`) em vídeo e telemetria.
+- `BLK-002`: Validação de desempenho (FPS real) e teste presencial em GPU física / Windows real.
+
+## Entregas Anteriores Protegidas (Intocadas)
+
+- `main`: `a87b0a2`
+- `develop`: `348568e`
+- `work/antigravity-terravox-game`: `3abf58d`
+- `work/antigravity-terravox-art-gameplay-v2`: `b642f36`
+- `work/antigravity-terravox-production-v3`: `4c58da7`
