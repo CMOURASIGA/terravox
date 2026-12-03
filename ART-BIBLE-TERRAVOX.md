@@ -1,57 +1,25 @@
-# ART-BIBLE-TERRAVOX.md — Direção Artística Oficial V3 (OS-TVX-003)
+# TerraVox | Direção artística vigente - revisão de 03/12/2026
 
-## 1. Visão Artística e Referências Oficiais
+**Precedência:** este documento substitui todas as instruções visuais anteriores, inclusive V1, V2, V3, scripts de geração, inventários, relatórios e exemplos de geometria. A V3 original (4c58da7) é base funcional, não referência estética. Gate 01 reprovado para os dois personagens avaliados; demais assets não aprovados. 
 
-A direção artística do **TerraVox V3** alia a referência de qualidade estilizada e cinematográfica de *Kena: Bridge of Spirits* à identidade brasileira e intercultural do TerraVox, ancorada nas **10 imagens de referência fornecidas pelo Product Owner** (analisadas integralmente em [`RELATORIO-GAP-ARTISTICO-V3.md`](./RELATORIO-GAP-ARTISTICO-V3.md)):
+## Resultado esperado
+Aventura 3D estilizada de fantasia, com identidade original do TerraVox, acabamento orgânico e cinematográfico comparável em intenção artística a Kena: Bridge of Spirits. Não copiar personagens, cenas, marcas ou assets proprietários. As dez imagens originais fornecidas pelo PO são o alvo visual, não renders da V1/V2/V3. Não transformar as referências em receitas de primitivas, contagem de triângulos ou números fixos de ossos. Se não tiver acesso às imagens originais, informe e pare a etapa artística em vez de inventar.
 
-- **Estilo:** Estilizado pictórico de alta fidelidade com proporções heroicas naturais, superfícies PBR (`MeshStandardMaterial` com albedo, roughness e normal maps fotogramétricos CC0), iluminação solar expressiva, leitura limpa de silhueta em câmera de terceira pessoa e elementos bioluminescentes que guiam o olhar do jogador.
-- **Princípio de Coesão Global:** Todos os **40 territórios (10 níveis)** compartilham o mesmo padrão de acabamento PBR, contraste atmosférico, escala de câmera e legibilidade de combate estabelecidos na **Floresta do Brasil**, variando paleta de cores, arquitetura 3D, vegetação, iluminação, partículas e arquétipo do Guardião conforme a identidade cultural e ambiental de cada destino.
+- Iara: aventureira jovem original, proporções naturais estilizadas, expressão viva, rosto coerente em frente/perfil/3/4, olhos integrados às pálpebras, nariz e boca com volume, cabelo castanho fluido, roupa verde-esmeralda e creme com caimento, detalhes de tecido/couro e cajado orgânico. Sem rosto facetado, cabelo em blocos, boca meramente pintada ou aparência plástica.
+- Beija-luz: beija-flor espiritual original, delicado, silhueta reconhecível, anatomia coesa, plumagem em camadas orgânicas, asas e cauda curvas e naturais, dourado/esmeralda/turquesa com luminosidade controlada. Sem asas em lâminas rígidas, corpo de brinquedo ou cauda angular.
+- Guardiões: silhuetas e anatomia próprias, materiais naturais coerentes com o habitat, expressividade, presença monumental e ataques legíveis. Identidades distintas; não apenas recolorir o mesmo modelo.
+- Paisagens: todos os 40 territórios dos dez níveis, não apenas Brasil. Composição com profundidade, relevo natural, vegetação/arquitetura culturalmente coerente, água e luz quando pertinentes, pontos de interesse e percurso explorável. Ambientes marinhos, espaciais, glaciais, históricos e urbanos devem ter identidade própria. Não replicar uma floresta ou kit com mudança de cor. Manter narrativa, IDs e aprendizagem do catálogo.
+- Evitar estética voxel, blocos, protótipos geométricos, excesso de plástico e detalhes que só funcionam em uma imagem estática. Estilização não implica realismo fotográfico nem render AAA obrigatório.
 
-## 2. Protagonista — Iara V3 (`public/assets/forest-v2/explorer.glb`)
+## Liberdade de execução
+O agente escolhe ferramentas, técnicas, formatos de trabalho e abordagem de produção segundo sua capacidade real. Blender é opcional, não obrigatório nem proibido. Não repetir a geração procedural dos personagens V1-V3 como solução padrão. Não impor IA 3D, escultura, linguagem, versão de software, contagem de malhas, ossos ou polígonos. Pode reutilizar rig/animações e recursos compatíveis se o resultado visual atender, ou adaptar interfaces sem regressão. Manter licenças comerciais compatíveis, procedência, operação offline e desempenho dos três perfis. Nenhum custo adicional, assinatura, API paga ou credencial nova. Não consumir créditos com pesquisa extensa, múltiplos experimentos ou geração em lote.
 
-- **Referência principal:** Ref 01 (`Screenshot_20261202_203128_ChatGPT.jpg`).
-- **Proporções:** Anatomia estilizada jovem esguia (~1:6,8 cabeças), silhueta elegante e leitura imediata de costas, perfil e frente.
-- **Cabeça e Expressividade:** Crânio arredondado contínuo, rosto estilizado quente com olhos expressivos em camadas (esclera, íris âmbar-dourada, pupila e brilho especular), sobrancelhas suaves e boca esculpida.
-- **Cabelo:** Cascata longa ondulada de cabelo castanho-quente (`Iara_HairCascade`), acompanhada por mechas laterais fluidas emoldurando o rosto — eliminando os cachos tubulares rígidos da V2.
-- **Vestimenta:** Capa longa verde-esmeralda esvoaçante com gola em V rebaixada e forro dourado, túnica interna creme/bege, cinto largo de couro com fivela redonda metálica e alça transversal sobre o peito, braçadeiras de couro e botas altas de exploração.
-- **Cajado Vivo:** Galho orgânico esguio com nós sutis e cristal turquesa/âmbar bioluminescente no topo que reage aos golpes e ao despertar das habilidades elementais.
-- **Rigging & Otimização:** **1 malha unificada multi-material (13 primitivas)**, esqueleto completo com **28 bones** e **14 clipes de animação** (`Idle`, `IdleBreathe`, `Walk`, `Run`, `Jump`, `Fall`, `Land`, `Dodge`, `StaffAttack1`, `StaffAttack2`, `MagicPulse`, `Interact`, `Hit`, `Victory`).
+## Única prova inicial e parada obrigatória
+1. Leia estas instruções e as referências do PO; identifique rapidamente os recursos já disponíveis. Não replaneje o motor.
+2. Produza UMA prova de conceito real da Iara, com geometria utilizável pelo jogo, escolhendo a melhor abordagem disponível. Se for inviável no ambiente, informe o impedimento concreto e pare; não entregue um novo modelo geométrico improvisado.
+3. Mostre evidência do mesmo asset: rosto frontal, 3/4, perfil, corpo inteiro e uma captura em terceira pessoa no jogo isolado. Não substituir render do asset por imagem conceitual.
+4. Registre arquivos, técnica escolhida, licença/procedência e limitações. Não gerar outros personagens, cenários ou fazer nova reconstrução até aprovação expressa do PO. Sem repetição automática de tentativas.
+5. Após aprovação, estender a qualidade primeiro ao Beija-luz e Guardião, depois aos cenários representativos, e só então aos demais territórios em lotes aprovados. A aprovação não autoriza publicação.
 
-## 3. Companheiro Espiritual — Beija-luz V3 (`public/assets/forest-v2/spirit.glb`)
-
-- **Referência principal:** Ref 03 (`Screenshot_20261202_203142_ChatGPT.jpg`).
-- **Design:** Corpo aerodinâmico em gota dourada cintilante, bico fino delicado, asas translúcidas em camadas verde-esmeralda com pontas douradas luminosas e longas plumas caudais turquesa-esmeralda bioluminescentes.
-- **Papel Visual:** Guia espacial diegético (órbita suave ao lado da Iara, avança para pistas e santuários próximos, pulsa com luz ciano-esmeralda durante descobertas e combate).
-- **Otimização:** **1 malha unificada (7 primitivas)**, **10 bones** e **6 clipes de animação**.
-
-## 4. Família de 6 Arquétipos de Guardiões V3 (`public/assets/v3/guardians/`)
-
-Cada Guardião possui escultura orgânica própria, **24 bones**, **14 clipes de animação** e **1 malha unificada multi-material (4 a 7 primitivas)**, com pélvis esculpida, saias/placas de quadril e articulações orgânicas contínuas:
-
-1. **Guardião das Raízes (`guardian-roots.glb` — Ref 02):** Galhada monumental de cervo em raízes entrelaçadas, rosto arbóreo solene, olhos âmbar incandescentes, orelhas-folhas luminosas, cristal esmeralda lapidado + gema âmbar no peito. (Brasil, Canadá, Nova Zelândia, Indonésia, Vietnã, Galápagos, etc.)
-2. **Guardião da Pedra Solar (`guardian-sunstone.glb` — Refs 06/07):** Monólito esculpido em arenito dourado-quente com relevos solares e núcleo incandescente frontal. (México, Egito, Peru, Marrocos, Austrália, Turquia, Chile, Savanas)
-3. **Guardião dos Ventos (`guardian-wind.glb` — Ref 08):** Silhueta ágil de madeira laqueada carmim, placas de bronze e asas rúnicas flutuantes. (Japão, China, Tailândia, Índia, Coreia do Sul, França, Itália, Grécia, Escócia, Portugal)
-4. **Guardião dos Corais (`guardian-coral.glb` — Ref 09):** Estrutura de recife turquesa com placas de coral magenta/dourado e núcleo bioluminescente marinho. (Recifes do Pacífico, Holanda, Havaí)
-5. **Guardião Glacial (`guardian-frost.glb`):** Colosso de gelo translúcido azul-safira com cristas cristalinas e aura boreal. (Andes, Antártida, Islândia, Noruega, Rússia, Suíça, Alasca)
-6. **Guardião Astral (`guardian-astral.glb` — Ref 10):** Entidade cósmica de obsidiana estelar, anéis orbitais dourados e núcleo nebular ciano-violeta. (Estação Estelar, EUA, Base Lunar, Templo Final do Saber)
-
-## 5. Kits Arquitetônicos 3D de Bioma V3 (`public/assets/v3/biomes/`)
-
-Além da **Floresta do Brasil V3** (`environment.glb` unificada de 380 para 14 primitivas, enriquecida com arcos monumentais de pedra, raízes gigantes, degraus iluminados e cachoeiras turquesa conforme Refs 04 e 05), foram produzidos **7 kits arquitetônicos PBR** em Blender 4.0.2 (3 a 6 primitivas cada):
-
-- `mexico_pyramid.glb` (Ref 06): pirâmide escalonada mesoamericana com portal esculpido e relevos turquesa.
-- `egypt_temple.glb` (Ref 07): templo de colunas papiriformes, obeliscos e esfinge monumental.
-- `japan_pagoda.glb` (Ref 08): pagode curvo carmim, portal *torii* e lanternas de pedra entre bordos de outono.
-- `ocean_ruins.glb` (Ref 09): arcos submersos musgosos, corais-prato vibrantes e anêmonas luminosas.
-- `lunar_outpost.glb` (Ref 10): módulos lunares com faróis âmbar quentes, antenas parabólicas e planeta Terra gigante no céu estrelado.
-- `classical_monument.glb`: colunata clássica, arcos de mármore/pedra antiga e obeliscos culturais (Grécia, Itália, França, Escócia, Portugal, EUA, Templo Final do Saber).
-- `alpine_peak.glb`: cumes cristalinos, pontes de pedra alpina e santuários de montanha (Andes, Antártida, Islândia, Noruega, Suíça, Alasca).
-
-## 6. Padrão PBR, Iluminação e Perfis Gráficos
-
-- **Materiais PBR preservados em todos os perfis:** `MeshStandardMaterial` com texturas reais CC0 (`Poly Haven`), nunca substituídos por flat shading.
-- **Vegetação instanciada (`THREE.InstancedMesh`):** Espécies botânicas CC0 (`fern_02`, `anthurium_botany_01`, `calathea_orbifolia_01`) agrupadas em **3 draw calls totais** na cena da floresta.
-- **3 Perfis Gráficos oficiais:**
-  - `Econômico`: ideal para GPUs integradas e renderização por software (DPR 1.0, sombras desativadas, PBR preservado).
-  - `Equilibrado` (padrão recomendado): sombras reais `PCFSoftShadowMap` 1024×1024, DPR até 1.5, partículas e iluminação volumétrica.
-  - `Cinematográfico`: sombras `PCFSoftShadowMap` 2048×2048, DPR até 2.0, alcance de luz e névoa estendidos.
+## Engenharia preservada
+Preservar motor funcional V3, combate, câmera, física, controles, progressão, aprendizagem, persistência Schema v4, offline, 10 níveis/40 territórios e fluxo oficial sem laboratório. Mudanças de integração estritamente necessárias ao novo asset são permitidas somente na branch isolada. Não publicar, alterar branches protegidas ou executar workflows por iniciativa própria. Não confundir métricas técnicas com aprovação artística. As três não conformidades técnicas de QA, campanha e distribuição ficam separadas; não executá-las nesta prova de conceito.
