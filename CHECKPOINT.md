@@ -2,13 +2,14 @@
 
 > Registro histórico da V3, preservado em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/CHECKPOINT.md). Não constitui direção artística vigente. Em caso de conflito, siga exclusivamente [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md) e [AGENTS.md](./AGENTS.md).
 
-**Novo checkpoint (03/12/2026 — branch `work/terravox-art-direction-reset`):**
-- **PoC v1 da Iara (`e10cc4a`):** Metodologia esculpida CC0-1.0 validada pelo PO (superação da aparência blocada da V3), com solicitação de rodada única de refinamento artístico.
-- **PoC v2 da Iara (refinamento único autorizado):** Concluída e integrada em `public/assets/forest-v2/explorer.glb` (`10,35 MB`, `93.142 tris`, `53 bones`, `14 mats`, `14 clipes` preservados), com refinamento facial/expressivo, olhos naturais, cabelo estilizado volumétrico sem abertura no topo e sem fitas soltas, vestuário sob medida (gola, alça contínua, cinto duplo + bolsa, tabardo frontal, bordado botânico dourado e botas detalhadas) e cajado orgânico vivo com cristal luminoso Água-da-Mata.
-- **Evidências publicadas:** `docs/validation/poc-iara-v2/` (renders Cycles `01`–`04`, capturas reais in-game `05`–`06`, comparativo Ref 01 × PoC v1 × PoC v2 `07`, vídeo real H.264 MP4 + strip de animações `08` e `RELATORIO-REFINAMENTO-IARA.md`).
-- **Escopo preservado:** Beija-luz, Guardiões, cenários, mecânicas e 100% da base funcional V3 permanecem inalterados (`validate:assets`, `lint`, `test:core`, `build` e `smoke-local-build` PASS, 0 erros).
+**Novo checkpoint (03/12/2026 — OS-TVX-004 Fases 0 e 1 na branch `work/terravox-art-direction-reset`):**
+- **Iara PoC v2 (`5f22557`):** **Aprovada pelo PO como base artística** (com ressalvas de polimento futuro), preservada integralmente sem reconstrução.
+- **OS-TVX-004 Fase 0 (`71903d2` — Concluída):** Pacote Windows autocontido da Iara PoC v2 + 40 territórios compilado, testado em runner real `windows-latest` com o próprio `runtime/node.exe` embarcado e disponibilizado no GitHub Actions (`https://github.com/CMOURASIGA/terravox/actions/runs/47108409327`, artefatos `TerraVox-Windows-Autocontido` 183 MB e `TerraVox-Offline-e-Source` 360 MB).
+- **OS-TVX-004 Fase 1 (Concluída — Ponto de Controle Artístico):** Reconstrução artística integrada do **Beija-luz** (`spirit.glb`, `18.606 tris`, 50 penas individuais curvas + 11 plumas caudais turquesa estreladas, 6 clipes), **Guardião das Raízes** (`guardian.glb` / `guardian-roots.glb`, `2,28 MB`, `27.280 tris`, rosto arbóreo esculpido, olhos âmbar, galhada monumental, coração esmeralda + gema âmbar, 14 clipes) e **Floresta do Brasil** (`environment.glb` `4,36 MB`, terreno orgânico 2K, falésias/ruínas/ponte ancestral, 4 cachoeiras animadas, lagoa turquesa, cúpula celeste ensolarada e 26 árvores + 14 palmeiras + 12 rochas + 30 plantas via `THREE.InstancedMesh`).
+- **Evidências publicadas:** `docs/validation/os-tvx-004-phase1/` (4 vistas Cycles + in-game + comparativos para Beija-luz e Guardião; panorâmica, 3ª pessoa, cachoeiras/ponte, combate, comparativo Antes×Depois, vídeo H.264 MP4 `1,29 MB` e `RELATORIO-FASE1-CONJUNTO-ARTISTICO.md`).
+- **Regressão zero:** `validate:assets`, `lint`, `test:core` (9/9), `build`, `smoke-local-build` e captura WebGL2 offline (`184–249` draw calls, `shadowsEnabled: true`, `0` erros console/página/HTTP) 100% PASS.
 
-- **Data / Ciclo:** Revisão de Direção Artística — Refinamento PoC v2 da Iara (sobre base V3.0 RC1 `4c58da7`)
+- **Data / Ciclo:** OS-TVX-004 — Fases 0 e 1 concluídas (sobre base V3.0 RC1 `4c58da7` e Iara PoC v2 `5f22557`)
 - **Branch ativa:** `work/terravox-art-direction-reset`
 - **Entregas anteriores preservadas:**
   - `main`: inalterada (`a87b0a2`)
@@ -19,16 +20,12 @@
 
 ## Marcos Concluídos nesta Sessão
 
-1. **Fase 0 — Governança e Gap Artístico (`496f3b0`):** Análise das 10 imagens de referência anexadas e criação da fundação documental dos 40 territórios (`RELATORIO-GAP-ARTISTICO-V3.md`, `WORLD-BUILDING-TERRAVOX.md`, `TERRITORY-FRAMEWORK.md`, `TERRITORY-ART-MATRIX.md`, `MATRIZ-HOMOLOGACAO-40-TERRITORIOS.md`).
-2. **Fase 1 — Pipeline Artístico Blender 4.0.2 PBR (`c8e6118`):** Refinamento iterativo de Iara V3, Beija-luz V3, Família de 6 Guardiões, Floresta do Brasil V3 (`380 → 14 prims`) e 7 kits arquitetônicos de bioma (`public/assets/v3/`), com fontes `.blend` em `art/v3/sources/` e 15 renders Cycles em `docs/validation/os-tvx-003/renders/`.
-3. **Fase 2 — Motor Unificado dos 40 Territórios, Física Especial, Schema v4 e Remoção do Laboratório 3D (`1c0ae3f`):** Catálogo unificado (`src/game/territories/`), 4 modos físicos, `THREE.InstancedMesh` para flora CC0, remoção de `"Explorar laboratório 3D"` / `'ARENA_3D'`, Grand Finale com Créditos no `templodosaber` e servidor de produção limpo (`server.ts`).
-4. **Fase 3 — Segurança, Hardening e Bateria Completa de QA Real (`17/17 checks PASS`):**
-   - `npm audit fix` (0 vulnerabilidades críticas/altas), cabeçalhos HTTP de segurança em `server.ts`, polimento arenítico de México/Egito e cabeçalho de pausa dinâmico.
-   - Execução real em navegador contra `node dist/server.cjs` (100% offline): vídeo MP4 (`6,42 MB`), Nível 1 → Nível 2 orgânico, 9 jornadas completas flagship, **40/40 territórios verificados** com memória WebGL plana (`geometries: 87→66`, `textures: 59→44`), mobile `390×844`, `noPublicDebugHookInProd: true` e **0 erros de console/página/HTTP**.
-   - Painéis comparativos reais (`comparativo-v1-v2-v3.jpg`, `comparativo-referencias-v3.jpg`, `guardian_family_sheet.jpg`, `mosaico-40-territorios.jpg`).
-5. **Fase 4 — Empacotamento Final (`SHA256SUMS.txt`) e 20 Documentos Sincronizados:** Pacotes `TerraVox-Offline.zip`, `TerraVox-Windows.zip`, `TerraVox-Source.zip` validados via `smoke-offline-package.mjs` e todos os 20 documentos obrigatórios sincronizados na branch V3.
-6. **Reset Artístico — PoC v1 (`e10cc4a`) e Refinamento PoC v2 da Iara (`work/terravox-art-direction-reset`):** Transição validada para malha anatômica esculpida CC0-1.0 e conclusão do refinamento exclusivo da Iara, aguardando homologação do PO.
+1. **Fase 0 — Governança e Gap Artístico (`496f3b0`):** Análise das 10 imagens de referência anexadas e criação da fundação documental dos 40 territórios.
+2. **Fase 1 V3 (`c8e6118`), Fase 2 V3 (`1c0ae3f`), Fase 3–4 V3 (`4c58da7`):** Motor unificado dos 40 territórios, 4 físicas, Schema v4, remoção do Lab 3D e 20 documentos sincronizados.
+3. **Reset Artístico — Iara PoC v1 (`e10cc4a`) e PoC v2 (`5f22557`):** Nova metodologia esculpida CC0-1.0 aprovada pelo PO como base artística da Iara.
+4. **OS-TVX-004 Fase 0 (`71903d2` / Actions `#47108409327`):** Workflow multiplataforma e artefatos Windows autocontidos verificados em `windows-latest` e disponíveis para download pelo PO.
+5. **OS-TVX-004 Fase 1 (`work/terravox-art-direction-reset`):** Novo Beija-luz, novo Guardião das Raízes e nova Floresta do Brasil integrados à Iara PoC v2 com pacote completo de evidências reais e vídeo MP4.
 
 ## Próximo passo vigente
 
-**Aguardar avaliação e homologação explícita do Product Owner sobre a PoC v2 refinada da Iara (`docs/validation/poc-iara-v2/`).** Não iniciar novas iterações na Iara nem alterar Beija-luz, Guardiões ou cenários antes de nova autorização. Não promover para produção.
+**PARADA OBRIGATÓRIA — Aguardar avaliação e aprovação expressa do Product Owner sobre o pacote da Fase 0 e o conjunto artístico integrado da Fase 1 (`docs/validation/os-tvx-004-phase1/`).** Não expandir para os demais Guardiões e os outros 39 territórios (Fase 2) nem iniciar a Fase 3 antes de nova autorização. Não promover para produção.

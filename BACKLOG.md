@@ -2,22 +2,24 @@
 
 Registro histórico da implementação V3 e pendências reais após revisão do PO. A direção artística vigente está em ART-BIBLE-TERRAVOX.md.
 
-## Épico 1 - Direção artística revisada (GATE 01)
-- [x] V3 publicada como evidência histórica, sem aceite visual (`4c58da7`).
-- [x] Iara PoC v1 (`e10cc4a`): mudança de metodologia para base anatômica esculpida CC0-1.0 aprovada pelo PO; aparência blocada da V3 superada.
-- [x] Iara PoC v2 (refinamento exclusivo autorizado): refinamento facial/expressivo, olhos naturais, cabelo estilizado em camadas sem abertura superior, traje artesanal ajustado e cajado vivo Água-da-Mata integrados em `public/assets/forest-v2/explorer.glb` com pacote completo de evidências em `docs/validation/poc-iara-v2/`.
-- [ ] **Aguardando PO:** Homologação artística final da Iara PoC v2 (`docs/validation/poc-iara-v2/`).
-- [ ] Beija-luz: reprovação visual na V3; aguardar homologação da Iara e autorização explícita do PO antes de iniciar.
-- [ ] Guardiões e 40 territórios: avaliação artística pendente; não iniciar produção em lote antes do PO.
-- [ ] Gate 01: nova homologação visual.
+## Épico 1 - Direção artística integral (OS-TVX-004 — GATE 01)
+- [x] V3 publicada como evidência histórica (`4c58da7`).
+- [x] Iara PoC v1 (`e10cc4a`) e PoC v2 (`5f22557`): **aprovada pelo PO como base artística** para continuidade (com ressalvas para polimento futuro; não reconstruir agora).
+- [x] **OS-TVX-004 Fase 0 (`71903d2` / Actions `#47108409327`):** Pacote Windows autocontido (`TerraVox-Windows-Autocontido`, 183 MB) + `TerraVox-Offline-e-Source` (360 MB) compilados, validados em `windows-latest` via `runtime/node.exe` e publicados para download direto pelo PO.
+- [x] **OS-TVX-004 Fase 1:** Reconstrução artística integrada de **Beija-luz** (`spirit.glb`), **Guardião das Raízes** (`guardian.glb` / `guardian-roots.glb`) e **Floresta do Brasil** (`environment.glb` + árvores/palmeiras instanciadas + cachoeiras animadas + cúpula celeste) com evidências completas em `docs/validation/os-tvx-004-phase1/`.
+- [ ] **Aguardando PO (Ponto de Controle Fase 1):** Homologação do conjunto artístico integrado (Beija-luz, Guardião das Raízes e Floresta do Brasil com Iara PoC v2).
+- [ ] **Fase 2 (Aguardando liberação PO):** Expansão artística em lotes para os demais Guardiões e os outros 39 territórios.
+- [ ] **Fase 3 (Aguardando liberação PO):** Estabilização e resolução integral de `NC-V3-001` (isolamento QA em produção), `NC-V3-002` (campanha natural 40/40), `NC-V3-003` (distribuição final) e `NC-V3-004` (validação real da corrida `Run` com `Shift`), além de otimização de GLBs.
+- [ ] Gate 01: nova homologação visual global.
 
 ## Épico 2 — Experiência Unificada e Nível 1 Completo (GATE 02)
 - [x] Remoção completa do botão `"Explorar laboratório 3D"` e da rota `'ARENA_3D'` em `MapScreen.tsx` e `App.tsx`
 - [x] Tutorial rápido integrado na primeira entrada da Floresta do Brasil
 - [x] Roteamento direto de todos os 40 territórios para a aventura 3D oficial (`BattleScreen.tsx` → `Arena3DPreview.tsx`)
 - [x] Evidência de progressão Nível 1 para Nível 2 reportada em QA com recursos internos.
-- [ ] NC-V3-002: campanha integral e 40 jornadas com controles naturais, sem teleporte ou estado injetado.
-- [x] Gravação de vídeo real MP4 H.264 (`docs/validation/os-tvx-003/videos/gameplay-terravox-v3.mp4`) e comparativo V1×V2×V3 (`comparativo-v1-v2-v3.jpg`)
+- [ ] NC-V3-002: campanha integral e 40 jornadas com controles naturais, sem teleporte ou estado injetado (Fase 3/4 OS-TVX-004).
+- [ ] NC-V3-004: corrigir interação `Shift` (esquiva × corrida) e comprovar transição real para `Run` em vídeo/telemetria (Fase 3 OS-TVX-004).
+- [x] Gravação de vídeo real MP4 H.264 V3 (`gameplay-terravox-v3.mp4`) e vídeo integrado Fase 1 (`docs/validation/os-tvx-004-phase1/integrated/06-phase1-integrated-showcase.mp4`)
 - [ ] **Aguardando PO:** Homologação funcional do GATE 02
 
 ## Épico 3 — Expansão Integral para 10 Níveis e 40 Territórios (GATE 03)

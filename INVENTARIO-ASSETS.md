@@ -1,36 +1,38 @@
 # INVENTÁRIO DE ASSETS 3D, TEXTURAS PBR E FONTES — TerraVox V3 (OS-TVX-003)
 
-> **Precedência documental (03/12/2026):** registro sincronizado na branch `work/terravox-art-direction-reset` a partir da V3 em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/INVENTARIO-ASSETS.md). A única direção artística vigente é [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md). Nesta branch, **apenas `explorer.glb` (Iara)** foi substituído pela **PoC v2 refinada** (aguardando homologação do PO); Beija-luz, Guardiões, Floresta e kits de bioma permanecem inalterados da V3. As não conformidades técnicas NC-V3-001/002/003 constam do backlog e continuam pendentes.
+> **Precedência documental (03/12/2026 — OS-TVX-004):** inventário sincronizado na branch `work/terravox-art-direction-reset` preservando o histórico V3 (`4c58da7`). **Iara PoC v2 aprovada como base pelo PO** (inalterada); **Fase 1 concluída** para **Beija-luz (`spirit.glb`)**, **Guardião das Raízes (`guardian.glb` / `guardian-roots.glb`)** e **Floresta do Brasil (`environment.glb` + `brazil_canopy_tree.glb` + `brazil_palm.glb`)**, aguardando aprovação do PO antes da Fase 2 (demais 5 Guardiões e 39 territórios).
 
-Inventário auditado diretamente sobre os binários `.glb` servidos em `public/assets/`, fonte `art/poc-iara/iara_poc.blend` (Iara PoC v2) e fontes `.blend` em `art/v3/sources/` (demais assets V3). Todos os assets são **100% livres de royalties / autorais do projeto ou CC0-1.0 (MakeHuman MPFB2 / Poly Haven)** e operam **100% offline**.
+Inventário auditado diretamente sobre os binários `.glb` servidos em `public/assets/`, fontes editáveis em `art/poc-iara/` e `art/phase1/sources/`, e fontes históricas em `art/v3/sources/`. Todos os assets são **100% livres de royalties / autorais do projeto ou CC0-1.0 (MakeHuman MPFB2 / Poly Haven)** e operam **100% offline**.
 
 ---
 
-## 1. Personagens e Criaturas (Iara PoC v2 + Demais Assets V3 Preservados)
+## 1. Personagens e Criaturas (Iara PoC v2 Aprovada Base + Beija-luz & Guardião Fase 1 + Demais V3)
 
 | Asset GLB | Fonte `.blend` / Script | Tamanho | Meshes / Prims | Triângulos | Bones | Clipes de Animação | Licença / Origem |
 |---|---|---:|---:|---:|---:|---:|---|
-| `public/assets/forest-v2/explorer.glb` (**Iara PoC v2 Refinada — aguardando PO**) | `art/poc-iara/iara_poc.blend` (`build_iara_poc.py` + `generate_textures.py`) | 10,35 MB (`10.599 KB`) | 20 / 23 (`14 mats`, `21 tex`) | 93.142 | 53 | 14 | Base anatômica MakeHuman/MPFB2 **CC0-1.0** + traje, cabelo, cajado e texturas autorais TerraVox |
-| `public/assets/forest-v2/spirit.glb` (**Beija-luz V3 — inalterado**) | `art/v3/sources/spirit_v3.blend` | 196 KB | 1 / 7 | 2.880 | 10 | 6 | Autoral TerraVox |
-| `public/assets/forest-v2/guardian.glb` (**Guardião das Raízes V3 — alias core**) | `art/v3/sources/guardian_roots_v3.blend` | 6,31 MB | 1 / 7 | 7.064 | 24 | 14 | Autoral TerraVox + PBR CC0 |
-| `public/assets/v3/guardians/guardian-roots.glb` (**Arquétipo Raízes**) | `art/v3/sources/guardian_roots_v3.blend` | 6,31 MB | 1 | 7 | 7.064 | 24 | 14 | Autoral TerraVox + PBR CC0 |
-| `public/assets/v3/guardians/guardian-sunstone.glb` (**Arquétipo Pedra Solar**) | `art/v3/sources/guardian_sunstone_v3.blend` | 434 KB | 1 | 5 | 2.912 | 24 | 14 | Autoral TerraVox + PBR CC0 |
-| `public/assets/v3/guardians/guardian-wind.glb` (**Arquétipo Ventos**) | `art/v3/sources/guardian_wind_v3.blend` | 2,01 MB | 1 | 5 | 3.560 | 24 | 14 | Autoral TerraVox + PBR CC0 |
-| `public/assets/v3/guardians/guardian-coral.glb` (**Arquétipo Corais**) | `art/v3/sources/guardian_coral_v3.blend` | 446 KB | 1 | 5 | 3.082 | 24 | 14 | Autoral TerraVox + PBR CC0 |
-| `public/assets/v3/guardians/guardian-frost.glb` (**Arquétipo Glacial**) | `art/v3/sources/guardian_frost_v3.blend` | 1,95 MB | 1 | 4 | 2.076 | 24 | 14 | Autoral TerraVox + PBR CC0 |
-| `public/assets/v3/guardians/guardian-astral.glb` (**Arquétipo Astral**) | `art/v3/sources/guardian_astral_v3.blend` | 446 KB | 1 | 4 | 3.636 | 24 | 14 | Autoral TerraVox + PBR CC0 |
+| `public/assets/forest-v2/explorer.glb` (**Iara PoC v2 — aprovada base pelo PO**) | `art/poc-iara/iara_poc.blend` | 10,35 MB (`10.599 KB`) | 20 / 23 (`14 mats`, `21 tex`) | 93.142 | 53 | 14 | Base anatômica MakeHuman/MPFB2 **CC0-1.0** + traje, cabelo, cajado e texturas autorais TerraVox |
+| `public/assets/forest-v2/spirit.glb` (**Beija-luz Fase 1 — aguardando PO**) | `art/phase1/sources/beijaluz_v4.blend` (`art/phase1/build_beijaluz.py`) | 7,59 MB (`7.767 KB`) | 13 (`9 mats`, `10 tex`) | 18.606 | 14 | 6 | 100% Autoral TerraVox (50 penas curvas + 11 plumas caudais estreladas PBR) |
+| `public/assets/forest-v2/guardian.glb` (**Guardião das Raízes Fase 1 — aguardando PO**) | `art/phase1/sources/guardian_roots_v4.blend` (`art/phase1/build_guardian_roots.py`) | 2,23 MB (`2.279 KB`) | 19 (`5 mats`, `6 tex`) | 27.280 | 24 | 14 | Autoral TerraVox + PBR `bark_willow` Poly Haven **CC0-1.0** |
+| `public/assets/v3/guardians/guardian-roots.glb` (**Arquétipo Raízes Fase 1**) | `art/phase1/sources/guardian_roots_v4.blend` | 2,23 MB (`2.279 KB`) | 19 | 27.280 | 24 | 14 | Autoral TerraVox + PBR **CC0-1.0** |
+| `public/assets/v3/guardians/guardian-sunstone.glb` (**Arquétipo Pedra Solar — V3 / Fase 2**) | `art/v3/sources/guardian_sunstone_v3.blend` | 434 KB | 1 | 5 | 2.912 | 24 | 14 | Autoral TerraVox + PBR CC0 |
+| `public/assets/v3/guardians/guardian-wind.glb` (**Arquétipo Ventos — V3 / Fase 2**) | `art/v3/sources/guardian_wind_v3.blend` | 2,01 MB | 1 | 5 | 3.560 | 24 | 14 | Autoral TerraVox + PBR CC0 |
+| `public/assets/v3/guardians/guardian-coral.glb` (**Arquétipo Corais — V3 / Fase 2**) | `art/v3/sources/guardian_coral_v3.blend` | 446 KB | 1 | 5 | 3.082 | 24 | 14 | Autoral TerraVox + PBR CC0 |
+| `public/assets/v3/guardians/guardian-frost.glb` (**Arquétipo Glacial — V3 / Fase 2**) | `art/v3/sources/guardian_frost_v3.blend` | 1,95 MB | 1 | 4 | 2.076 | 24 | 14 | Autoral TerraVox + PBR CC0 |
+| `public/assets/v3/guardians/guardian-astral.glb` (**Arquétipo Astral — V3 / Fase 2**) | `art/v3/sources/guardian_astral_v3.blend` | 446 KB | 1 | 4 | 3.636 | 24 | 14 | Autoral TerraVox + PBR CC0 |
 
 ---
 
-## 2. Floresta do Brasil V3 & Props Interativos Globais
+## 2. Floresta do Brasil (Fase 1 Evoluída) & Props Interativos Globais
 
-| Asset GLB | Fonte `.blend` / Script | Tamanho | Meshes | Primitivas (V2 → V3) | Triângulos | Animações | Papel na Cena |
-|---|---|---:|---:|---:|---:|---:|---|
-| `public/assets/forest-v2/environment.glb` | `art/v3/sources/environment_v3.blend` | 9,20 MB | 1 | **380 → 14** | 46.144 | 0 | Vale da Floresta do Brasil + ruínas monumentais + arcos + raízes |
-| `public/assets/forest-v2/portal.glb` | `art/v3/optimize_forest_and_props_v3.py` | 5,46 MB | 1 | **32 → 6** | 8.188 | 0 | Portal Elemental de conclusão em todos os territórios |
-| `public/assets/forest-v2/spring.glb` | `art/v3/optimize_forest_and_props_v3.py` | 5,28 MB | 1 | **19 → 5** | 5.072 | 0 | Sítio Focal / Nascente restaurável |
-| `public/assets/forest-v2/shrine.glb` | `art/v2/` | 5,16 MB | 7 | 7 | 914 | 1 | Marco do Saber (Santuário educacional 3D) |
-| `public/assets/forest-v2/relic.glb` | `art/v2/` | 24 KB | 6 | 6 | 620 | 1 | Relíquia / Semente de Luz coletável |
+| Asset GLB | Fonte `.blend` / Script | Tamanho | Meshes / Prims | Triângulos | Animações | Papel na Cena |
+|---|---|---:|---:|---:|---:|---|
+| `public/assets/forest-v2/environment.glb` (**Floresta do Brasil Fase 1 — aguardando PO**) | `art/phase1/sources/brazil_forest_v4.blend` (`art/phase1/build_brazil_forest.py`) | 4,25 MB (`4.356 KB`) | 5 (`4 mats`, `12 tex`) | 16.310 | 0 | Terreno orgânico 2K 1:1 com física + falésias musgosas + ponte/ruínas ancestrais + escadarias |
+| `public/assets/forest-v2/nature/brazil_canopy_tree.glb` (**Árvore Monumental Fase 1**) | `art/phase1/build_brazil_forest.py` | 753 KB | 3 (`InstancedMesh` × 26) | — | 0 | Copa pictórica tropical com sapopemas e cipós (renderizada em lote via `InstancedMesh`) |
+| `public/assets/forest-v2/nature/brazil_palm.glb` (**Palmeira Tropical Fase 1**) | `art/phase1/build_brazil_forest.py` | 489 KB | 2 (`InstancedMesh` × 14) | — | 0 | Palmeira tropical arqueada emoldurando lagoa turquesa e cachoeiras (Ref 05) |
+| `public/assets/forest-v2/portal.glb` | `art/v3/optimize_forest_and_props_v3.py` | 5,46 MB | 1 / 6 | 8.188 | 0 | Portal Elemental de conclusão em todos os territórios |
+| `public/assets/forest-v2/spring.glb` | `art/v3/optimize_forest_and_props_v3.py` | 5,28 MB | 1 / 5 | 5.072 | 0 | Sítio Focal / Nascente restaurável |
+| `public/assets/forest-v2/shrine.glb` | `art/v2/` | 5,16 MB | 7 / 7 | 914 | 1 | Marco do Saber (Santuário educacional 3D) |
+| `public/assets/forest-v2/relic.glb` | `art/v2/` | 24 KB | 6 / 6 | 620 | 1 | Relíquia / Semente de Luz coletável |
 
 ---
 

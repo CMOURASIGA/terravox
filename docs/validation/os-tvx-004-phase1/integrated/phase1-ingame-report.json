@@ -1,0 +1,21 @@
+{
+  "renderInfoClearing": {
+    "drawCalls": 249,
+    "triangles": 1568413,
+    "geometries": 129,
+    "textures": 173,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 184,
+    "triangles": 1353028,
+    "geometries": 130,
+    "textures": 173,
+    "shadowsEnabled": true
+  },
+  "videoBytes": 1354951,
+  "videoTrimStartSec": 38.32,
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

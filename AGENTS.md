@@ -2,23 +2,23 @@
 
 ## Identidade e Governança
 
-Esta branch de revisão parte de 4c58da7 (V3 RC1). Preserve a V3 e as entregas anteriores. A única direção artística normativa é ART-BIBLE-TERRAVOX.md. Todos os scripts e modelos anteriores são implementação histórica, não exigência de estilo. A próxima ação autorizável é uma única prova da Iara, condicionada à autorização explícita do PO; não iniciar automaticamente.
+Esta branch de trabalho (`work/terravox-art-direction-reset`) parte de `4c58da7` (V3 RC1) e segue a **OS-TVX-004** (que atualiza as autorizações anteriores). Preserve a V3, as entregas anteriores e a **Iara PoC v2 (`5f22557`, aprovada pelo PO como base artística com ressalvas de polimento futuro — não reconstruir a Iara nem o motor)**. A direção artística normativa vigente está em `ART-BIBLE-TERRAVOX.md` + 10 imagens de referência originais do PO. **Fases 0 e 1 concluídas** (pacote Windows autocontido no GitHub Actions `#47108409327` + conjunto integrado Beija-luz, Guardião das Raízes e Floresta do Brasil); **Fases 2 a 5 aguardam autorização explícita do PO**.
 
 - **Repositório principal:** `https://github.com/CMOURASIGA/terravox`
 - **Referência de qualidade artística:** *Kena: Bridge of Spirits* (`https://www.emberlab.com/`) + 10 imagens de referência anexadas pelo Product Owner — preservando 100% da identidade original brasileira do TerraVox.
-- **Única direção artística vigente:** [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md). Ignorar instruções estéticas conflitantes em registros históricos e comentários de código. Escolha livre de ferramenta, sem novos custos.
+- **Única direção artística vigente:** [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md). Ignorar instruções estéticas conflitantes em registros históricos e comentários de código. Escolha livre de ferramenta/metodologia, sem novos custos.
 
 ## Regras Invioláveis
 
-1. **Nunca** alterar `main`, `develop`, `work/antigravity-terravox-game` (`3abf58d`) ou `work/antigravity-terravox-art-gameplay-v2` (`b642f36`).
+1. **Nunca** alterar `main`, `develop`, `work/antigravity-terravox-game` (`3abf58d`), `work/antigravity-terravox-art-gameplay-v2` (`b642f36`) ou `work/antigravity-terravox-production-v3` (`4c58da7`).
 2. **Nunca** realizar merge ou publicação em produção sem autorização explícita do Product Owner.
 3. **Nunca** contratar ou utilizar serviços pagos.
 4. **Nunca** substituir assets definitivos por formas geométricas simplificadas ou protótipos.
 5. **Nunca** reintroduzir o botão público `"Explorar laboratório 3D"` nem a rota pública `'ARENA_3D'` na interface do jogador.
-6. Nunca declarar aprovação artística ou funcional sem o PO. Gate 01: Iara e Beija-luz reprovados visualmente; demais assets aguardam avaliação. Gates 02 a 05 pendentes.
+6. **Nunca** declarar aprovação artística ou funcional sem o PO. Situação atual (OS-TVX-004): **Iara PoC v2 aprovada como base (com ressalvas de polimento)**; **Fase 0 publicada no GitHub Actions**; **Fase 1 (Beija-luz, Guardião das Raízes e Floresta do Brasil) entregue e aguardando aprovação do PO**; Fases 2 a 5 e Gates 01 a 05 pendentes.
 7. **Nunca** confundir arte conceitual (IA) com renders/screenshots reais do jogo, nem extrapolar FPS de GPU física a partir de renderização por software (SwiftShader).
 8. **Nunca** degradar permanentemente materiais PBR (`MeshStandardMaterial`) ou sombras reais — manter sempre os 3 perfis gráficos (`Econômico`, `Equilibrado`, `Cinematográfico`).
-9. Produção não pode expor ganchos de QA nem com parâmetros de URL. A V3 não atende a esse requisito; correção fica na homologação técnica separada.
+9. Produção não pode expor ganchos de QA nem com parâmetros de URL (`NC-V3-001`), além de campanha natural (`NC-V3-002`), distribuição (`NC-V3-003`) e validação real de corrida (`NC-V3-004`) — correção integral programada para a **Fase 3 (Estabilização)** após aprovação da Fase 1/2.
 10. Preservar integralmente os **10 níveis, 40 territórios canônicos, Passaporte, Perfil, Persistência offline (Schema v4 com migração v1/v2/v3) e operação 100% offline**.
 
 ## Arquitetura funcional existente V3 (não prescreve desenho visual) (40 Territórios Unificados)

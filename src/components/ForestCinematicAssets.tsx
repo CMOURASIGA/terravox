@@ -1,6 +1,6 @@
 import { MutableRefObject, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useAnimations, useGLTF } from '@react-three/drei';
+import { useAnimations, useGLTF, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { GraphicsProfileConfig } from '../game/graphicsProfiles';
@@ -29,6 +29,10 @@ const CORE_ASSETS = {
   environment: '/assets/forest-v2/environment.glb',
   fern: '/assets/forest-v2/nature/fern_02.glb',
   roots: '/assets/forest-v2/nature/pine_roots.glb',
+  boulder: '/assets/forest-v2/nature/boulder_01.glb',
+  canopyTree: '/assets/forest-v2/nature/brazil_canopy_tree.glb',
+  palm: '/assets/forest-v2/nature/brazil_palm.glb',
+  waterfallTex: '/assets/forest-v2/brazil_waterfall_rgba.png',
   anthurium: '/assets/forest-v2/cc0/anthurium_botany_01.glb',
   calathea: '/assets/forest-v2/cc0/calathea_orbifolia_01.glb',
   deadTrunk: '/assets/forest-v2/cc0/dead_tree_trunk.glb',
@@ -190,6 +194,98 @@ function InstancedBotanicalSpecies({
       receiveShadow={profile.shadows}
       frustumCulled={false}
     />
+  );
+}
+
+/**
+ * Renderiza multiplas instancias de um GLB multi-mesh/multi-material (ex.: tronco + copa + cipos)
+ * via THREE.InstancedMesh (1 draw call por sub-malha, dezenas de arvores e palmeiras com custo minimo!).
+ */
+function InstancedMultiMeshSpecies({
+  url,
+  placements,
+  profile,
+  castShadow = true,
+}: {
+  url: string;
+  placements: Array<{ pos: [number, number, number]; rot: number; scale: number }>;
+  profile: GraphicsProfileConfig;
+  castShadow?: boolean;
+}) {
+  const gltf = useGLTF(url);
+  const meshRefs = useRef<Array<THREE.InstancedMesh | null>>([]);
+
+  const parts = useMemo(() => {
+    const out: Array<{ geom: THREE.BufferGeometry; mat: THREE.Material }> = [];
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse((n) => {
+      if (!(n as THREE.Mesh).isMesh) return;
+      const m = n as THREE.Mesh;
+      const rawMat = Array.isArray(m.material) ? m.material[0] : m.material;
+      if (!rawMat) return;
+      let mat: THREE.Material;
+      if (!profile.preservePbrMaterials && (rawMat as THREE.MeshStandardMaterial).isMeshStandardMaterial) {
+        const std = rawMat as THREE.MeshStandardMaterial;
+        mat = new THREE.MeshLambertMaterial({
+          color: std.color.clone(),
+          map: std.map,
+          side: std.side,
+          transparent: std.transparent,
+          opacity: std.opacity,
+          alphaTest: std.alphaTest || (std.transparent ? 0.35 : 0),
+        });
+      } else {
+        const cloned = rawMat.clone();
+        if ((cloned as THREE.MeshStandardMaterial).isMeshStandardMaterial) {
+          const std = cloned as THREE.MeshStandardMaterial;
+          std.envMapIntensity = profile.id === 'cinematic' ? 1.15 : 0.96;
+        }
+        mat = cloned;
+      }
+      out.push({ geom: m.geometry, mat });
+    });
+    return out;
+  }, [gltf.scene, profile.preservePbrMaterials, profile.id]);
+
+  useEffect(() => {
+    const dummy = new THREE.Object3D();
+    parts.forEach((_, pIdx) => {
+      const inst = meshRefs.current[pIdx];
+      if (!inst) return;
+      placements.forEach((p, idx) => {
+        dummy.position.set(p.pos[0], p.pos[1], p.pos[2]);
+        dummy.rotation.set(0, p.rot, 0);
+        dummy.scale.setScalar(p.scale);
+        dummy.updateMatrix();
+        inst.setMatrixAt(idx, dummy.matrix);
+      });
+      inst.instanceMatrix.needsUpdate = true;
+      inst.computeBoundingSphere();
+    });
+  }, [placements, parts]);
+
+  useEffect(() => {
+    return () => {
+      parts.forEach((p) => p.mat.dispose());
+    };
+  }, [parts]);
+
+  if (parts.length === 0 || placements.length === 0) return null;
+  return (
+    <>
+      {parts.map((part, pIdx) => (
+        <instancedMesh
+          key={`${url}-${pIdx}`}
+          ref={(el) => {
+            meshRefs.current[pIdx] = el;
+          }}
+          args={[part.geom, part.mat, placements.length]}
+          castShadow={profile.shadows && castShadow}
+          receiveShadow={profile.shadows}
+          frustumCulled={false}
+        />
+      ))}
+    </>
   );
 }
 
@@ -380,7 +476,7 @@ export function BeijaLuzCompanionV2({
   });
 
   return (
-    <group ref={groupRef} name="BeijaLuz_V3" scale={0.76}>
+    <group ref={groupRef} name="BeijaLuz_V3" scale={0.66}>
       <primitive object={model} />
     </group>
   );
@@ -701,6 +797,49 @@ function TerritorySignatureLandmarks({
   );
 }
 
+function BrazilSkyDome() {
+  const skyGeom = useMemo(() => {
+    const geom = new THREE.SphereGeometry(135, 32, 20);
+    const pos = geom.attributes.position;
+    const colors = new Float32Array(pos.count * 3);
+    const cZenith = new THREE.Color('#4eb4df');
+    const cMid = new THREE.Color('#9be0d4');
+    const cHorizon = new THREE.Color('#ffecc0');
+    const cSunGlow = new THREE.Color('#fff7d6');
+    const tmp = new THREE.Color();
+    const sunDir = new THREE.Vector3(0.18, 0.26, -0.94).normalize();
+    const v = new THREE.Vector3();
+
+    for (let i = 0; i < pos.count; i += 1) {
+      v.fromBufferAttribute(pos, i).normalize();
+      const elev = Math.max(0, v.y);
+      if (elev < 0.34) {
+        tmp.copy(cHorizon).lerp(cMid, elev / 0.34);
+      } else {
+        tmp.copy(cMid).lerp(cZenith, (elev - 0.34) / 0.66);
+      }
+      const sunDot = Math.max(0, v.dot(sunDir));
+      if (sunDot > 0.72) {
+        const halo = Math.pow((sunDot - 0.72) / 0.28, 2.2);
+        tmp.lerp(cSunGlow, Math.min(0.88, halo));
+      }
+      colors[i * 3] = tmp.r;
+      colors[i * 3 + 1] = tmp.g;
+      colors[i * 3 + 2] = tmp.b;
+    }
+    geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    return geom;
+  }, []);
+
+  useEffect(() => () => skyGeom.dispose(), [skyGeom]);
+
+  return (
+    <mesh geometry={skyGeom} renderOrder={-10} frustumCulled={false}>
+      <meshBasicMaterial vertexColors side={THREE.BackSide} fog={false} depthWrite={false} />
+    </mesh>
+  );
+}
+
 function BrazilForestEnvironment({
   springRestored,
   profile,
@@ -711,7 +850,20 @@ function BrazilForestEnvironment({
   const env = useGLTF(CORE_ASSETS.environment);
   const deadTrunk = useGLTF(CORE_ASSETS.deadTrunk);
   const roots = useGLTF(CORE_ASSETS.roots);
+  const waterfallMapRaw = useTexture(CORE_ASSETS.waterfallTex);
   const streamRef = useRef<THREE.Mesh>(null);
+
+  const waterfallMap = useMemo(() => {
+    const tex = waterfallMapRaw.clone();
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 1.5);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  }, [waterfallMapRaw]);
+
+  useEffect(() => () => waterfallMap.dispose(), [waterfallMap]);
 
   const envScene = useMemo(() => {
     const cloned = env.scene.clone(true);
@@ -720,40 +872,117 @@ function BrazilForestEnvironment({
   }, [env.scene, profile]);
 
   const botanicalPlacements = useMemo(() => {
+    // 10 Giant Atlantic-Forest Canopy Trees exactly on terrainMath.ts collider positions + 20 lush perimeter/cliff trees!
+    const canopyTrees: Array<{ pos: [number, number, number]; rot: number; scale: number }> = [
+      // Exact 10 collider trunks (preserved 1:1 with physicsSystem.ts!)
+      { pos: [-6.8, sampleTerrainHeight(-6.8, 13.8) - 0.15, 13.8], rot: 0.4, scale: 1.08 },
+      { pos: [-7.6, sampleTerrainHeight(-7.6, 12.2) - 0.15, 12.2], rot: 2.1, scale: 0.96 },
+      { pos: [7.4, sampleTerrainHeight(7.4, 12.6) - 0.15, 12.6], rot: 1.3, scale: 1.05 },
+      { pos: [-11.5, sampleTerrainHeight(-11.5, 4.5) - 0.15, 4.5], rot: 3.0, scale: 1.16 },
+      { pos: [-14.2, sampleTerrainHeight(-14.2, -1.5) - 0.15, -1.5], rot: 0.8, scale: 1.10 },
+      { pos: [16.2, sampleTerrainHeight(16.2, 10.2) - 0.15, 10.2], rot: 4.1, scale: 1.12 },
+      { pos: [-12.8, sampleTerrainHeight(-12.8, -15.2) - 0.15, -15.2], rot: 2.5, scale: 1.24 },
+      { pos: [13.4, sampleTerrainHeight(13.4, -14.8) - 0.15, -14.8], rot: 5.2, scale: 1.22 },
+      { pos: [-9.8, sampleTerrainHeight(-9.8, -26.4) - 0.15, -26.4], rot: 1.7, scale: 1.20 },
+      { pos: [9.8, sampleTerrainHeight(9.8, -26.4) - 0.15, -26.4], rot: 3.9, scale: 1.18 },
+      // Lush framing canopy ring & cliff-top giant trees (Ref 04 & 05 depth!)
+      { pos: [-16.5, sampleTerrainHeight(-16.5, 14.0) - 0.2, 14.0], rot: 1.1, scale: 1.28 },
+      { pos: [17.8, sampleTerrainHeight(17.8, 16.0) - 0.2, 16.0], rot: 2.9, scale: 1.22 },
+      { pos: [-19.5, sampleTerrainHeight(-19.5, 6.5) - 0.2, 6.5], rot: 4.4, scale: 1.32 },
+      { pos: [-21.0, sampleTerrainHeight(-21.0, -7.5) - 0.2, -7.5], rot: 0.6, scale: 1.35 },
+      { pos: [-19.5, sampleTerrainHeight(-19.5, -21.5) - 0.2, -21.5], rot: 3.5, scale: 1.30 },
+      { pos: [20.0, sampleTerrainHeight(20.0, -22.0) - 0.2, -22.0], rot: 1.9, scale: 1.28 },
+      { pos: [19.5, sampleTerrainHeight(19.5, -3.0) - 0.2, -3.0], rot: 5.0, scale: 1.25 },
+      { pos: [-15.8, sampleTerrainHeight(-15.8, -32.0) - 0.2, -32.0], rot: 2.2, scale: 1.38 },
+      { pos: [16.2, sampleTerrainHeight(16.2, -31.5) - 0.2, -31.5], rot: 0.3, scale: 1.35 },
+      { pos: [-5.0, sampleTerrainHeight(-5.0, 22.5) - 0.2, 22.5], rot: 4.8, scale: 1.18 },
+      { pos: [6.5, sampleTerrainHeight(6.5, 22.0) - 0.2, 22.0], rot: 1.6, scale: 1.15 },
+      // Crown-top cliff-edge trees echoing Ref 05!
+      { pos: [-15.5, 11.2, -36.0], rot: 0.9, scale: 1.45 },
+      { pos: [16.5, 11.4, -35.5], rot: 3.4, scale: 1.42 },
+      { pos: [-7.0, 14.2, -39.5], rot: 2.0, scale: 1.30 },
+      { pos: [8.5, 13.8, -39.0], rot: 4.6, scale: 1.32 },
+      { pos: [21.0, 9.2, -13.5], rot: 1.2, scale: 1.25 },
+    ];
+
+    // Graceful Sunlit Tropical Palms framing the turquoise lagoon, waterfalls & paths (Ref 05 signature!)
+    const palms: Array<{ pos: [number, number, number]; rot: number; scale: number }> = [
+      { pos: [7.8, sampleTerrainHeight(7.8, 8.8) - 0.1, 8.8], rot: 0.6, scale: 1.08 },
+      { pos: [14.8, sampleTerrainHeight(14.8, 7.6) - 0.1, 7.6], rot: 2.4, scale: 1.14 },
+      { pos: [15.4, sampleTerrainHeight(15.4, 0.5) - 0.1, 0.5], rot: 4.1, scale: 1.05 },
+      { pos: [7.6, sampleTerrainHeight(7.6, -3.2) - 0.1, -3.2], rot: 1.2, scale: 1.12 },
+      { pos: [14.2, sampleTerrainHeight(14.2, -8.2) - 0.1, -8.2], rot: 3.3, scale: 1.18 },
+      { pos: [7.2, sampleTerrainHeight(7.2, -9.8) - 0.1, -9.8], rot: 5.0, scale: 1.02 },
+      { pos: [-5.6, sampleTerrainHeight(-5.6, 10.2) - 0.1, 10.2], rot: 2.0, scale: 0.98 },
+      { pos: [-8.8, sampleTerrainHeight(-8.8, 2.0) - 0.1, 2.0], rot: 0.3, scale: 1.06 },
+      { pos: [-8.6, sampleTerrainHeight(-8.6, -10.2) - 0.1, -10.2], rot: 3.8, scale: 1.10 },
+      { pos: [8.5, sampleTerrainHeight(8.5, -21.5) - 0.1, -21.5], rot: 1.7, scale: 1.12 },
+      { pos: [-7.8, sampleTerrainHeight(-7.8, -22.2) - 0.1, -22.2], rot: 4.5, scale: 1.08 },
+      { pos: [-5.4, sampleTerrainHeight(-5.4, -30.5) - 0.1, -30.5], rot: 2.8, scale: 1.16 },
+      { pos: [5.6, sampleTerrainHeight(5.6, -30.5) - 0.1, -30.5], rot: 0.9, scale: 1.18 },
+      { pos: [13.5, sampleTerrainHeight(13.5, 13.8) - 0.1, 13.8], rot: 5.4, scale: 1.04 },
+    ];
+
+    // CC0 Photogrammetric Mossy Boulders framing stream banks, waterfall plunge pool & clearing (Ref 05!)
+    const boulders: Array<{ pos: [number, number, number]; rot: number; scale: number }> = [
+      { pos: [8.4, sampleTerrainHeight(8.4, 9.5) - 0.25, 9.5], rot: 0.5, scale: 1.15 },
+      { pos: [13.8, sampleTerrainHeight(13.8, 6.2) - 0.25, 6.2], rot: 2.2, scale: 1.35 },
+      { pos: [8.8, sampleTerrainHeight(8.8, 1.2) - 0.25, 1.2], rot: 4.0, scale: 1.05 },
+      { pos: [13.9, sampleTerrainHeight(13.9, -2.8) - 0.25, -2.8], rot: 1.1, scale: 1.45 },
+      { pos: [9.2, sampleTerrainHeight(9.2, -7.8) - 0.25, -7.8], rot: 3.4, scale: 1.30 },
+      { pos: [14.6, sampleTerrainHeight(14.6, -9.2) - 0.25, -9.2], rot: 5.1, scale: 1.60 },
+      { pos: [-5.2, sampleTerrainHeight(-5.2, 13.0) - 0.25, 13.0], rot: 0.9, scale: 1.00 },
+      { pos: [-8.2, sampleTerrainHeight(-8.2, 6.0) - 0.25, 6.0], rot: 2.7, scale: 1.25 },
+      { pos: [-10.8, sampleTerrainHeight(-10.8, -11.2) - 0.25, -11.2], rot: 1.8, scale: 1.40 },
+      { pos: [10.6, sampleTerrainHeight(10.6, -12.0) - 0.25, -12.0], rot: 4.4, scale: 1.35 },
+      { pos: [-6.4, sampleTerrainHeight(-6.4, -27.2) - 0.25, -27.2], rot: 3.1, scale: 1.20 },
+      { pos: [6.4, sampleTerrainHeight(6.4, -27.2) - 0.25, -27.2], rot: 0.4, scale: 1.20 },
+    ];
+
     const ferns: Array<{ pos: [number, number, number]; rot: number; scale: number }> = [
-      { pos: [-3.4, sampleTerrainHeight(-3.4, 12.2), 12.2], rot: 0.4, scale: 1.65 },
-      { pos: [3.6, sampleTerrainHeight(3.6, 11.4), 11.4], rot: 1.9, scale: 1.8 },
-      { pos: [-5.8, sampleTerrainHeight(-5.8, 7.6), 7.6], rot: 2.5, scale: 1.95 },
-      { pos: [6.4, sampleTerrainHeight(6.4, 7.2), 7.2], rot: 0.8, scale: 1.7 },
-      { pos: [13.2, sampleTerrainHeight(13.2, -3.5), -3.5], rot: 1.2, scale: 2.1 },
-      { pos: [15.8, sampleTerrainHeight(15.8, -6.2), -6.2], rot: 2.8, scale: 2.2 },
-      { pos: [-10.5, sampleTerrainHeight(-10.5, -1.8), -1.8], rot: 0.9, scale: 1.85 },
-      { pos: [-8.4, sampleTerrainHeight(-8.4, -14.2), -14.2], rot: 2.1, scale: 1.9 },
-      { pos: [8.8, sampleTerrainHeight(8.8, -13.5), -13.5], rot: 0.2, scale: 1.95 },
-      { pos: [-4.6, sampleTerrainHeight(-4.6, -25.4), -25.4], rot: 1.4, scale: 2.0 },
-      { pos: [4.8, sampleTerrainHeight(4.8, -25.2), -25.2], rot: 2.7, scale: 2.0 },
-      { pos: [12.4, sampleTerrainHeight(12.4, 1.5), 1.5], rot: 0.5, scale: 1.75 },
+      { pos: [-3.4, sampleTerrainHeight(-3.4, 12.2), 12.2], rot: 0.4, scale: 1.75 },
+      { pos: [3.6, sampleTerrainHeight(3.6, 11.4), 11.4], rot: 1.9, scale: 1.85 },
+      { pos: [-5.8, sampleTerrainHeight(-5.8, 7.6), 7.6], rot: 2.5, scale: 2.0 },
+      { pos: [6.4, sampleTerrainHeight(6.4, 7.2), 7.2], rot: 0.8, scale: 1.8 },
+      { pos: [13.2, sampleTerrainHeight(13.2, -3.5), -3.5], rot: 1.2, scale: 2.15 },
+      { pos: [15.8, sampleTerrainHeight(15.8, -6.2), -6.2], rot: 2.8, scale: 2.25 },
+      { pos: [-10.5, sampleTerrainHeight(-10.5, -1.8), -1.8], rot: 0.9, scale: 1.9 },
+      { pos: [-8.4, sampleTerrainHeight(-8.4, -14.2), -14.2], rot: 2.1, scale: 1.95 },
+      { pos: [8.8, sampleTerrainHeight(8.8, -13.5), -13.5], rot: 0.2, scale: 2.0 },
+      { pos: [-4.6, sampleTerrainHeight(-4.6, -25.4), -25.4], rot: 1.4, scale: 2.05 },
+      { pos: [4.8, sampleTerrainHeight(4.8, -25.2), -25.2], rot: 2.7, scale: 2.05 },
+      { pos: [12.4, sampleTerrainHeight(12.4, 1.5), 1.5], rot: 0.5, scale: 1.85 },
+      { pos: [-4.2, sampleTerrainHeight(-4.2, 2.5), 2.5], rot: 1.1, scale: 1.9 },
+      { pos: [4.6, sampleTerrainHeight(4.6, 1.8), 1.8], rot: 2.3, scale: 1.85 },
+      { pos: [-6.8, sampleTerrainHeight(-6.8, -7.2), -7.2], rot: 0.7, scale: 2.0 },
+      { pos: [6.6, sampleTerrainHeight(6.6, -6.5), -6.5], rot: 3.1, scale: 1.95 },
     ];
     const anthuriums: Array<{ pos: [number, number, number]; rot: number; scale: number }> = [
-      { pos: [7.8, sampleTerrainHeight(7.8, 5.2), 5.2], rot: 0.6, scale: 2.2 },
-      { pos: [12.1, sampleTerrainHeight(12.1, 3.8), 3.8], rot: 2.1, scale: 2.0 },
-      { pos: [-4.2, sampleTerrainHeight(-4.2, 8.8), 8.8], rot: 1.3, scale: 2.1 },
+      { pos: [7.8, sampleTerrainHeight(7.8, 5.2), 5.2], rot: 0.6, scale: 2.25 },
+      { pos: [12.1, sampleTerrainHeight(12.1, 3.8), 3.8], rot: 2.1, scale: 2.05 },
+      { pos: [-4.2, sampleTerrainHeight(-4.2, 8.8), 8.8], rot: 1.3, scale: 2.15 },
       { pos: [14.2, sampleTerrainHeight(14.2, -5.0), -5.0], rot: 2.6, scale: 2.3 },
-      { pos: [-11.6, sampleTerrainHeight(-11.6, -4.6), -4.6], rot: 0.3, scale: 2.0 },
-      { pos: [4.0, sampleTerrainHeight(4.0, -26.5), -26.5], rot: 1.8, scale: 2.2 },
+      { pos: [-11.6, sampleTerrainHeight(-11.6, -4.6), -4.6], rot: 0.3, scale: 2.05 },
+      { pos: [4.0, sampleTerrainHeight(4.0, -26.5), -26.5], rot: 1.8, scale: 2.25 },
+      { pos: [-3.8, sampleTerrainHeight(-3.8, 16.0), 16.0], rot: 0.9, scale: 2.1 },
+      { pos: [5.2, sampleTerrainHeight(5.2, 15.2), 15.2], rot: 2.4, scale: 2.0 },
     ];
     const calatheas: Array<{ pos: [number, number, number]; rot: number; scale: number }> = [
-      { pos: [-2.8, sampleTerrainHeight(-2.8, 15.2), 15.2], rot: 1.1, scale: 1.8 },
-      { pos: [4.4, sampleTerrainHeight(4.4, 13.8), 13.8], rot: 2.4, scale: 1.9 },
-      { pos: [8.6, sampleTerrainHeight(8.6, 2.2), 2.2], rot: 0.2, scale: 1.8 },
-      { pos: [-13.2, sampleTerrainHeight(-13.2, 4.6), 4.6], rot: 1.7, scale: 2.0 },
-      { pos: [10.4, sampleTerrainHeight(10.4, -17.2), -17.2], rot: 2.9, scale: 2.1 },
+      { pos: [-2.8, sampleTerrainHeight(-2.8, 15.2), 15.2], rot: 1.1, scale: 1.85 },
+      { pos: [4.4, sampleTerrainHeight(4.4, 13.8), 13.8], rot: 2.4, scale: 1.95 },
+      { pos: [8.6, sampleTerrainHeight(8.6, 2.2), 2.2], rot: 0.2, scale: 1.85 },
+      { pos: [-13.2, sampleTerrainHeight(-13.2, 4.6), 4.6], rot: 1.7, scale: 2.05 },
+      { pos: [10.4, sampleTerrainHeight(10.4, -17.2), -17.2], rot: 2.9, scale: 2.15 },
+      { pos: [-5.6, sampleTerrainHeight(-5.6, -3.5), -3.5], rot: 1.5, scale: 1.95 },
     ];
     const keepRatio = profile.vegetationDensity;
     return {
-      ferns: ferns.slice(0, Math.max(4, Math.round(ferns.length * keepRatio))),
-      anthuriums: anthuriums.slice(0, Math.max(2, Math.round(anthuriums.length * keepRatio))),
-      calatheas: calatheas.slice(0, Math.max(2, Math.round(calatheas.length * keepRatio))),
+      canopyTrees: canopyTrees.slice(0, Math.max(12, Math.round(canopyTrees.length * Math.min(1, keepRatio + 0.15)))),
+      palms: palms.slice(0, Math.max(6, Math.round(palms.length * keepRatio))),
+      boulders: boulders.slice(0, Math.max(6, Math.round(boulders.length * keepRatio))),
+      ferns: ferns.slice(0, Math.max(6, Math.round(ferns.length * keepRatio))),
+      anthuriums: anthuriums.slice(0, Math.max(3, Math.round(anthuriums.length * keepRatio))),
+      calatheas: calatheas.slice(0, Math.max(3, Math.round(calatheas.length * keepRatio))),
     };
   }, [profile.vegetationDensity]);
 
@@ -769,63 +998,107 @@ function BrazilForestEnvironment({
     return c;
   }, [roots.scene, profile]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
+    const dt = Math.min(0.05, delta);
+    waterfallMap.offset.y = (waterfallMap.offset.y + dt * 0.65) % 1;
     if (streamRef.current && profile.waterShimmer) {
       const mat = streamRef.current.material as THREE.MeshStandardMaterial;
-      mat.emissiveIntensity = (springRestored ? 0.52 : 0.14) + Math.sin(clock.elapsedTime * 2.4) * 0.06;
+      mat.emissiveIntensity = (springRestored ? 0.56 : 0.24) + Math.sin(clock.elapsedTime * 2.4) * 0.06;
     }
   });
 
   return (
-    <group name="ForestEnvironment_V3">
+    <group name="ForestEnvironment_V4">
+      <BrazilSkyDome />
       <primitive object={envScene} />
 
-      {/* Ref 04 & 05: Lagoa e riacho turquesa luminoso + cachoeiras em camadas */}
+      {/* Ref 04 & 05: Lagoa e riacho turquesa cristalino + cachoeiras animadas em camadas */}
       <mesh
         ref={streamRef}
-        position={[11.2, -0.30, 2.0]}
+        position={[11.2, -0.26, 2.0]}
         rotation={[-Math.PI / 2, 0, -0.08]}
         receiveShadow={profile.shadows}
       >
-        <planeGeometry args={[5.4, 25.0]} />
+        <planeGeometry args={[6.2, 26.5]} />
         <meshStandardMaterial
-          color={springRestored ? '#28e2d4' : '#4a8e88'}
-          emissive={springRestored ? '#14b8a6' : '#0f5c5c'}
-          emissiveIntensity={springRestored ? 0.48 : 0.16}
-          roughness={0.08}
-          metalness={0.14}
+          color={springRestored ? '#24ece0' : '#28b8b8'}
+          emissive={springRestored ? '#14b8a6' : '#0e7490'}
+          emissiveIntensity={springRestored ? 0.52 : 0.24}
+          roughness={0.07}
+          metalness={0.18}
+          transparent
+          opacity={0.88}
+        />
+      </mesh>
+      {/* Cachoeira principal sob a ponte de pedra leste (Ref 05!) */}
+      <mesh position={[11.4, 2.6, -10.1]} rotation={[0.14, -0.18, 0]}>
+        <planeGeometry args={[4.2, 6.8]} />
+        <meshStandardMaterial
+          map={waterfallMap}
+          color={springRestored ? '#c2fffb' : '#b2f5f2'}
+          emissive={springRestored ? '#2dd4bf' : '#22a3a8'}
+          emissiveIntensity={springRestored ? 0.55 : 0.28}
+          roughness={0.12}
           transparent
           opacity={0.86}
-        />
-      </mesh>
-      <mesh position={[11.4, 2.2, -10.2]} rotation={[0.14, -0.18, 0]}>
-        <planeGeometry args={[3.8, 5.8]} />
-        <meshStandardMaterial
-          color={springRestored ? '#8efcf2' : '#9ed4d2'}
-          emissive={springRestored ? '#2dd4bf' : '#266c74'}
-          emissiveIntensity={springRestored ? 0.55 : 0.18}
-          roughness={0.12}
-          transparent
-          opacity={0.68}
           side={THREE.DoubleSide}
           depthWrite={false}
         />
       </mesh>
-      <mesh position={[14.2, 3.6, -12.8]} rotation={[0.12, -0.22, 0]}>
-        <planeGeometry args={[2.6, 5.2]} />
+      {/* Segunda queda d'agua lateral na falesia leste */}
+      <mesh position={[15.2, 4.4, -12.4]} rotation={[0.12, -0.24, 0]}>
+        <planeGeometry args={[3.2, 7.6]} />
         <meshStandardMaterial
-          color="#a8fff8"
+          map={waterfallMap}
+          color="#d4fffd"
           emissive="#2dd4bf"
-          emissiveIntensity={springRestored ? 0.50 : 0.22}
+          emissiveIntensity={springRestored ? 0.52 : 0.26}
           roughness={0.12}
           transparent
-          opacity={0.58}
+          opacity={0.80}
           side={THREE.DoubleSide}
           depthWrite={false}
         />
+      </mesh>
+      {/* Cachoeiras gemeas monumentais da falesia do santuario norte (profundidade Ref 04 & 05!) */}
+      <mesh position={[-5.2, 6.2, -35.8]} rotation={[0.08, 0.14, 0]}>
+        <planeGeometry args={[4.4, 13.5]} />
+        <meshStandardMaterial
+          map={waterfallMap}
+          color="#d8fffe"
+          emissive="#38e8da"
+          emissiveIntensity={0.34}
+          roughness={0.14}
+          transparent
+          opacity={0.78}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh position={[5.6, 6.0, -35.5]} rotation={[0.08, -0.16, 0]}>
+        <planeGeometry args={[4.0, 12.8]} />
+        <meshStandardMaterial
+          map={waterfallMap}
+          color="#d8fffe"
+          emissive="#38e8da"
+          emissiveIntensity={0.34}
+          roughness={0.14}
+          transparent
+          opacity={0.76}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+      {/* Espuma suave de neblina na base da cachoeira */}
+      <mesh position={[11.4, -0.12, -9.2]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[2.8, 24]} />
+        <meshBasicMaterial color="#d4fffb" transparent opacity={0.36} depthWrite={false} />
       </mesh>
 
-      {/* Flora CC0 fotogrametrica via InstancedMesh (apenas 3 draw calls para todas as 23 plantas!) */}
+      {/* Floresta exuberante via THREE.InstancedMesh: arvores monumentais, palmeiras, rochas e flora CC0! */}
+      <InstancedMultiMeshSpecies url={CORE_ASSETS.canopyTree} placements={botanicalPlacements.canopyTrees} profile={profile} castShadow />
+      <InstancedMultiMeshSpecies url={CORE_ASSETS.palm} placements={botanicalPlacements.palms} profile={profile} castShadow />
+      <InstancedMultiMeshSpecies url={CORE_ASSETS.boulder} placements={botanicalPlacements.boulders} profile={profile} castShadow={false} />
       <InstancedBotanicalSpecies url={CORE_ASSETS.fern} placements={botanicalPlacements.ferns} profile={profile} />
       <InstancedBotanicalSpecies url={CORE_ASSETS.anthurium} placements={botanicalPlacements.anthuriums} profile={profile} />
       <InstancedBotanicalSpecies url={CORE_ASSETS.calathea} placements={botanicalPlacements.calatheas} profile={profile} />
