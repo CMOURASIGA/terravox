@@ -1,0 +1,22 @@
+{
+  "territory": "mexico",
+  "renderInfoClearing": {
+    "drawCalls": 222,
+    "triangles": 550774,
+    "geometries": 114,
+    "textures": 157,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 159,
+    "triangles": 521910,
+    "geometries": 114,
+    "textures": 157,
+    "shadowsEnabled": true
+  },
+  "videoBytes": 5179427,
+  "videoDurationSec": 140.96,
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

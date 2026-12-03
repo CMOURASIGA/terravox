@@ -98,6 +98,7 @@ export interface TerritoryRelicManifest {
 
 export interface TerritoryGuardianManifest {
   archetype: GuardianArchetype;
+  modelUrl?: string;
   name: string;
   title: string;
   maxHp: number;

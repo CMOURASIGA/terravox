@@ -18,8 +18,9 @@ import {
   getActiveWorldRelics,
   sampleTerrainHeight,
 } from '../game/worldData';
+import { MexicoValleyEnvironment } from './Phase2Environments';
 
-const CORE_ASSETS = {
+export const CORE_ASSETS = {
   explorer: '/assets/forest-v2/explorer.glb',
   spirit: '/assets/forest-v2/spirit.glb',
   portal: '/assets/forest-v2/portal.glb',
@@ -40,6 +41,9 @@ const CORE_ASSETS = {
   cc0Shrub: '/assets/forest-v2/nature/cc0_shrub.glb',
   cc0GrassTuft: '/assets/forest-v2/nature/cc0_grass_tuft.glb',
   cc0Pachira: '/assets/forest-v2/nature/cc0_pachira.glb',
+  mexicoTerrain: '/assets/v3/biomes/mexico_terrain.glb',
+  mexicoPyramid: '/assets/v3/biomes/mexico_pyramid.glb',
+  mexicoAgave: '/assets/v3/biomes/mexico_agave.glb',
   waterfallTex: '/assets/forest-v2/brazil_waterfall_rgba.png',
   anthurium: '/assets/forest-v2/cc0/anthurium_botany_01.glb',
   calathea: '/assets/forest-v2/cc0/calathea_orbifolia_01.glb',
@@ -74,7 +78,7 @@ useGLTF.preload(CORE_ASSETS.shrine);
 useGLTF.preload(CORE_ASSETS.spring);
 useGLTF.preload(CORE_ASSETS.relic);
 
-function configureSceneForProfile(
+export function configureSceneForProfile(
   root: THREE.Object3D,
   profile: GraphicsProfileConfig,
   castShadow: boolean,
@@ -130,7 +134,7 @@ function configureSceneForProfile(
  * Renderiza multiplas instancias de um GLB de 1 mesh usando THREE.InstancedMesh
  * (1 draw call para todas as instancias da especie — reducao drastica de draw calls!).
  */
-function InstancedBotanicalSpecies({
+export function InstancedBotanicalSpecies({
   url,
   placements,
   profile,
@@ -209,14 +213,14 @@ function InstancedBotanicalSpecies({
  * Renderiza multiplas instancias de um GLB multi-mesh/multi-material (ex.: tronco + copa + cipos)
  * via THREE.InstancedMesh (1 draw call por sub-malha, dezenas de arvores e palmeiras com custo minimo!).
  */
-type MultiMeshPlacement = {
+export type MultiMeshPlacement = {
   pos: [number, number, number];
   rot: number;
   scale: number | [number, number, number];
   tilt?: [number, number];
 };
 
-function InstancedMultiMeshSpecies({
+export function InstancedMultiMeshSpecies({
   url,
   placements,
   profile,
@@ -368,7 +372,10 @@ export function GuardianBossV2({
   manifest?: TerritoryManifest;
 }) {
   const activeManifest = manifest || getActiveTerritory();
-  const guardianUrl = GUARDIAN_URLS[activeManifest.guardian.archetype] || GUARDIAN_URLS.roots;
+  const guardianUrl =
+    activeManifest.guardian.modelUrl ||
+    GUARDIAN_URLS[activeManifest.guardian.archetype] ||
+    GUARDIAN_URLS.roots;
   const gltf = useGLTF(guardianUrl);
   const groupRef = useRef<THREE.Group>(null);
   const shieldRef = useRef<THREE.Mesh>(null);
@@ -1497,6 +1504,9 @@ export function ForestEnvironmentV2({
 
   if (activeManifest.biomeKit === 'forest_brazil') {
     return <BrazilForestEnvironment springRestored={springRestored} profile={profile} />;
+  }
+  if (activeManifest.id === 'mexico') {
+    return <MexicoValleyEnvironment springRestored={springRestored} profile={profile} />;
   }
 
   return (

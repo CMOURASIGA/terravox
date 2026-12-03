@@ -51,6 +51,7 @@ interface CompactTerritorySeed {
   relicNames: [string, string, string, string, string];
   guardian: {
     archetype: TerritoryManifest['guardian']['archetype'];
+    modelUrl?: string;
     name: string;
     title: string;
     colorPrimary: string;
@@ -197,6 +198,7 @@ export function buildManifestFromSeed(s: CompactTerritorySeed): TerritoryManifes
     relics,
     guardian: {
       archetype: s.guardian.archetype,
+      modelUrl: s.guardian.modelUrl,
       name: s.guardian.name,
       title: s.guardian.title,
       maxHp,
@@ -294,13 +296,13 @@ export const LEVELS_1_TO_5_MANIFESTS: TerritoryManifest[] = [
     narrativeIntro: 'O Relógio Solar do templo escureceu. Desvende os saberes mesoamericanos para despertar o Raio Solar.',
     narrativeVictory: 'A luz dourada volta a coroar as pirâmides escalonadas do Vale do México!',
     cardGradient: 'from-amber-800/90 via-orange-900/85 to-stone-950/90',
-    skyColor: '#98d8dc',
-    fogColor: '#8dc4b8',
-    fogDensity: 0.0085,
-    sunColor: '#ffe0a0',
-    sunIntensity: 3.0,
-    hemiSky: '#e8f8f5',
-    hemiGround: '#6c5a38',
+    skyColor: '#72cdd6',
+    fogColor: '#98d6cc',
+    fogDensity: 0.0062,
+    sunColor: '#ffe4a8',
+    sunIntensity: 3.15,
+    hemiSky: '#e8faf6',
+    hemiGround: '#4a5a36',
     groundColor: '#5c7c44',
     trailColor: '#c9a06c',
     accentColor: '#f59e0b',
@@ -330,7 +332,6 @@ export const LEVELS_1_TO_5_MANIFESTS: TerritoryManifest[] = [
       title: 'Colosso Escalonado de Teotihuacán',
       colorPrimary: '#f59e0b',
       colorPhase2: '#ef4444',
-      tintHex: '#d49a5a',
       attackFocus: 'aoe',
       vulnerabilityHint: 'Ative o Raio Solar (Q) para dissipar o escudo solar na Fase 2!',
     },
