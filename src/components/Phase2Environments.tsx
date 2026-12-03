@@ -447,3 +447,123 @@ export function MexicoValleyEnvironment({
     </group>
   );
 }
+
+/**
+ * FASE 2 — TERRITORIO 2: AREIAS DO EGITO (VALE DO NILO & TEMPLO DE KARNAK — REF 07)
+ */
+export function EgyptNileEnvironment({
+  springRestored,
+  profile,
+}: {
+  springRestored: boolean;
+  profile: GraphicsProfileConfig;
+}) {
+  const terrainGltf = useGLTF(CORE_ASSETS.egyptTerrain);
+  const templeGltf = useGLTF(CORE_ASSETS.egyptTemple);
+
+  const terrainScene = useMemo(() => {
+    const c = terrainGltf.scene.clone(true);
+    configureSceneForProfile(c, profile, false, true);
+    return c;
+  }, [terrainGltf.scene, profile]);
+
+  const templeScene = useMemo(() => {
+    const c = templeGltf.scene.clone(true);
+    configureSceneForProfile(c, profile, true, true);
+    return c;
+  }, [templeGltf.scene, profile]);
+
+  const placements = useMemo(() => {
+    // cc0_desert_rock.glb native size is 19.2m x 5.4m x 41.1m (photogrammetric sandstone mesa!)
+    // Place full canyon ridges along outer valley flanks (±33m) + small scaled boulders (0.12-0.16) near dunes & oasis!
+    const desertRocks: MultiMeshPlacement[] = [
+      // Outer Nile Canyon Sandstone Mesa Flanks (leaving wide sunlit desert corridor straight to Karnak & Sphinx!)
+      { pos: [-33.0, -1.2, -16.0], rot: 0.08, scale: [0.72, 1.45, 0.78] },
+      { pos: [33.5, -1.2, -16.0], rot: Math.PI - 0.08, scale: [0.72, 1.42, 0.78] },
+      { pos: [-34.0, -1.4, 14.0], rot: -0.10, scale: [0.68, 1.15, 0.65] },
+      { pos: [34.5, -1.4, 14.0], rot: Math.PI + 0.10, scale: [0.68, 1.12, 0.65] },
+      // Natural wind-sculpted sandstone boulders (~2.5-4.5m wide) accenting dunes & oasis shore
+      { pos: [-14.2, sampleTerrainHeight(-14.2, 14.8) - 0.2, 14.8], rot: 0.7, scale: [0.16, 0.28, 0.14] },
+      { pos: [15.4, sampleTerrainHeight(15.4, 9.2) - 0.2, 9.2], rot: 2.1, scale: [0.15, 0.25, 0.13] },
+      { pos: [15.2, sampleTerrainHeight(15.2, -0.4) - 0.2, -0.4], rot: 4.0, scale: [0.15, 0.26, 0.13] },
+      { pos: [-15.8, sampleTerrainHeight(-15.8, -14.2) - 0.25, -14.2], rot: 1.5, scale: [0.18, 0.32, 0.16] },
+      { pos: [16.0, sampleTerrainHeight(16.0, -14.8) - 0.25, -14.8], rot: 3.6, scale: [0.18, 0.30, 0.16] },
+    ];
+
+    // Curved Egyptian Date Palms clustering around Nile Oasis (10.5, 4.5) & flanking the Karnak colonnade!
+    const datePalms: MultiMeshPlacement[] = [
+      { pos: [14.2, sampleTerrainHeight(14.2, 6.2) - 0.12, 6.2], rot: 0.6, scale: 1.15 },
+      { pos: [13.8, sampleTerrainHeight(13.8, 1.8) - 0.12, 1.8], rot: 2.3, scale: 1.22 },
+      { pos: [7.6, sampleTerrainHeight(7.6, 7.6) - 0.12, 7.6], rot: 4.1, scale: 1.05 },
+      { pos: [12.4, sampleTerrainHeight(12.4, 8.6) - 0.12, 8.6], rot: 1.4, scale: 1.10 },
+      { pos: [-9.8, sampleTerrainHeight(-9.8, 12.2) - 0.12, 12.2], rot: 3.0, scale: 1.18 },
+      { pos: [10.4, sampleTerrainHeight(10.4, 12.6) - 0.12, 12.6], rot: 5.2, scale: 1.14 },
+      { pos: [-13.6, sampleTerrainHeight(-13.6, 1.4) - 0.12, 1.4], rot: 0.9, scale: 1.20 },
+      { pos: [-12.4, sampleTerrainHeight(-12.4, -13.2) - 0.12, -13.2], rot: 2.7, scale: 1.24 },
+      { pos: [12.8, sampleTerrainHeight(12.8, -13.4) - 0.12, -13.4], rot: 4.6, scale: 1.24 },
+      { pos: [-14.2, sampleTerrainHeight(-14.2, -25.4) - 0.12, -25.4], rot: 1.8, scale: 1.28 },
+      { pos: [14.6, sampleTerrainHeight(14.6, -25.6) - 0.12, -25.6], rot: 3.5, scale: 1.28 },
+    ];
+
+    // Nile Oasis papyrus/reeds hugging the turquoise oasis shore
+    const oasisReeds: MultiMeshPlacement[] = [
+      { pos: [7.4, sampleTerrainHeight(7.4, 5.2), 5.2], rot: 0.4, scale: 1.35 },
+      { pos: [8.2, sampleTerrainHeight(8.2, 2.0), 2.0], rot: 1.9, scale: 1.45 },
+      { pos: [12.8, sampleTerrainHeight(12.8, 2.6), 2.6], rot: 3.2, scale: 1.40 },
+      { pos: [13.2, sampleTerrainHeight(13.2, 6.0), 6.0], rot: 4.7, scale: 1.45 },
+      { pos: [10.2, sampleTerrainHeight(10.2, 7.6), 7.6], rot: 2.5, scale: 1.35 },
+      { pos: [10.8, sampleTerrainHeight(10.8, 1.4), 1.4], rot: 0.8, scale: 1.40 },
+    ];
+
+    const keep = profile.vegetationDensity;
+    return {
+      desertRocks: desertRocks.slice(0, Math.max(7, Math.round(desertRocks.length * keep))),
+      datePalms: datePalms.slice(0, Math.max(7, Math.round(datePalms.length * keep))),
+      oasisReeds: oasisReeds.slice(0, Math.max(4, Math.round(oasisReeds.length * keep))),
+    };
+  }, [profile.vegetationDensity]);
+
+  return (
+    <group name="EgyptNile_Phase2_V5">
+      {/* Ref 07: Por-do-sol dourado-ambar intenso sobre dunas e desfiladeiro do Vale do Nilo */}
+      <AtmosphericSkyDome
+        zenith="#4c5c94"
+        mid="#e28a46"
+        horizon="#ffd482"
+        sunGlow="#fff3b8"
+        sunDir={[0.24, 0.14, -0.96]}
+        sunDiscSize={0.014}
+      />
+      <LayeredMountainHorizon
+        nearBase="#744224"
+        nearPeak="#c4783e"
+        farBase="#9c5e34"
+        farPeak="#ebb26c"
+        sunTint="#ffe296"
+        nearMaxH={18}
+        farMaxH={30}
+        seed={4.1}
+      />
+
+      {/* Terreno de dunas fotogrametricas CC0 1:1 + Colunata de Karnak, Pilones, Busto Colossal da Esfinge, Obeliscos e Piramides */}
+      <primitive object={terrainScene} />
+      <primitive object={templeScene} />
+
+      {/* Oasis cristalino do Nilo (GLSL) */}
+      <CrystalWaterPool
+        position={[10.5, sampleTerrainHeight(10.5, 4.5) + 0.18, 4.5]}
+        size={[7.8, 7.6]}
+        deepColor="#0c4c5c"
+        shallowColor="#2ec4b6"
+        skyColor="#ffdca2"
+        restored={springRestored}
+        profile={profile}
+      />
+
+      {/* Afloramentos rochosos deserticos CC0 + Tamareiras curvas + Juncos do Oasis */}
+      <InstancedMultiMeshSpecies url={CORE_ASSETS.cc0DesertRock} placements={placements.desertRocks} profile={profile} castShadow={false} />
+      <InstancedMultiMeshSpecies url={CORE_ASSETS.egyptPalm} placements={placements.datePalms} profile={profile} castShadow doubleSideFoliage />
+      <InstancedMultiMeshSpecies url={CORE_ASSETS.cc0GrassTuft} placements={placements.oasisReeds} profile={profile} castShadow={false} doubleSideFoliage />
+    </group>
+  );
+}

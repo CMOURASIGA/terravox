@@ -260,13 +260,13 @@ def run_capture(tid: str):
                 window.__terravoxV2.teleportPlayer({x0}, {z0}, {yaw0});
                 window.__terravoxV2.setCameraAngles({cy0}, {cp0}, {cd0});
             }}''')
-            raf_step(4)
+            raf_step(3)
             t_anim = time.time()
-            raf_step(6)
+            raf_step(4)
 
             # Walk forward along ceremonial path
             pv.keyboard.down('KeyW')
-            raf_step(16)
+            raf_step(9)
             pv.keyboard.up('KeyW')
 
             # Landmark view
@@ -275,7 +275,7 @@ def run_capture(tid: str):
                 window.__terravoxV2.teleportPlayer({xl}, {zl}, {yawl});
                 window.__terravoxV2.setCameraAngles({cyl}, {cpl}, {cdl});
             }}''')
-            raf_step(10)
+            raf_step(6)
 
             # Real-time Guardian combat
             xc, zc, yawc, cyc, cpc, cdc = cfg['shots']['combat']
@@ -283,10 +283,10 @@ def run_capture(tid: str):
                 window.__terravoxV2.teleportPlayer({xc}, {zc}, {yawc});
                 window.__terravoxV2.setCameraAngles({cyc}, {cpc}, {cdc});
             }}''')
-            raf_step(8)
-            for _ in range(3):
+            raf_step(5)
+            for _ in range(2):
                 pv.evaluate('() => window.__terravoxV2.triggerAction("melee")')
-                raf_step(6)
+                raf_step(5)
 
             t_anim_end = time.time()
             raw_webm = Path(pv.video.path())

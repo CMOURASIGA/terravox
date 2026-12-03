@@ -1,0 +1,22 @@
+{
+  "territory": "egito",
+  "renderInfoClearing": {
+    "drawCalls": 227,
+    "triangles": 443113,
+    "geometries": 112,
+    "textures": 138,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 173,
+    "triangles": 430891,
+    "geometries": 114,
+    "textures": 138,
+    "shadowsEnabled": true
+  },
+  "videoBytes": 2396593,
+  "videoDurationSec": 65.64,
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

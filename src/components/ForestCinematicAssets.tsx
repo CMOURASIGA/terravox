@@ -18,7 +18,7 @@ import {
   getActiveWorldRelics,
   sampleTerrainHeight,
 } from '../game/worldData';
-import { MexicoValleyEnvironment } from './Phase2Environments';
+import { EgyptNileEnvironment, MexicoValleyEnvironment } from './Phase2Environments';
 
 export const CORE_ASSETS = {
   explorer: '/assets/forest-v2/explorer.glb',
@@ -44,6 +44,10 @@ export const CORE_ASSETS = {
   mexicoTerrain: '/assets/v3/biomes/mexico_terrain.glb',
   mexicoPyramid: '/assets/v3/biomes/mexico_pyramid.glb',
   mexicoAgave: '/assets/v3/biomes/mexico_agave.glb',
+  egyptTerrain: '/assets/v3/biomes/egypt_terrain.glb',
+  egyptTemple: '/assets/v3/biomes/egypt_temple.glb',
+  egyptPalm: '/assets/v3/biomes/egypt_palm.glb',
+  cc0DesertRock: '/assets/v3/biomes/cc0_desert_rock.glb',
   waterfallTex: '/assets/forest-v2/brazil_waterfall_rgba.png',
   anthurium: '/assets/forest-v2/cc0/anthurium_botany_01.glb',
   calathea: '/assets/forest-v2/cc0/calathea_orbifolia_01.glb',
@@ -1507,6 +1511,9 @@ export function ForestEnvironmentV2({
   }
   if (activeManifest.id === 'mexico') {
     return <MexicoValleyEnvironment springRestored={springRestored} profile={profile} />;
+  }
+  if (activeManifest.id === 'egito') {
+    return <EgyptNileEnvironment springRestored={springRestored} profile={profile} />;
   }
 
   return (
