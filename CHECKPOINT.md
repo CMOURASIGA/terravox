@@ -1,5 +1,9 @@
 # CHECKPOINT — TerraVox V3 (OS-TVX-003 Release Candidate)
 
+> Registro histórico da V3, preservado em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/CHECKPOINT.md). Não constitui direção artística vigente. Em caso de conflito, siga exclusivamente [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md) e [AGENTS.md](./AGENTS.md).
+
+**Novo checkpoint:** revisão documental apenas. Iara e Beija-luz não atendem ao padrão visual; demais assets pendentes. A próxima intervenção autorizável é uma única prova de Iara conforme a Art Bible, sem alterar motor ou gerar lotes. Nenhum novo desenvolvimento foi iniciado.
+
 - **Data / Ciclo:** OS-TVX-003 — Entrega Completa da Versão Candidata à Produção (V3.0 RC1)
 - **Branch ativa:** `work/antigravity-terravox-production-v3` (derivada do commit `b642f36`)
 - **Entregas anteriores preservadas:**
@@ -19,6 +23,6 @@
    - Painéis comparativos reais (`comparativo-v1-v2-v3.jpg`, `comparativo-referencias-v3.jpg`, `guardian_family_sheet.jpg`, `mosaico-40-territorios.jpg`).
 5. **Fase 4 — Empacotamento Final (`SHA256SUMS.txt`) e 20 Documentos Sincronizados:** Pacotes `TerraVox-Offline.zip`, `TerraVox-Windows.zip`, `TerraVox-Source.zip` validados via `smoke-offline-package.mjs` e todos os 20 documentos obrigatórios sincronizados na branch V3.
 
-## Próximo Passo Exclusivo
+## Próximo passo vigente
 
-- **Submissão ao Product Owner** para avaliação presencial dos **GATES 01 a 05**, testes em GPU física e Windows 10/11 (`BLK-002`), e eventual autorização explícita de promoção/publicação.
+Aguardar autorização do PO para a prova única de Iara. A homologação técnica, correções e distribuição permanecem separadas. Não promover para produção.
