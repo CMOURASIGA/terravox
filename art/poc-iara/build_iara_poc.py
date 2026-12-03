@@ -29,7 +29,7 @@ REPO_ROOT = ROOT.parent.parent
 TEX_DIR = ROOT / 'textures'
 OUT_GLB = REPO_ROOT / 'public/assets/forest-v2/explorer.glb'
 OUT_BLEND = ROOT / 'iara_poc.blend'
-OUT_RENDERS = REPO_ROOT / 'docs/validation/poc-iara'
+OUT_RENDERS = REPO_ROOT / 'docs/validation/poc-iara-v2'
 OUT_RENDERS.mkdir(parents=True, exist_ok=True)
 
 MPFB_DATA = Path('/home/antigravity/.cache/mpfb2/repo/src/mpfb/data')
@@ -246,6 +246,8 @@ def make_pbr_mat(
     alpha_clip: float = 0.35,
     subsurface: float = 0.0,
     coat: float = 0.0,
+    emissive_color=None,
+    emissive_strength: float = 0.0,
     double_sided: bool = False,
     uv_scale: float = 1.0,
 ):
@@ -261,11 +263,15 @@ def make_pbr_mat(
     bsdf.inputs['Roughness'].default_value = roughness
     if 'Coat Weight' in bsdf.inputs and coat > 0:
         bsdf.inputs['Coat Weight'].default_value = coat
-        bsdf.inputs['Coat Roughness'].default_value = 0.06
+        bsdf.inputs['Coat Roughness'].default_value = 0.08
     if 'Subsurface Weight' in bsdf.inputs and subsurface > 0:
         bsdf.inputs['Subsurface Weight'].default_value = subsurface
         if 'Subsurface Scale' in bsdf.inputs:
             bsdf.inputs['Subsurface Scale'].default_value = 0.012
+    if emissive_color is not None and emissive_strength > 0.0:
+        if 'Emission Color' in bsdf.inputs:
+            bsdf.inputs['Emission Color'].default_value = emissive_color
+            bsdf.inputs['Emission Strength'].default_value = emissive_strength
 
     mapping = None
     if uv_scale != 1.0:
@@ -391,8 +397,12 @@ def smooth_curve_pts(pts, smooth_iters: int = 6, subdivide: bool = True):
     return cur
 
 
-def build_hair_scalp_and_cards(body_obj, joints, mat_scalp, mat_hair):
-    """Constroi couro cabeludo natural + ~164 Hair Cards largos e ondulados (Ref 01: testa proporcional, ondas cheias e perfil limpo!)."""
+def build_kena_stylized_hair(body_obj, joints, mat_hair_sculpt, mat_hair_wisp):
+    """Cabelo estilizado em 2 camadas (direcao Kena: Bridge of Spirits + Ref 01):
+    1. Coroa volumetrica continua esculpida com risca natural FECHADA (ZERO abertura/buraco no topo!).
+    2. 86 mechas 3D volumetricas fechadas em secao crescente-eliptica com ondas em S e pontas afinadas
+       em cachos organicos (ZERO fitas planas sobrepostas, volume continuo e perfil 100% livre!).
+    3. 20 fios soltos (wisps) delicados com alfa apenas para suavizar a linha da testa e pontas externas."""
     head_c = joints['joint-head']
     l_eye = joints['joint-l-eye']
     sh_l = joints['joint-l-shoulder']
@@ -403,33 +413,7 @@ def build_hair_scalp_and_cards(body_obj, joints, mat_scalp, mat_hair):
     skull_rx = 0.080
     skull_ry = 0.096
     skull_rz = 0.094
-
-    # 1. Scalp cap natural na linha anatomica da testa (l_eye.z + 0.056) e nuca, escondido sob a franja dividida
-    bpy.ops.object.select_all(action='DESELECT')
-    body_obj.select_set(True)
-    bpy.context.view_layer.objects.active = body_obj
-    bpy.ops.object.duplicate()
-    scalp = bpy.context.active_object
-    scalp.name = 'Iara_HairScalp'
-    bm_s = bmesh.new()
-    bm_s.from_mesh(scalp.data)
-    del_faces = []
-    for f in bm_s.faces:
-        fc = f.calc_center_median()
-        hairline_z_here = l_eye.z + 0.058 - 0.020 * min(1.0, (abs(fc.x) / 0.072) ** 2)
-        is_back = fc.y > skull_c.y - 0.004 and fc.z > head_c.z + 0.015
-        is_crown = fc.z > hairline_z_here and fc.y > l_eye.y - 0.002
-        if not (is_back or is_crown):
-            del_faces.append(f)
-    bmesh.ops.delete(bm_s, geom=del_faces, context='FACES')
-    for _ in range(3):
-        bmesh.ops.smooth_vert(bm_s, verts=bm_s.verts, factor=0.35, use_axis_x=True, use_axis_y=True, use_axis_z=True)
-    for v in bm_s.verts:
-        v.co += v.normal * 0.0024
-    bm_s.to_mesh(scalp.data)
-    bm_s.free()
-    scalp.data.materials.clear()
-    scalp.data.materials.append(mat_scalp)
+    part_x_center = 0.006  # leve risca natural assimetrica (quebra rigidez de boneca!)
 
     bpy.context.view_layer.update()
 
@@ -439,14 +423,62 @@ def build_hair_scalp_and_cards(body_obj, joints, mat_scalp, mat_hair):
             return loc + norm.normalized() * extra_offset
         return raw_pt
 
-    rng = random.Random(2026)
+    # 1. Coroa continua esculpida (cobre 100% do topo da cabeca com volume suave e risca FECHADA — ZERO abertura!)
+    bpy.ops.object.select_all(action='DESELECT')
+    body_obj.select_set(True)
+    bpy.context.view_layer.objects.active = body_obj
+    bpy.ops.object.duplicate()
+    crown_obj = bpy.context.active_object
+    crown_obj.name = 'Iara_HairCrown'
+    bm_c = bmesh.new()
+    bm_c.from_mesh(crown_obj.data)
+    uv_c = bm_c.loops.layers.uv.verify()
+    del_faces = []
+    for f in bm_c.faces:
+        fc = f.calc_center_median()
+        # Recua suavemente a coroa sob as mechas frontais para ZERO borda em degrau na testa!
+        hairline_z = l_eye.z + 0.068 - 0.022 * min(1.0, (abs(fc.x) / 0.070) ** 1.8)
+        is_back = fc.y > skull_c.y - 0.005 and fc.z > head_c.z + 0.015
+        is_crown = fc.z > hairline_z and fc.y > l_eye.y + 0.010
+        if not (is_back or is_crown):
+            del_faces.append(f)
+    bmesh.ops.delete(bm_c, geom=del_faces, context='FACES')
+
+    for _ in range(4):
+        bmesh.ops.smooth_vert(bm_c, verts=bm_c.verts, factor=0.45, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+
+    for v in bm_c.verts:
+        dx_part = abs(v.co.x - part_x_center)
+        # Risca super suave e 100% fechada (sem sulco preto profundo!)
+        part_groove = 1.0 - 0.16 * math.exp(-((dx_part / 0.012) ** 2)) if v.co.z > crown_z - 0.055 else 1.0
+        ang_rad = math.atan2(v.co.x, -(v.co.y - skull_c.y))
+        ridge = 0.0018 * math.sin(ang_rad * 14.0 + v.co.z * 28.0)
+        vol = (0.0085 * part_groove + ridge) * (0.35 if v.is_boundary else 1.0)
+        v.co += v.normal * vol
+
+    for f in bm_c.faces:
+        f.smooth = True
+        for lp in f.loops:
+            co = lp.vert.co
+            az_u = (math.atan2(co.x - part_x_center, -(co.y - skull_c.y)) / (2.0 * math.pi) + 0.5) * 3.0
+            v_flow = min(1.0, max(0.0, (crown_z + 0.018 - co.z) / 0.24)) * 0.42
+            lp[uv_c].uv = (az_u, 1.0 - v_flow)
+
+    bm_c.to_mesh(crown_obj.data)
+    bm_c.free()
+    crown_obj.data.materials.clear()
+    crown_obj.data.materials.append(mat_hair_sculpt)
+
+    # 2. Mechas 3D onduladas sedosas (secao larga e mais fina -> ondas fluidas Kena, NAO tubos grossos!)
+    rng = random.Random(2027)
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new('UVMap')
+    n_sec = 8
 
-    def add_hair_ribbon(pts, width_root, width_tip, arch_depth, twist_rad, roll_dir=1.0):
+    def add_sculpted_lock(pts, w_root, w_mid, w_tip, thick_root, thick_mid, twist_rad=0.45, roll_dir=1.0, uv_u_off=0.0):
         pts = smooth_curve_pts(pts, smooth_iters=6, subdivide=True)
         n = len(pts)
-        rows = []
+        rings = []
         for i, p in enumerate(pts):
             t = i / (n - 1)
             if i == 0:
@@ -456,8 +488,8 @@ def build_hair_scalp_and_cards(body_obj, joints, mat_scalp, mat_hair):
             else:
                 tang = (pts[i + 1] - pts[i - 1]).normalized()
 
-            ref_center = Vector((0.0, skull_c.y + 0.010, min(p.z, skull_c.z)))
-            out_n = (p - ref_center)
+            ref_center = Vector((0.0, skull_c.y + 0.012, min(p.z, skull_c.z)))
+            out_n = p - ref_center
             if out_n.length < 1e-4:
                 out_n = Vector((0.0, 1.0, 0.0))
             out_n.normalize()
@@ -467,116 +499,140 @@ def build_hair_scalp_and_cards(body_obj, joints, mat_scalp, mat_hair):
             side_v.normalize()
             out_n = side_v.cross(tang).normalized()
 
-            ang = twist_rad * math.sin(t * math.pi * 1.4) * roll_dir
+            ang = twist_rad * math.sin(t * math.pi * 1.45) * roll_dir
             ca, sa = math.cos(ang), math.sin(ang)
             s_rot = side_v * ca + out_n * sa
             n_rot = -side_v * sa + out_n * ca
 
-            w = width_root * (1.0 - t) + width_tip * t
-            w *= (0.82 + 0.24 * math.sin(t * math.pi * 0.85))
-            v_l = bm.verts.new(p - s_rot * (w * 0.5))
-            v_m = bm.verts.new(p + n_rot * (arch_depth * (1.0 - 0.45 * t)))
-            v_r = bm.verts.new(p + s_rot * (w * 0.5))
-            rows.append((v_l, v_m, v_r, t))
+            if t < 0.45:
+                u_w = t / 0.45
+                w = w_root * (1.0 - u_w) + w_mid * u_w
+                th = thick_root * (1.0 - u_w) + thick_mid * u_w
+            else:
+                u_w = (t - 0.45) / 0.55
+                taper = (1.0 - u_w) ** 1.25
+                w = w_tip + (w_mid - w_tip) * taper
+                th = 0.0018 + (thick_mid - 0.0018) * taper
+
+            ring = []
+            for isec in range(n_sec):
+                phi = (isec / n_sec) * 2.0 * math.pi
+                cx = math.cos(phi) * (w * 0.5)
+                cy_raw = math.sin(phi)
+                # Secao achatada/lente sedosa (espessura fina, largura generosa -> zero aspecto de tubo/dreadlock!)
+                cy = (cy_raw * th * 0.55) if cy_raw >= 0.0 else (cy_raw * th * 0.28)
+                vp = p + s_rot * cx + n_rot * cy
+                ring.append((bm.verts.new(vp), uv_u_off + isec / n_sec, t))
+            rings.append(ring)
 
         for i in range(n - 1):
-            l0, m0, r0, t0 = rows[i]
-            l1, m1, r1, t1 = rows[i + 1]
-            v0, v1 = 1.0 - t0, 1.0 - t1
-            for quad, uvs_q in (
-                ((l0, m0, m1, l1), [(0.0, v0), (0.5, v0), (0.5, v1), (0.0, v1)]),
-                ((m0, r0, r1, m1), [(0.5, v0), (1.0, v0), (1.0, v1), (0.5, v1)]),
-            ):
+            for isec in range(n_sec):
+                jn = (isec + 1) % n_sec
+                v00, u0, t0 = rings[i][isec]
+                v01, u1, _ = rings[i][jn]
+                v11, _, t1 = rings[i + 1][jn]
+                v10, _, _ = rings[i + 1][isec]
                 try:
-                    f = bm.faces.new(quad)
+                    f = bm.faces.new((v00, v01, v11, v10))
                     f.smooth = True
-                    for lp, uv_c in zip(f.loops, uvs_q):
-                        lp[uv_layer].uv = uv_c
+                    v_t0, v_t1 = 1.0 - t0, 1.0 - t1
+                    for lp, uvc in zip(f.loops, [(u0, v_t0), (u1, v_t0), (u1, v_t1), (u0, v_t1)]):
+                        lp[uv_layer].uv = uvc
                 except ValueError:
                     pass
+        tip_c = bm.verts.new(pts[-1] + (pts[-1] - pts[-2]).normalized() * 0.005)
+        for isec in range(n_sec):
+            jn = (isec + 1) % n_sec
+            try:
+                f = bm.faces.new((rings[-1][isec][0], rings[-1][jn][0], tip_c))
+                f.smooth = True
+                for lp in f.loops:
+                    lp[uv_layer].uv = (0.5, 0.0)
+            except ValueError:
+                pass
 
-    def make_strand_pts(azimuth_deg, layer_offset, length, wave_amp, wave_freq, forward_drape=0.0, part_y_bias=0.0):
+    def make_sculpt_lock_pts(azimuth_deg, layer_off, length, wave_amp, wave_freq, curl_tip=0.025, forward_drape=0.0):
         az = math.radians(azimuth_deg)
         sx = math.sin(az)
         sy = -math.cos(az)
         side_sign = 1.0 if sx >= 0 else -1.0
 
         pts = []
-        n_seg = 16
+        n_seg = 15
         phase = rng.uniform(0.0, math.pi * 2.0)
-        part_x = 0.004 * side_sign
 
-        eq_raw = Vector((sx * skull_rx, skull_c.y + sy * skull_ry, skull_c.z + 0.008))
-        eq_pt = project_onto_skull(eq_raw, 0.006 + layer_offset * 0.7)
-        if eq_pt.y < l_eye.y + 0.022:
-            eq_pt.y = l_eye.y + 0.022
+        eq_raw = Vector((sx * skull_rx, skull_c.y + sy * skull_ry, skull_c.z + 0.005))
+        eq_pt = project_onto_skull(eq_raw, 0.008 + layer_off * 0.65)
+        if eq_pt.y < l_eye.y + 0.024:
+            eq_pt.y = l_eye.y + 0.024
 
         for i in range(n_seg):
             t = i / (n_seg - 1)
             if t <= 0.34:
                 u = t / 0.34
-                elev = (1.0 - u) * math.radians(82.0) + u * math.radians(6.0)
+                elev = (1.0 - u) * math.radians(80.0) + u * math.radians(6.0)
                 ce, se = math.cos(elev), math.sin(elev)
-                px = part_x * (1.0 - u) + (sx * ce * skull_rx) * u
-                py = skull_c.y + part_y_bias * (1.0 - u) + sy * ce * skull_ry * (0.28 + 0.72 * u)
+                # Cruzamento suave na raiz (overlapping across part_x_center -> ZERO risco/fenda no topo!)
+                px = (part_x_center - side_sign * 0.006) * (1.0 - u) + (sx * ce * skull_rx) * u
+                py = skull_c.y + sy * ce * skull_ry * (0.20 + 0.80 * u)
                 pz = skull_c.z + se * skull_rz
-                vol_off = 0.004 + (0.004 + layer_offset * 0.65) * (0.25 + 0.75 * u)
-                pt = project_onto_skull(Vector((px, py, pz)), vol_off)
-                if pt.y < l_eye.y + 0.020 and pt.z < l_eye.z + 0.045:
-                    pt.y = l_eye.y + 0.020
+                vol = 0.005 + (0.006 + layer_off * 0.6) * (0.2 + 0.8 * u)
+                pt = project_onto_skull(Vector((px, py, pz)), vol)
+                if pt.y < l_eye.y + 0.022 and pt.z < l_eye.z + 0.044:
+                    pt.y = l_eye.y + 0.022
                 pts.append(pt)
             else:
                 u = (t - 0.34) / 0.66
-                flare = 1.0 + 0.36 * (u ** 1.15)
+                flare = 1.0 + 0.38 * (u ** 1.15)
                 wave_s = math.sin(u * wave_freq * math.pi + phase) * wave_amp * (0.25 + 0.75 * u)
-                wave_out = math.cos(u * wave_freq * math.pi * 0.85 + phase) * wave_amp * 0.45 * u
+                wave_out = math.cos(u * wave_freq * math.pi * 0.85 + phase) * wave_amp * 0.50 * u
+                tip_curl_u = max(0.0, (u - 0.62) / 0.38)
+                curl_x = side_sign * math.sin(tip_curl_u * math.pi * 1.1) * curl_tip
+                curl_y = -math.cos(tip_curl_u * math.pi) * curl_tip * 0.42 * tip_curl_u
 
-                px = eq_pt.x * flare + side_sign * (0.015 * u + wave_s * 0.78)
-                py = eq_pt.y + sy * (0.020 * u) + wave_out
+                px = eq_pt.x * flare + side_sign * (0.016 * u) + wave_s * 0.82 + curl_x
+                py = eq_pt.y + sy * (0.022 * u) + wave_out + curl_y
                 pz = eq_pt.z - u * length
 
                 if forward_drape > 0.0 and pz < head_c.z - 0.015:
                     u_below = max(0.0, (head_c.z - 0.015 - pz) / max(0.10, length))
                     py -= forward_drape * (u_below ** 1.05)
-                    px += side_sign * 0.030 * math.sin(u * math.pi * 0.9)
+                    px += side_sign * 0.028 * math.sin(u * math.pi * 0.9)
 
-                # Mantem perfil (olho, nariz, boca, queixo) 100% visivel acima do queixo!
                 if pz > head_c.z - 0.04:
-                    if py < l_eye.y + 0.022 and pz < l_eye.z + 0.045:
-                        py = l_eye.y + 0.022
-                    min_x = 0.075 + layer_offset * 0.65
-                    if abs(px) < min_x and py < skull_c.y + 0.01:
+                    if py < l_eye.y + 0.024 and pz < l_eye.z + 0.044:
+                        py = l_eye.y + 0.024
+                    min_x = 0.076 + layer_off * 0.55
+                    if abs(px) < min_x and py < skull_c.y + 0.012:
                         px = side_sign * min_x
 
-                if pz < sh_l.z + 0.085:
-                    sh_blend = min(1.0, (sh_l.z + 0.085 - pz) / 0.09)
+                if pz < sh_l.z + 0.088:
+                    sh_blend = min(1.0, (sh_l.z + 0.088 - pz) / 0.09)
                     if sy >= 0.0:
-                        min_back_y = max(sh_l.y, sh_r.y) + 0.095 + layer_offset * 0.65
+                        min_back_y = max(sh_l.y, sh_r.y) + 0.098 + layer_off * 0.60
                         if py < min_back_y:
-                            py = py * (1.0 - 0.75 * sh_blend) + min_back_y * (0.75 * sh_blend)
+                            py = py * (1.0 - 0.78 * sh_blend) + min_back_y * (0.78 * sh_blend)
                     else:
-                        min_sx = 0.108 + 0.032 * u
+                        min_sx = 0.112 + 0.032 * u
                         if abs(px) < min_sx:
                             px = side_sign * (abs(px) * (1.0 - sh_blend) + min_sx * sh_blend)
 
                 pts.append(Vector((px, py, pz)))
         return pts
 
-    def make_front_bang_pts(side: float, k_frac: float, layer_offset: float):
-        """Franja longa ondulada dividida ao meio na linha natural da testa (Ref 01!):
-        comeca na testa natural (evitando testa grande demais), arqueia suavemente pelas temporas e
-        desce em ondas ricas atras das bochechas ate os ombros — frente linda E perfil 100% livre!"""
+    def make_front_sweep_lock_pts(side: float, k_frac: float, layer_off: float):
+        """Mechas frontais/temporais suaves cruzando a risca sem fenda e cobrindo 100% da borda da testa!"""
         pts = []
-        n_seg = 16
+        n_seg = 15
         phase = rng.uniform(0.0, math.pi * 2.0)
-        # Linha da testa natural (mais proxima da frente no alto, cobrindo a testa excessiva!)
-        start_y = l_eye.y - 0.002 + k_frac * 0.032
-        start_x = side * (0.003 + k_frac * 0.014)
-        start_z = l_eye.z + 0.068 + (1.0 - k_frac) * 0.022
-        sweep_x = side * (0.076 + k_frac * 0.016 + layer_offset * 0.55)
-        sweep_y = l_eye.y + 0.020 + k_frac * 0.022
-        sweep_z = l_eye.z + 0.016 - k_frac * 0.012
-        length = rng.uniform(0.26, 0.36)
+        # Sobrepoe levemente o lado oposto da risca (ZERO abertura preta no topo!)
+        start_x = part_x_center - side * 0.008 + side * (k_frac * 0.016)
+        start_y = l_eye.y - 0.004 + k_frac * 0.034
+        start_z = l_eye.z + 0.064 + (1.0 - k_frac) * 0.022
+        sweep_x = side * (0.077 + k_frac * 0.015 + layer_off * 0.50)
+        sweep_y = l_eye.y + 0.022 + k_frac * 0.024
+        sweep_z = l_eye.z + 0.014 - k_frac * 0.012
+        length = rng.uniform(0.25, 0.36)
 
         for i in range(n_seg):
             t = i / (n_seg - 1)
@@ -585,88 +641,138 @@ def build_hair_scalp_and_cards(body_obj, joints, mat_scalp, mat_hair):
                 px = start_x + (sweep_x - start_x) * (u ** 0.72)
                 py = start_y * (1.0 - u) + sweep_y * u - 0.006 * math.sin(u * math.pi)
                 pz = start_z * (1.0 - u * u) + sweep_z * (u * u)
-                pt = project_onto_skull(Vector((px, py, pz)), 0.0045 + layer_offset * 0.6 + 0.006 * u)
-                if pt.z < l_eye.z + 0.038 and pt.y < l_eye.y + 0.020:
-                    pt.y = l_eye.y + 0.020
+                pt = project_onto_skull(Vector((px, py, pz)), 0.0065 + layer_off * 0.55 + 0.005 * u)
+                if pt.z < l_eye.z + 0.038 and pt.y < l_eye.y + 0.022:
+                    pt.y = l_eye.y + 0.022
                 pts.append(pt)
             else:
                 u = (t - 0.42) / 0.58
                 wave = math.sin(u * 2.5 * math.pi + phase) * 0.028 * u
-                px = sweep_x + side * (0.030 * u + 0.014 * math.sin(u * math.pi)) + wave * 0.75
-                py = sweep_y - 0.045 * (max(0.0, u - 0.22) ** 1.15) + math.cos(u * 2.2 * math.pi + phase) * 0.012 * u
+                curl = side * math.sin(max(0.0, (u - 0.55) / 0.45) * math.pi) * 0.026
+                px = sweep_x + side * (0.030 * u + 0.015 * math.sin(u * math.pi)) + wave * 0.78 + curl
+                py = sweep_y - 0.048 * (max(0.0, u - 0.22) ** 1.15) + math.cos(u * 2.2 * math.pi + phase) * 0.014 * u
                 pz = sweep_z - u * length
-                if pz < sh_l.z + 0.075:
-                    sh_blend = min(1.0, (sh_l.z + 0.075 - pz) / 0.08)
-                    min_sx = 0.110 + 0.026 * u
+                if pz < sh_l.z + 0.078:
+                    sh_blend = min(1.0, (sh_l.z + 0.078 - pz) / 0.08)
+                    min_sx = 0.112 + 0.028 * u
                     if abs(px) < min_sx:
                         px = side * (abs(px) * (1.0 - sh_blend) + min_sx * sh_blend)
                 pts.append(Vector((px, py, pz)))
         return pts
 
-    # Camada 0: Franja ondulada natural cobrindo a linha da testa e emoldurando o rosto (34 cards — Ref 01!)
+    # Camada A: Mechas frontais sedosas largas cobrindo 100% da testa e risca (22 mechas!)
     for side in (-1.0, 1.0):
-        for k in range(17):
-            kf = k / 16.0
-            pts = make_front_bang_pts(side, kf, layer_offset=rng.uniform(0.003, 0.015))
-            add_hair_ribbon(pts, width_root=0.048, width_tip=0.022, arch_depth=0.0035, twist_rad=0.35, roll_dir=side)
+        for k in range(11):
+            kf = k / 10.0
+            pts = make_front_sweep_lock_pts(side, kf, layer_off=rng.uniform(0.002, 0.012))
+            add_sculpted_lock(
+                pts,
+                w_root=0.046,
+                w_mid=0.052,
+                w_tip=0.010,
+                thick_root=0.0085,
+                thick_mid=0.0115,
+                twist_rad=0.38,
+                roll_dir=side,
+                uv_u_off=rng.uniform(0.0, 1.0),
+            )
 
-    # Camada 1: Volume interno traseiro e lateral largo e macio (52 cards -> sem efeito de listras verticais!)
-    for k in range(52):
-        az = -176.0 + (k / 51.0) * 352.0
+    # Camada B: Massa volumosa principal traseira e ombros (36 mechas largas e macias — zero aspecto de tubo!)
+    for k in range(36):
+        az = -176.0 + (k / 35.0) * 352.0
         if abs(az) < 40.0:
             continue
         is_side = abs(az) < 105.0
-        length = rng.uniform(0.28, 0.37) if not is_side else rng.uniform(0.26, 0.35)
-        pts = make_strand_pts(
+        length = rng.uniform(0.28, 0.38) if not is_side else rng.uniform(0.26, 0.35)
+        pts = make_sculpt_lock_pts(
             az + rng.uniform(-3.0, 3.0),
-            layer_offset=rng.uniform(0.005, 0.014),
+            layer_off=rng.uniform(0.004, 0.012),
             length=length,
-            wave_amp=rng.uniform(0.024, 0.036),
-            wave_freq=rng.uniform(2.0, 3.0),
-            forward_drape=0.050 if is_side else 0.0,
-            part_y_bias=-0.014 if is_side else 0.012,
+            wave_amp=rng.uniform(0.024, 0.038),
+            wave_freq=rng.uniform(2.0, 2.9),
+            curl_tip=rng.uniform(0.018, 0.032),
+            forward_drape=0.052 if is_side else 0.0,
         )
-        add_hair_ribbon(pts, width_root=0.056, width_tip=0.026, arch_depth=0.0032, twist_rad=0.28, roll_dir=1.0 if az >= 0 else -1.0)
+        add_sculpted_lock(
+            pts,
+            w_root=0.056,
+            w_mid=0.066,
+            w_tip=0.012,
+            thick_root=0.0095,
+            thick_mid=0.0135,
+            twist_rad=0.32,
+            roll_dir=1.0 if az >= 0 else -1.0,
+            uv_u_off=rng.uniform(0.0, 1.0),
+        )
 
-    # Camada 2: Mechas onduladas laterais sobre os ombros (34 cards — Ref 01!)
-    for side in (-1.0, 1.0):
-        for k in range(17):
-            az = side * (44.0 + (k / 16.0) * 64.0)
-            length = rng.uniform(0.27, 0.38)
-            pts = make_strand_pts(
-                az + rng.uniform(-2.5, 2.5),
-                layer_offset=rng.uniform(0.011, 0.022),
-                length=length,
-                wave_amp=rng.uniform(0.028, 0.042),
-                wave_freq=rng.uniform(2.2, 3.3),
-                forward_drape=0.062,
-                part_y_bias=-0.016,
-            )
-            add_hair_ribbon(pts, width_root=0.044, width_tip=0.020, arch_depth=0.0032, twist_rad=0.38, roll_dir=side)
-
-    # Camada 3: Cachos soltos externos e fios leves (44 cards)
-    for k in range(44):
-        az = -175.0 + (k / 43.0) * 350.0
-        if abs(az) < 50.0:
+    # Camada C: Cachos externos dinamicos e ondas soltas da Ref 01 (32 mechas finas/sedosas!)
+    for k in range(32):
+        az = -174.0 + (k / 31.0) * 348.0
+        if abs(az) < 48.0:
             continue
-        is_side = abs(az) < 110.0
-        pts = make_strand_pts(
-            az + rng.uniform(-3.5, 3.5),
-            layer_offset=rng.uniform(0.017, 0.027),
-            length=rng.uniform(0.25, 0.39),
-            wave_amp=rng.uniform(0.030, 0.045),
-            wave_freq=rng.uniform(2.3, 3.5),
-            forward_drape=0.055 if is_side else 0.0,
+        is_side = abs(az) < 112.0
+        pts = make_sculpt_lock_pts(
+            az + rng.uniform(-4.0, 4.0),
+            layer_off=rng.uniform(0.012, 0.021),
+            length=rng.uniform(0.24, 0.39),
+            wave_amp=rng.uniform(0.030, 0.048),
+            wave_freq=rng.uniform(2.2, 3.4),
+            curl_tip=rng.uniform(0.026, 0.044),
+            forward_drape=0.064 if is_side else 0.0,
         )
-        add_hair_ribbon(pts, width_root=0.034, width_tip=0.014, arch_depth=0.0030, twist_rad=0.45, roll_dir=1.0 if az >= 0 else -1.0)
+        add_sculpted_lock(
+            pts,
+            w_root=0.034,
+            w_mid=0.040,
+            w_tip=0.006,
+            thick_root=0.0075,
+            thick_mid=0.0095,
+            twist_rad=0.55,
+            roll_dir=1.0 if az >= 0 else -1.0,
+            uv_u_off=rng.uniform(0.0, 1.0),
+        )
 
-    mesh = bpy.data.meshes.new('Iara_HairCards_Mesh')
-    bm.to_mesh(mesh)
+    mesh_locks = bpy.data.meshes.new('Iara_HairLocks_Mesh')
+    bm.to_mesh(mesh_locks)
     bm.free()
-    hair_obj = bpy.data.objects.new('Iara_HairCards', mesh)
-    bpy.context.collection.objects.link(hair_obj)
-    hair_obj.data.materials.append(mat_hair)
-    return scalp, hair_obj
+    hair_locks_obj = bpy.data.objects.new('Iara_HairLocks', mesh_locks)
+    bpy.context.collection.objects.link(hair_locks_obj)
+    hair_locks_obj.data.materials.append(mat_hair_sculpt)
+
+    # 3. Fios soltos sutis (wisps) com alfa na testa e pontas externas para suavidade natural
+    bm_w = bmesh.new()
+    uv_w = bm_w.loops.layers.uv.new('UVMap')
+    for side in (-1.0, 1.0):
+        for k in range(10):
+            kf = k / 9.0
+            pts = make_front_sweep_lock_pts(side, kf, layer_off=rng.uniform(0.016, 0.026))
+            pts = smooth_curve_pts(pts, smooth_iters=5, subdivide=True)
+            rows = []
+            for i, p in enumerate(pts):
+                t = i / (len(pts) - 1)
+                tang = (pts[min(len(pts) - 1, i + 1)] - pts[max(0, i - 1)]).normalized()
+                out_n = (p - Vector((0.0, skull_c.y, min(p.z, skull_c.z)))).normalized()
+                sv = tang.cross(out_n).normalized()
+                w = 0.024 * (1.0 - 0.55 * t)
+                rows.append((bm_w.verts.new(p - sv * (w * 0.5)), bm_w.verts.new(p + sv * (w * 0.5)), t))
+            for i in range(len(rows) - 1):
+                l0, r0, t0 = rows[i]
+                l1, r1, t1 = rows[i + 1]
+                try:
+                    f = bm_w.faces.new((l0, r0, r1, l1))
+                    f.smooth = True
+                    for lp, uvc in zip(f.loops, [(0.0, 1.0 - t0), (1.0, 1.0 - t0), (1.0, 1.0 - t1), (0.0, 1.0 - t1)]):
+                        lp[uv_w].uv = uvc
+                except ValueError:
+                    pass
+    mesh_w = bpy.data.meshes.new('Iara_HairWisps_Mesh')
+    bm_w.to_mesh(mesh_w)
+    bm_w.free()
+    hair_wisps_obj = bpy.data.objects.new('Iara_HairWisps', mesh_w)
+    bpy.context.collection.objects.link(hair_wisps_obj)
+    hair_wisps_obj.data.materials.append(mat_hair_wisp)
+
+    return crown_obj, hair_locks_obj, hair_wisps_obj
 
 
 def duplicate_body_region(body_obj, name: str, pred_fn, offset: float, solidify: float, mat, smooth_iters: int = 3):
@@ -851,16 +957,16 @@ def build_outfit_and_staff(body_obj, joints, mats):
 
     outfit_parts = []
 
-    # 1. Tunica interna creme UNIFICADA (corpete + ombros + mangas 3/4 em uma peca continua -> ZERO buraco nos ombros!)
+    # 1. Tunica interna creme UNIFICADA (corpete + ombros + mangas 3/4 com volume fofo nos cotovelos -> ZERO buraco!)
     def is_cream_tunic_upper(c):
         in_torso = (waist_z - 0.03 <= c.z <= neck.z - 0.030) and (abs(c.x) < abs(sh_l.x) + 0.065)
         in_arm = False
         for sh, el, wr in ((sh_l, el_l, wr_l), (sh_r, el_r, wr_r)):
-            mid_fore = el.lerp(wr, 0.32)
+            mid_fore = el.lerp(wr, 0.34)
             ab = mid_fore - sh
             t = max(0.0, min(1.0, (c - sh).dot(ab) / max(1e-5, ab.length_squared)))
             proj = sh + ab * t
-            if (c - proj).length < 0.090 and 0.0 <= t <= 0.96:
+            if (c - proj).length < 0.092 and 0.0 <= t <= 0.96:
                 in_arm = True
                 break
         return in_torso or in_arm
@@ -874,7 +980,61 @@ def build_outfit_and_staff(body_obj, joints, mats):
         mat=mats['cream'],
         smooth_iters=5,
     )
+    # Da leve volume bufante de linho nas mangas 3/4 proximo aos cotovelos (Ref 01!)
+    bm_cu = bmesh.new()
+    bm_cu.from_mesh(cream_upper.data)
+    for v in bm_cu.verts:
+        for sh, el, wr in ((sh_l, el_l, wr_l), (sh_r, el_r, wr_r)):
+            mid_fore = el.lerp(wr, 0.34)
+            ab = mid_fore - sh
+            t = max(0.0, min(1.0, (v.co - sh).dot(ab) / max(1e-5, ab.length_squared)))
+            proj = sh + ab * t
+            d = (v.co - proj).length
+            if d < 0.095 and 0.28 <= t <= 0.92:
+                puff = math.sin(((t - 0.28) / 0.64) * math.pi) * 0.011
+                v.co += (v.co - proj).normalized() * puff
+    bm_cu.to_mesh(cream_upper.data)
+    bm_cu.free()
     outfit_parts.append(cream_upper)
+
+    # Gola enrolada limpa de linho creme + amarracao cruzada artesanal no decote (Ref 01 — elimina borda irregular!)
+    bpy.context.view_layer.update()
+    bm_col = bmesh.new()
+    uv_col = bm_col.loops.layers.uv.new('UVMap')
+    n_cr = 32
+    n_cs = 8
+    col_rings = []
+    for i in range(n_cr):
+        u = i / n_cr
+        ang = u * 2.0 * math.pi
+        # Elipse suave acompanhando a base do pescoco/clavicula (levemente mais baixa na frente)
+        px = math.sin(ang) * 0.088
+        py = neck.y - math.cos(ang) * 0.072
+        pz = neck.z - 0.032 - max(0.0, math.cos(ang)) * 0.022
+        ok, loc, norm, _ = body_obj.closest_point_on_mesh(Vector((px, py, pz)))
+        c_pt = (loc + norm.normalized() * 0.009) if ok else Vector((px, py, pz))
+        out_d = Vector((math.sin(ang), -math.cos(ang), 0.1)).normalized()
+        sec = []
+        for j in range(n_cs):
+            phi = (j / n_cs) * 2.0 * math.pi
+            p = c_pt + out_d * (math.cos(phi) * 0.0085) + Vector((0.0, 0.0, math.sin(phi) * 0.0085))
+            sec.append((bm_col.verts.new(p), u * 3.0, j / n_cs))
+        col_rings.append(sec)
+    for i in range(n_cr):
+        inxt = (i + 1) % n_cr
+        for j in range(n_cs):
+            jn = (j + 1) % n_cs
+            f = bm_col.faces.new((col_rings[i][j][0], col_rings[inxt][j][0], col_rings[inxt][jn][0], col_rings[i][jn][0]))
+            f.smooth = True
+            for lp, uvc in zip(f.loops, [(col_rings[i][j][1], col_rings[i][j][2]), (col_rings[inxt][j][1], col_rings[inxt][j][2]), (col_rings[inxt][jn][1], col_rings[inxt][jn][2]), (col_rings[i][jn][1], col_rings[i][jn][2])]):
+                lp[uv_col].uv = uvc
+    colm = bpy.data.meshes.new('Iara_CreamCollar_Mesh')
+    bm_col.to_mesh(colm)
+    bm_col.free()
+    collar_obj = bpy.data.objects.new('Iara_CreamCollar', colm)
+    bpy.context.collection.objects.link(collar_obj)
+    collar_obj.data.materials.append(mats['cream'])
+    outfit_parts.append(collar_obj)
 
     # Saia interna creme analitica firme DENTRO da saia verde (ZERO clipping entre saias!)
     cream_skirt = build_draped_skirt_or_cloak(
@@ -883,16 +1043,16 @@ def build_outfit_and_staff(body_obj, joints, mats):
         z_bot=kn_l.z + 0.14,
         rx_top=0.142,
         ry_top=0.114,
-        rx_bot=0.200,
-        ry_bot=0.165,
+        rx_bot=0.205,
+        ry_bot=0.168,
         cy_top=pelvis.y + 0.005,
         cy_bot=pelvis.y + 0.006,
         ang_start_deg=-180.0,
         ang_end_deg=180.0,
-        n_u=38,
+        n_u=40,
         n_v=14,
-        pleat_amp=0.010,
-        pleat_freq=7,
+        pleat_amp=0.011,
+        pleat_freq=8,
         mat=mats['cream'],
         body_obj=None,
         sim_frames=0,
@@ -900,10 +1060,10 @@ def build_outfit_and_staff(body_obj, joints, mats):
     )
     outfit_parts.append(cream_skirt)
 
-    # 2. Sobretunica verde-esmeralda (decote V limpo e suave, ombros cobertos sem buracos nem barras soltas!)
+    # 2. Sobretunica verde-esmeralda com decote V estruturado, lapela limpa e aba central da Ref 01!
     def is_emerald_bodice(c):
-        v_half_w = 0.068 * max(0.0, (c.z - (chest_z - 0.075)) / 0.16)
-        in_v_neck = (c.y < sp3.y - 0.010) and (c.z > chest_z - 0.075) and (abs(c.x) < v_half_w)
+        v_half_w = 0.088 * max(0.0, (c.z - (chest_z - 0.070)) / max(0.05, (sh_z + 0.054) - (chest_z - 0.070)))
+        in_v_neck = (c.y < sp3.y - 0.008) and (c.z > chest_z - 0.070) and (abs(c.x) < v_half_w)
         in_torso = (waist_z - 0.015 <= c.z <= sh_z + 0.056) and (abs(c.x) <= abs(sh_l.x) * 1.18)
         return in_torso and not in_v_neck
 
@@ -916,32 +1076,122 @@ def build_outfit_and_staff(body_obj, joints, mats):
         mat=mats['emerald'],
         smooth_iters=6,
     )
-    # Suaviza exclusivamente os vertices de borda do decote em V para eliminar serrilhado!
     bm_eb = bmesh.new()
     bm_eb.from_mesh(emerald_bodice.data)
     b_verts = [v for v in bm_eb.verts if v.is_boundary]
-    for _ in range(6):
+    for _ in range(8):
         bmesh.ops.smooth_vert(bm_eb, verts=b_verts, factor=0.55, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm_eb.to_mesh(emerald_bodice.data)
     bm_eb.free()
     outfit_parts.append(emerald_bodice)
 
-    # Saia aberta frontal verde-esmeralda (estritamente 3-10cm FORA da saia creme e botas — ZERO interseccao!)
+    # Lapela/debrum estruturado continuo em V alinhado 1:1 a borda do decote (cobre 100% do serrilhado!)
+    bpy.context.view_layer.update()
+    bm_vl = bmesh.new()
+    uv_vl = bm_vl.loops.layers.uv.new('UVMap')
+    v_pts = []
+    n_half = 14
+    for idx_v in range(-n_half, n_half + 1):
+        s = idx_v / n_half
+        u_abs = abs(s)
+        x = s * 0.095
+        z = (chest_z - 0.070) + (sh_z + 0.054 - (chest_z - 0.070)) * u_abs
+        raw = Vector((x, sp3.y - 0.22, z))
+        ok, loc, norm, _ = body_obj.closest_point_on_mesh(raw)
+        p = (loc + norm.normalized() * 0.0195) if ok else raw
+        v_pts.append(p)
+    v_pts = smooth_curve_pts(v_pts, smooth_iters=3, subdivide=False)
+    n_vr = 8
+    v_rings = []
+    for i, p in enumerate(v_pts):
+        t = i / (len(v_pts) - 1)
+        tang = (v_pts[min(len(v_pts) - 1, i + 1)] - v_pts[max(0, i - 1)]).normalized()
+        out_n = Vector((p.x * 0.35, -1.0, 0.15)).normalized()
+        side_v = tang.cross(out_n).normalized()
+        sec = []
+        for j in range(n_vr):
+            phi = (j / n_vr) * 2.0 * math.pi
+            vp = p + side_v * (math.cos(phi) * 0.0185) + out_n * (math.sin(phi) * 0.0065)
+            sec.append((bm_vl.verts.new(vp), j / n_vr, t * 2.0))
+        v_rings.append(sec)
+    for i in range(len(v_rings) - 1):
+        for j in range(n_vr):
+            jn = (j + 1) % n_vr
+            f = bm_vl.faces.new((v_rings[i][j][0], v_rings[i][jn][0], v_rings[i + 1][jn][0], v_rings[i + 1][j][0]))
+            f.smooth = True
+            for lp, uvc in zip(f.loops, [(v_rings[i][j][1], v_rings[i][j][2]), (v_rings[i][jn][1], v_rings[i][jn][2]), (v_rings[i + 1][jn][1], v_rings[i + 1][jn][2]), (v_rings[i + 1][j][1], v_rings[i + 1][j][2])]):
+                lp[uv_vl].uv = uvc
+    vlm = bpy.data.meshes.new('Iara_EmeraldVCollar_Mesh')
+    bm_vl.to_mesh(vlm)
+    bm_vl.free()
+    vcollar_obj = bpy.data.objects.new('Iara_EmeraldVCollar', vlm)
+    bpy.context.collection.objects.link(vcollar_obj)
+    vcollar_obj.data.materials.append(mats['emerald'])
+    outfit_parts.append(vcollar_obj)
+
+    # Broche/fecho de bronze em folha no decote (identidade artesanal TerraVox!)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=0.015, location=(0.0, sp3.y - 0.135, chest_z - 0.068))
+    clasp = bpy.context.active_object
+    clasp.name = 'Iara_CloakClasp'
+    clasp.scale = (1.15, 0.45, 1.45)
+    bpy.ops.object.transform_apply(scale=True)
+    for p in clasp.data.polygons:
+        p.use_smooth = True
+    clasp.data.materials.append(mats['bronze'])
+    outfit_parts.append(clasp)
+
+    # Aba central verde-esmeralda sob o cinto (detalhe assinatura da Ref 01 sobre a saia creme!)
+    bm_tb = bmesh.new()
+    uv_tb = bm_tb.loops.layers.uv.new('UVMap')
+    tb_grid = []
+    n_tu, n_tv = 9, 10
+    for iv in range(n_tv):
+        tv = iv / (n_tv - 1)
+        z = (waist_z - 0.010) * (1.0 - tv) + (kn_l.z + 0.19) * tv
+        half_w = 0.056 * (1.0 - 0.55 * (tv ** 1.4)) * (1.0 - 0.65 * max(0.0, (tv - 0.78) / 0.22) ** 1.5)
+        y_drape = (pelvis.y - 0.128) * (1.0 - tv) + (pelvis.y - 0.180) * tv
+        row = []
+        for iu in range(n_tu):
+            tu = iu / (n_tu - 1)
+            ang_x = (tu - 0.5) * 2.0
+            px = ang_x * half_w
+            py = y_drape + (ang_x ** 2) * 0.014 - math.cos(tu * math.pi * 2.0) * 0.005 * tv
+            row.append((bm_tb.verts.new((px, py, z)), tu, 1.0 - tv))
+        tb_grid.append(row)
+    for iv in range(n_tv - 1):
+        for iu in range(n_tu - 1):
+            f = bm_tb.faces.new((tb_grid[iv][iu][0], tb_grid[iv][iu + 1][0], tb_grid[iv + 1][iu + 1][0], tb_grid[iv + 1][iu][0]))
+            f.smooth = True
+            for lp, uvc in zip(f.loops, [(tb_grid[iv][iu][1], tb_grid[iv][iu][2]), (tb_grid[iv][iu + 1][1], tb_grid[iv][iu + 1][2]), (tb_grid[iv + 1][iu + 1][1], tb_grid[iv + 1][iu + 1][2]), (tb_grid[iv + 1][iu][1], tb_grid[iv + 1][iu][2])]):
+                lp[uv_tb].uv = uvc
+    tbm = bpy.data.meshes.new('Iara_EmeraldTabard_Mesh')
+    bm_tb.to_mesh(tbm)
+    bm_tb.free()
+    tabard_obj = bpy.data.objects.new('Iara_EmeraldTabard', tbm)
+    bpy.context.collection.objects.link(tabard_obj)
+    tabard_obj.data.materials.append(mats['emerald'])
+    sol_tb = tabard_obj.modifiers.new('Solidify', 'SOLIDIFY')
+    sol_tb.thickness = 0.004
+    bpy.context.view_layer.objects.active = tabard_obj
+    bpy.ops.object.modifier_apply(modifier='Solidify')
+    outfit_parts.append(tabard_obj)
+
+    # Saia aberta frontal verde-esmeralda com barra botanica bordada (estritamente FORA da saia creme e botas!)
     emerald_skirt = build_draped_skirt_or_cloak(
         'Iara_EmeraldSkirt',
         z_top=waist_z + 0.015,
         z_bot=kn_l.z - 0.14,
         rx_top=0.172,
         ry_top=0.142,
-        rx_bot=0.315,
-        ry_bot=0.255,
+        rx_bot=0.318,
+        ry_bot=0.258,
         cy_top=pelvis.y + 0.006,
         cy_bot=pelvis.y + 0.022,
         ang_start_deg=26.0,
         ang_end_deg=334.0,
-        n_u=42,
+        n_u=44,
         n_v=18,
-        pleat_amp=0.020,
+        pleat_amp=0.022,
         pleat_freq=8,
         mat=mats['emerald'],
         body_obj=None,
@@ -950,22 +1200,22 @@ def build_outfit_and_staff(body_obj, joints, mats):
     )
     outfit_parts.append(emerald_skirt)
 
-    # 3. Capa longa verde-esmeralda drapeada limpa atras dos ombros e costas (ZERO interseccao nos quadris!)
+    # 3. Capa longa verde-esmeralda drapeada macia atras dos ombros + capuz dobrado
     emerald_cloak = build_draped_skirt_or_cloak(
         'Iara_EmeraldCloak',
         z_top=sh_z + 0.044,
-        z_bot=an_l.z + 0.11,
+        z_bot=an_l.z + 0.10,
         rx_top=0.215,
         ry_top=0.135,
-        rx_bot=0.415,
-        ry_bot=0.285,
+        rx_bot=0.425,
+        ry_bot=0.290,
         cy_top=sp3.y + 0.055,
         cy_bot=pelvis.y + 0.175,
-        ang_start_deg=78.0,
-        ang_end_deg=282.0,
-        n_u=38,
+        ang_start_deg=76.0,
+        ang_end_deg=284.0,
+        n_u=40,
         n_v=20,
-        pleat_amp=0.026,
+        pleat_amp=0.028,
         pleat_freq=7,
         mat=mats['emerald'],
         body_obj=None,
@@ -974,22 +1224,21 @@ def build_outfit_and_staff(body_obj, joints, mats):
     )
     outfit_parts.append(emerald_cloak)
 
-    # Capuz dobrado macio nos ombros/nuca
     bm_h = bmesh.new()
     uv_h = bm_h.loops.layers.uv.new('UVMap')
-    n_ring = 28
+    n_ring = 30
     n_sec = 10
     ring_verts = []
     for ir in range(n_ring):
         tu = ir / (n_ring - 1)
-        ang = math.radians(52.0 + tu * 256.0)
-        rx_c = 0.148
-        ry_c = 0.122
+        ang = math.radians(48.0 + tu * 264.0)
+        rx_c = 0.150
+        ry_c = 0.124
         fold = math.sin(tu * math.pi)
         cx = math.sin(ang) * rx_c
         cy = neck.y + 0.032 - math.cos(ang) * ry_c
-        cz = sh_z + 0.046 + 0.024 * fold
-        rad_s = 0.022 + 0.020 * fold
+        cz = sh_z + 0.046 + 0.026 * fold
+        rad_s = 0.022 + 0.022 * fold
         sec = []
         for isec in range(n_sec):
             tv = isec / n_sec
@@ -1019,24 +1268,52 @@ def build_outfit_and_staff(body_obj, joints, mats):
 
     body_obj.modifiers.remove(col_mod)
 
-    # 4. Cinto largo de couro com fivela redonda de bronze + ponta solta + alca transversal firme sobre o traje!
-    belt = duplicate_body_region(
-        body_obj,
-        'Iara_LeatherBelt',
-        lambda c: (waist_z - 0.042 <= c.z <= waist_z + 0.048 and abs(c.x) < 0.22),
-        offset=0.022,
-        solidify=0.008,
-        mat=mats['leather'],
-        smooth_iters=4,
-    )
+    # 4. Cinto largo de couro com dupla faixa enrolada analitica (elipse exata da cintura — NUNCA puxa para o braco/mao!)
+    bm_blt = bmesh.new()
+    uv_blt = bm_blt.loops.layers.uv.new('UVMap')
+    n_bu = 44
+    for z_lo, z_hi, rx_b, ry_b, tilt in [
+        (waist_z - 0.036, waist_z + 0.006, 0.172, 0.142, -0.009),
+        (waist_z - 0.004, waist_z + 0.044, 0.168, 0.138, 0.010),
+    ]:
+        b_rows = []
+        for iv, z_base in enumerate((z_lo, (z_lo + z_hi) * 0.5, z_hi)):
+            row = []
+            for iu in range(n_bu):
+                u = iu / n_bu
+                ang = u * 2.0 * math.pi
+                z_cur = z_base + math.sin(ang) * tilt
+                px = math.sin(ang) * rx_b
+                py = pelvis.y + 0.006 - math.cos(ang) * ry_b
+                row.append((bm_blt.verts.new((px, py, z_cur)), iv / 2.0, u * 4.0))
+            b_rows.append(row)
+        for iv in range(2):
+            for iu in range(n_bu):
+                inxt = (iu + 1) % n_bu
+                f = bm_blt.faces.new((b_rows[iv][iu][0], b_rows[iv][inxt][0], b_rows[iv + 1][inxt][0], b_rows[iv + 1][iu][0]))
+                f.smooth = True
+                for lp, uvc in zip(f.loops, [(b_rows[iv][iu][1], b_rows[iv][iu][2]), (b_rows[iv][inxt][1], b_rows[iv][inxt][2]), (b_rows[iv + 1][inxt][1], b_rows[iv + 1][inxt][2]), (b_rows[iv + 1][iu][1], b_rows[iv + 1][iu][2])]):
+                    lp[uv_blt].uv = uvc
+    bltm = bpy.data.meshes.new('Iara_LeatherBelt_Mesh')
+    bm_blt.to_mesh(bltm)
+    bm_blt.free()
+    belt = bpy.data.objects.new('Iara_LeatherBelt', bltm)
+    bpy.context.collection.objects.link(belt)
+    belt.data.materials.append(mats['leather'])
+    sol_b = belt.modifiers.new('Solidify', 'SOLIDIFY')
+    sol_b.thickness = 0.0085
+    sol_b.offset = 1.0
+    bpy.context.view_layer.objects.active = belt
+    bpy.ops.object.modifier_apply(modifier='Solidify')
     outfit_parts.append(belt)
 
+    # Fivela redonda de bronze envelhecido
     bpy.ops.mesh.primitive_torus_add(
-        major_radius=0.026,
-        minor_radius=0.0058,
-        major_segments=24,
+        major_radius=0.028,
+        minor_radius=0.0062,
+        major_segments=28,
         minor_segments=12,
-        location=(-0.015, pelvis.y - 0.126, waist_z + 0.002),
+        location=(-0.014, pelvis.y - 0.146, waist_z + 0.004),
         rotation=(math.radians(86.0), 0.0, math.radians(-8.0)),
     )
     buckle = bpy.context.active_object
@@ -1046,19 +1323,37 @@ def build_outfit_and_staff(body_obj, joints, mats):
     buckle.data.materials.append(mats['bronze'])
     outfit_parts.append(buckle)
 
+    # Bolsa de couro artesanal de exploradora no quadril direito
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(-0.182, pelvis.y - 0.020, waist_z - 0.088))
+    pouch = bpy.context.active_object
+    pouch.name = 'Iara_BeltPouch'
+    pouch.scale = (0.044, 0.082, 0.108)
+    pouch.rotation_euler = Euler((math.radians(6), math.radians(-14), math.radians(16)), 'XYZ')
+    bpy.ops.object.transform_apply(scale=True, rotation=True)
+    bev = pouch.modifiers.new('Bevel', 'BEVEL')
+    bev.width = 0.012
+    bev.segments = 3
+    bpy.context.view_layer.objects.active = pouch
+    bpy.ops.object.modifier_apply(modifier='Bevel')
+    for p in pouch.data.polygons:
+        p.use_smooth = True
+    pouch.data.materials.append(mats['leather'])
+    outfit_parts.append(pouch)
+
+    # Ponta diagonal do cinto de couro pendendo sobre o quadril direito (Ref 01)
     bm_t = bmesh.new()
     uv_t = bm_t.loops.layers.uv.new('UVMap')
     t_rows = []
-    for i in range(9):
-        u = i / 8.0
-        px = -0.025 - u * 0.085
-        py = pelvis.y - 0.128 + u * 0.020
-        pz = waist_z - 0.010 - u * 0.195
-        w = 0.024 * (1.0 - 0.35 * u)
+    for i in range(10):
+        u = i / 9.0
+        px = -0.028 - u * 0.095
+        py = pelvis.y - 0.148 + u * 0.016
+        pz = waist_z - 0.006 - u * 0.215
+        w = 0.026 * (1.0 - 0.35 * u)
         vl = bm_t.verts.new((px - w * 0.5, py - 0.005, pz))
         vr = bm_t.verts.new((px + w * 0.5, py + 0.005, pz))
         t_rows.append((vl, vr, u))
-    for i in range(8):
+    for i in range(9):
         l0, r0, u0 = t_rows[i]
         l1, r1, u1 = t_rows[i + 1]
         f = bm_t.faces.new((l0, r0, r1, l1))
@@ -1072,36 +1367,42 @@ def build_outfit_and_staff(body_obj, joints, mats):
     bpy.context.collection.objects.link(belt_tail)
     belt_tail.data.materials.append(mats['leather'])
     sol_t = belt_tail.modifiers.new('Solidify', 'SOLIDIFY')
-    sol_t.thickness = 0.006
+    sol_t.thickness = 0.0065
     bpy.context.view_layer.objects.active = belt_tail
     bpy.ops.object.modifier_apply(modifier='Solidify')
     outfit_parts.append(belt_tail)
 
-    # Alca transversal projetada sobre o corpete verde (nunca entra no peito!)
+    # Alca transversal de couro continua do TOPO DO OMBRO DIREITO em diagonal reta ate o cinto esquerdo (ZERO desvio!)
     bpy.context.view_layer.update()
     bm_s = bmesh.new()
     uv_s = bm_s.loops.layers.uv.new('UVMap')
     strap_pts = []
-    n_st = 34
+    n_st = 36
+
+    def project_over_torso(px: float, pz: float, front_side: bool) -> Vector:
+        raw = Vector((px, sp3.y - 0.30 if front_side else sp3.y + 0.30, pz))
+        ok, loc, norm, _ = body_obj.closest_point_on_mesh(raw)
+        if ok:
+            # Limita ao tronco para nunca puxar para os bracos!
+            y_val = (loc.y - 0.025) if front_side else (loc.y + 0.025)
+            return Vector((px, y_val, pz))
+        return Vector((px, sp3.y - 0.14 if front_side else sp3.y + 0.14, pz))
+
     for i in range(n_st):
         t = i / n_st
         if t <= 0.5:
             u = t / 0.5
-            px = (-0.112) * (1.0 - u) + 0.145 * u
-            pz = (sh_z + 0.056) * (1.0 - u) + (waist_z + 0.005) * u
-            raw = Vector((px, sp3.y - 0.28, pz))
-            ok, loc, norm, _ = body_obj.closest_point_on_mesh(raw)
-            p = (loc + norm.normalized() * 0.028) if ok else raw
-            # Garante que a alca nunca mergulhe atras do busto/tunica
-            p.y = min(p.y, loc.y - 0.024) if ok else p.y
+            # Diagonal limpa do topo do ombro direito (-0.115, sh_z+0.055) ate a lateral esquerda do cinto (+0.155, waist_z+0.01)
+            px = (-0.115) * (1.0 - u) + 0.155 * u
+            pz = (sh_z + 0.055) * (1.0 - u) + (waist_z + 0.012) * u
+            p = project_over_torso(px, pz, front_side=True)
+            # Curva suave sobre o busto
+            p.y -= 0.012 * math.sin(u * math.pi)
         else:
             u = (t - 0.5) / 0.5
-            px = 0.145 * (1.0 - u) + (-0.112) * u
-            pz = (waist_z + 0.005) * (1.0 - u) + (sh_z + 0.056) * u
-            raw = Vector((px, sp3.y + 0.28, pz))
-            ok, loc, norm, _ = body_obj.closest_point_on_mesh(raw)
-            p = (loc + norm.normalized() * 0.028) if ok else raw
-            p.y = max(p.y, loc.y + 0.024) if ok else p.y
+            px = 0.155 * (1.0 - u) + (-0.115) * u
+            pz = (waist_z + 0.012) * (1.0 - u) + (sh_z + 0.055) * u
+            p = project_over_torso(px, pz, front_side=False)
         strap_pts.append(p)
     for _ in range(3):
         strap_pts = [
@@ -1114,7 +1415,7 @@ def build_outfit_and_staff(body_obj, joints, mats):
         prv = strap_pts[(i - 1) % n_st]
         tang = (nxt - prv).normalized()
         out_n = Vector((p.x, p.y - pelvis.y, 0.0)).normalized()
-        sw_v = tang.cross(out_n).normalized() * 0.014
+        sw_v = tang.cross(out_n).normalized() * 0.0155
         s_rows.append((bm_s.verts.new(p - sw_v), bm_s.verts.new(p + sw_v), i / n_st))
     for i in range(n_st):
         jn = (i + 1) % n_st
@@ -1122,7 +1423,7 @@ def build_outfit_and_staff(body_obj, joints, mats):
         l1, r1, u1 = s_rows[jn]
         f = bm_s.faces.new((l0, r0, r1, l1))
         f.smooth = True
-        for lp, uvc in zip(f.loops, [(0.0, u0 * 4.0), (1.0, u0 * 4.0), (1.0, u1 * 4.0), (0.0, u1 * 4.0)]):
+        for lp, uvc in zip(f.loops, [(0.0, u0 * 5.0), (1.0, u0 * 5.0), (1.0, u1 * 5.0), (0.0, u1 * 5.0)]):
             lp[uv_s].uv = uvc
     sm = bpy.data.meshes.new('Iara_CrossbodyStrap_Mesh')
     bm_s.to_mesh(sm)
@@ -1131,50 +1432,95 @@ def build_outfit_and_staff(body_obj, joints, mats):
     bpy.context.collection.objects.link(strap_obj)
     strap_obj.data.materials.append(mats['leather'])
     sol_s = strap_obj.modifiers.new('Solidify', 'SOLIDIFY')
-    sol_s.thickness = 0.006
+    sol_s.thickness = 0.0065
     bpy.context.view_layer.objects.active = strap_obj
     bpy.ops.object.modifier_apply(modifier='Solidify')
     outfit_parts.append(strap_obj)
 
-    # 5. Bracadeiras de couro ajustadas aos antebracos (maos esculpidas 100% livres!)
-    def is_bracer(c):
-        for el, wr in ((el_l, wr_l), (el_r, wr_r)):
-            ab = wr - el
-            t = max(0.0, min(1.0, (c - el).dot(ab) / max(1e-5, ab.length_squared)))
-            proj = el + ab * t
-            if (c - proj).length < 0.068 and 0.25 <= t <= 0.94:
-                return True
-        return False
-
-    bracers = duplicate_body_region(
-        body_obj,
-        'Iara_Bracers',
-        is_bracer,
-        offset=0.007,
-        solidify=0.0055,
-        mat=mats['leather'],
-        smooth_iters=3,
+    # Fivela pequena de bronze na alca transversal do peito
+    chest_st_pt = strap_pts[int(n_st * 0.18)]
+    bpy.ops.mesh.primitive_torus_add(
+        major_radius=0.015,
+        minor_radius=0.0036,
+        major_segments=20,
+        minor_segments=10,
+        location=(chest_st_pt.x, chest_st_pt.y - 0.008, chest_st_pt.z),
+        rotation=(math.radians(82.0), math.radians(-28.0), math.radians(10.0)),
     )
+    st_buckle = bpy.context.active_object
+    st_buckle.name = 'Iara_StrapBuckle'
+    for p in st_buckle.data.polygons:
+        p.use_smooth = True
+    st_buckle.data.materials.append(mats['bronze'])
+    outfit_parts.append(st_buckle)
+
+    # 5. Bracadeiras de couro enroladas em faixas sobrepostas (acabamento artesanal de couro!)
+    bm_br = bmesh.new()
+    uv_br = bm_br.loops.layers.uv.new('UVMap')
+    n_brad = 16
+    for el, wr in ((el_l, wr_l), (el_r, wr_r)):
+        ab = wr - el
+        axis = ab.normalized()
+        tmp = Vector((0.0, 0.0, 1.0)) if abs(axis.z) < 0.9 else Vector((1.0, 0.0, 0.0))
+        u_ax = axis.cross(tmp).normalized()
+        v_ax = axis.cross(u_ax).normalized()
+        br_rings = []
+        n_bseg = 12
+        for iseg in range(n_bseg):
+            t = iseg / (n_bseg - 1)
+            f_t = 0.28 + t * 0.66
+            center = el + ab * f_t
+            # 3 relevos sutis de tiras de couro enroladas!
+            wrap_rib = 0.0030 * abs(math.sin(t * math.pi * 3.0))
+            rad = (0.044 * (1.0 - t) + 0.033 * t) + wrap_rib
+            ring = []
+            for ir in range(n_brad):
+                a = (ir / n_brad) * 2.0 * math.pi
+                p = center + (u_ax * math.cos(a) + v_ax * math.sin(a)) * rad
+                ring.append((bm_br.verts.new(p), ir / n_brad, t * 2.5))
+            br_rings.append(ring)
+        for iseg in range(n_bseg - 1):
+            for ir in range(n_brad):
+                jn = (ir + 1) % n_brad
+                f = bm_br.faces.new((br_rings[iseg][ir][0], br_rings[iseg][jn][0], br_rings[iseg + 1][jn][0], br_rings[iseg + 1][ir][0]))
+                f.smooth = True
+                for lp, uvc in zip(f.loops, [(br_rings[iseg][ir][1], br_rings[iseg][ir][2]), (br_rings[iseg][jn][1], br_rings[iseg][jn][2]), (br_rings[iseg + 1][jn][1], br_rings[iseg + 1][jn][2]), (br_rings[iseg + 1][ir][1], br_rings[iseg + 1][ir][2])]):
+                    lp[uv_br].uv = uvc
+    brm = bpy.data.meshes.new('Iara_Bracers_Mesh')
+    bm_br.to_mesh(brm)
+    bm_br.free()
+    bracers = bpy.data.objects.new('Iara_Bracers', brm)
+    bpy.context.collection.objects.link(bracers)
+    bracers.data.materials.append(mats['leather'])
+    sol_br = bracers.modifiers.new('Solidify', 'SOLIDIFY')
+    sol_br.thickness = 0.0045
+    bpy.context.view_layer.objects.active = bracers
+    bpy.ops.object.modifier_apply(modifier='Solidify')
     outfit_parts.append(bracers)
 
-    # 6. Botas altas esculpidas de exploradora (englobam 100% do pe e canela — ZERO pele/dedos vazando!)
+    # 6. Botas altas esculpidas de exploradora (sola tratorada escura + salto baixo + cano alto dobrado + tiras de couro!)
     kn_r = joints['joint-r-knee']
     an_r = joints['joint-r-ankle']
     bm_bt = bmesh.new()
     uv_bt = bm_bt.loops.layers.uv.new('UVMap')
-    n_rad_b = 18
+    bm_sole = bmesh.new()
+    bm_bstrap = bmesh.new()
+    uv_bst = bm_bstrap.loops.layers.uv.new('UVMap')
+    n_rad_b = 20
     for kn, an in ((kn_l, an_l), (kn_r, an_r)):
         shaft_rings = []
-        n_sh = 14
+        n_sh = 16
         for iseg in range(n_sh):
             t = iseg / (n_sh - 1)
-            z = (an.z - 0.025) * (1.0 - t) + (kn.z + 0.065) * t
+            z = (an.z - 0.020) * (1.0 - t) + (kn.z + 0.068) * t
             cx = an.x * (1.0 - t) + kn.x * t
             cy = an.y * (1.0 - t) + kn.y * t
             calf_bulge = math.sin(max(0.0, (t - 0.15) / 0.85) * math.pi) * 0.016
-            cuff_flare = 0.014 if t > 0.88 else 0.0
-            rx = 0.048 + 0.016 * t + calf_bulge + cuff_flare
-            ry = 0.052 + 0.018 * t + calf_bulge + cuff_flare
+            # Dobra elegante no cano alto (t > 0.84) + leves pregas no tornozelo (t ~ 0.18)
+            ankle_fold = 0.004 * math.sin(t * math.pi * 8.0) * math.exp(-(((t - 0.16) / 0.10) ** 2))
+            cuff_flare = 0.015 * math.sin(min(1.0, max(0.0, (t - 0.84) / 0.16)) * math.pi * 0.65)
+            rx = 0.048 + 0.016 * t + calf_bulge + cuff_flare + ankle_fold
+            ry = 0.052 + 0.018 * t + calf_bulge + cuff_flare + ankle_fold
             ring = []
             for ir in range(n_rad_b):
                 a = (ir / n_rad_b) * 2.0 * math.pi
@@ -1193,26 +1539,51 @@ def build_outfit_and_staff(body_obj, joints, mats):
                 ]):
                     lp[uv_bt].uv = uvc
 
+        # Duas tiras de couro no tornozelo e alto da panturrilha para identidade visual de bota de aventura!
+        for t_band in (0.14, 0.78):
+            zb = (an.z - 0.020) * (1.0 - t_band) + (kn.z + 0.068) * t_band
+            cxb = an.x * (1.0 - t_band) + kn.x * t_band
+            cyb = an.y * (1.0 - t_band) + kn.y * t_band
+            rb = 0.056 + 0.022 * t_band
+            r_lo, r_hi = [], []
+            for ir in range(n_rad_b):
+                a = (ir / n_rad_b) * 2.0 * math.pi
+                r_lo.append((bm_bstrap.verts.new((cxb + math.cos(a) * rb, cyb + math.sin(a) * (rb + 0.004), zb - 0.013)), 0.0, ir / n_rad_b * 3.0))
+                r_hi.append((bm_bstrap.verts.new((cxb + math.cos(a) * rb, cyb + math.sin(a) * (rb + 0.004), zb + 0.013)), 1.0, ir / n_rad_b * 3.0))
+            for ir in range(n_rad_b):
+                jn = (ir + 1) % n_rad_b
+                f = bm_bstrap.faces.new((r_lo[ir][0], r_lo[jn][0], r_hi[jn][0], r_hi[ir][0]))
+                f.smooth = True
+                for lp, uvc in zip(f.loops, [(r_lo[ir][1], r_lo[ir][2]), (r_lo[jn][1], r_lo[jn][2]), (r_hi[jn][1], r_hi[jn][2]), (r_hi[ir][1], r_hi[ir][2])]):
+                    lp[uv_bst].uv = uvc
+
+        # Pe da bota (gaspea lisa + sola tratorada escura distinta em z=0.0..0.022!)
         foot_rings = []
+        sole_rings = []
         n_ft = 12
         for ift in range(n_ft):
             u = ift / (n_ft - 1)
-            y_pos = (an.y + 0.068) * (1.0 - u) + (an.y - 0.205) * u
-            # Gaspea alta e cheia cobrindo 100% do peito do pe e dedos!
-            h_top = (an.z + 0.025) * (1.0 - 0.50 * (u ** 0.85))
+            y_pos = (an.y + 0.068) * (1.0 - u) + (an.y - 0.208) * u
+            h_top = (an.z + 0.024) * (1.0 - 0.50 * (u ** 0.85))
             if u > 0.82:
                 h_top *= max(0.32, 1.0 - (u - 0.82) / 0.24)
             w_foot = (0.052 + 0.015 * math.sin(u * math.pi)) * (1.0 - 0.34 * (u ** 2.2))
             ring = []
+            sring = []
+            sole_h = 0.022 if u < 0.28 else 0.016  # salto baixo de bota no calcanhar!
             for ir in range(n_rad_b):
                 a = (ir / n_rad_b) * 2.0 * math.pi
                 sa = math.sin(a)
                 ca = math.cos(a)
-                z_v = 0.002 + max(0.0, sa) * h_top + (0.015 * (1.0 - max(0.0, -sa)))
+                z_v = sole_h + max(0.0, sa) * max(0.012, h_top - sole_h)
                 if sa < 0.0:
-                    z_v = 0.002 + (1.0 + sa) * 0.015
+                    z_v = sole_h + sa * 0.004
                 ring.append((bm_bt.verts.new((an.x + ca * w_foot, y_pos, z_v)), ir / n_rad_b, u))
+                # Sola robusta levemente mais larga (3mm de debrum da sola!)
+                z_s = 0.001 + (0.5 + 0.5 * sa) * sole_h
+                sring.append(bm_sole.verts.new((an.x + ca * (w_foot + 0.004), y_pos, z_s)))
             foot_rings.append(ring)
+            sole_rings.append(sring)
         for ift in range(n_ft - 1):
             for ir in range(n_rad_b):
                 jn = (ir + 1) % n_rad_b
@@ -1225,6 +1596,8 @@ def build_outfit_and_staff(body_obj, joints, mats):
                     (foot_rings[ift + 1][ir][1], foot_rings[ift + 1][ir][2]),
                 ]):
                     lp[uv_bt].uv = uvc
+                fs = bm_sole.faces.new((sole_rings[ift][ir], sole_rings[ift][jn], sole_rings[ift + 1][jn], sole_rings[ift + 1][ir]))
+                fs.smooth = True
         for cap_ring, rev in ((foot_rings[0], True), (foot_rings[-1], False)):
             vs = [r[0] for r in cap_ring]
             if rev:
@@ -1232,6 +1605,12 @@ def build_outfit_and_staff(body_obj, joints, mats):
             try:
                 f = bm_bt.faces.new(vs)
                 f.smooth = True
+            except ValueError:
+                pass
+        for s_cap, rev in ((sole_rings[0], True), (sole_rings[-1], False)):
+            vs = list(reversed(s_cap)) if rev else list(s_cap)
+            try:
+                bm_sole.faces.new(vs).smooth = True
             except ValueError:
                 pass
 
@@ -1243,26 +1622,53 @@ def build_outfit_and_staff(body_obj, joints, mats):
     boots.data.materials.append(mats['boots'])
     outfit_parts.append(boots)
 
-    # 7. Cajado vivo organico de galho retorcido (Ref 01: galho sinuoso organico com forquilha viva no topo!)
+    solem = bpy.data.meshes.new('Iara_BootSoles_Mesh')
+    bm_sole.to_mesh(solem)
+    bm_sole.free()
+    boot_soles = bpy.data.objects.new('Iara_BootSoles', solem)
+    bpy.context.collection.objects.link(boot_soles)
+    boot_soles.data.materials.append(mats['sole'])
+    outfit_parts.append(boot_soles)
+
+    bstm = bpy.data.meshes.new('Iara_BootStraps_Mesh')
+    bm_bstrap.to_mesh(bstm)
+    bm_bstrap.free()
+    boot_straps = bpy.data.objects.new('Iara_BootStraps', bstm)
+    bpy.context.collection.objects.link(boot_straps)
+    boot_straps.data.materials.append(mats['leather'])
+    sol_bs = boot_straps.modifiers.new('Solidify', 'SOLIDIFY')
+    sol_bs.thickness = 0.0045
+    bpy.context.view_layer.objects.active = boot_straps
+    bpy.ops.object.modifier_apply(modifier='Solidify')
+    outfit_parts.append(boot_straps)
+
+    # 7. CAJADO ICONICO TERRAVOX DA IARA (galho vivo musgoso + empunhadura em couro + forquilha abracando
+    # cristal luminoso Agua-da-Mata + vinha espiralada + 6 folhas vivas da Mata Atlantica — tudo em 1 malha multi-material!)
     bm_st = bmesh.new()
     uv_st = bm_st.loops.layers.uv.new('UVMap')
-    n_seg = 34
+    # Materiais no objeto Iara_Staff: 0=bark, 1=leather(empunhadura), 2=crystal(Agua-da-Mata), 3=leaf(folhas/vinha)
+
+    def staff_center(t):
+        z = -0.82 + t * 1.66
+        wx = math.sin(t * math.pi * 2.3) * 0.036 + math.sin(t * math.pi * 5.6) * 0.008
+        wy = math.cos(t * math.pi * 2.0) * 0.024 + math.sin(t * math.pi * 4.4) * 0.006
+        return Vector((wx, wy, z))
+
+    # 7a. Haste principal retorcida de madeira viva musgosa
+    n_seg = 36
     n_rad = 10
     st_rings = []
     for i in range(n_seg):
         t = i / (n_seg - 1)
-        z = -0.82 + t * 1.76
-        # Curvatura organica marcante de galho vivo retorcido (Ref 01!)
-        wx = math.sin(t * math.pi * 2.4) * 0.032 + math.sin(t * math.pi * 5.8) * 0.008
-        wy = math.cos(t * math.pi * 2.1) * 0.024 + math.sin(t * math.pi * 4.5) * 0.006
-        rad = (0.015 + 0.007 * (1.0 - abs(t - 0.58))) * (1.0 + 0.16 * math.sin(t * 24.0))
+        c = staff_center(t)
+        rad = (0.0155 + 0.0075 * (1.0 - abs(t - 0.56))) * (1.0 + 0.16 * math.sin(t * 24.0))
         if t > 0.88:
-            rad *= max(0.25, 1.0 - (t - 0.88) / 0.14)
+            rad *= max(0.35, 1.0 - (t - 0.88) / 0.16)
         ring = []
         for ir in range(n_rad):
             a = (ir / n_rad) * 2.0 * math.pi
-            nr = rad * (1.0 + 0.14 * math.sin(a * 3.0 + t * 11.0))
-            ring.append((bm_st.verts.new((wx + math.cos(a) * nr, wy + math.sin(a) * nr, z)), ir / n_rad, t))
+            nr = rad * (1.0 + 0.16 * math.sin(a * 3.0 + t * 12.0))
+            ring.append((bm_st.verts.new((c.x + math.cos(a) * nr, c.y + math.sin(a) * nr, c.z)), ir / n_rad, t))
         st_rings.append(ring)
     for i in range(n_seg - 1):
         for ir in range(n_rad):
@@ -1273,30 +1679,128 @@ def build_outfit_and_staff(body_obj, joints, mats):
             v10, _, _ = st_rings[i + 1][ir]
             f = bm_st.faces.new((v00, v01, v11, v10))
             f.smooth = True
+            f.material_index = 0
             for lp, uvc in zip(f.loops, [(u0, t0 * 4.0), (u1, t0 * 4.0), (u1, t1 * 4.0), (u0, t1 * 4.0)]):
                 lp[uv_st].uv = uvc
 
-    # 3 ramos curvos vivos na ponta (forquilha organica marcante da Ref 01!)
-    for bz0, ang_deg, b_len, b_rad in [(0.66, 35.0, 0.28, 0.0105), (0.74, 215.0, 0.24, 0.0095), (0.50, -65.0, 0.15, 0.0080)]:
+    # 7b. Empunhadura espiralada de couro no ponto da mao (t = 0.42..0.58)
+    grip_rings = []
+    for i in range(12):
+        u = i / 11.0
+        t = 0.42 + u * 0.16
+        c = staff_center(t)
+        rad = 0.0235 + 0.0028 * math.sin(u * math.pi * 10.0)
+        ring = []
+        for ir in range(n_rad):
+            a = (ir / n_rad) * 2.0 * math.pi
+            ring.append((bm_st.verts.new((c.x + math.cos(a) * rad, c.y + math.sin(a) * rad, c.z)), ir / n_rad, u * 2.0))
+        grip_rings.append(ring)
+    for i in range(11):
+        for ir in range(n_rad):
+            jn = (ir + 1) % n_rad
+            f = bm_st.faces.new((grip_rings[i][ir][0], grip_rings[i][jn][0], grip_rings[i + 1][jn][0], grip_rings[i + 1][ir][0]))
+            f.smooth = True
+            f.material_index = 1
+            for lp, uvc in zip(f.loops, [(grip_rings[i][ir][1], grip_rings[i][ir][2]), (grip_rings[i][jn][1], grip_rings[i][jn][2]), (grip_rings[i + 1][jn][1], grip_rings[i + 1][jn][2]), (grip_rings[i + 1][ir][1], grip_rings[i + 1][ir][2])]):
+                lp[uv_st].uv = uvc
+
+    # 7c. Coroa viva organica no topo (3 ramos curvos abracando o cristal Agua-da-Mata!)
+    top_c = staff_center(0.95)
+    crys_center = top_c + Vector((0.0, 0.0, 0.125))
+    for ang_deg, b_len, b_rad, curl_in in [
+        (25.0, 0.30, 0.0125, True),
+        (205.0, 0.27, 0.0115, True),
+        (115.0, 0.20, 0.0095, False),
+    ]:
         ang = math.radians(ang_deg)
         br_rings = []
-        for j in range(9):
-            u = j / 8.0
+        for j in range(11):
+            u = j / 10.0
             r = b_rad * (1.0 - 0.78 * u)
-            curl = math.sin(u * math.pi) * 0.032
-            cx = math.cos(ang) * (0.014 + u * b_len * 0.52 + curl)
-            cy = math.sin(ang) * (0.014 + u * b_len * 0.52 + curl)
-            cz = bz0 + u * b_len
+            # Curva em garra/berco natural que se abre ao redor do cristal e se curva suavemente para dentro na ponta!
+            arch_out = math.sin(u * math.pi * (0.95 if curl_in else 0.65)) * 0.072 + 0.018 * u
+            swirl = ang + u * (0.75 if curl_in else -0.45)
+            cx = top_c.x + math.cos(swirl) * arch_out
+            cy = top_c.y + math.sin(swirl) * arch_out
+            cz = (top_c.z - 0.04) + u * b_len
             ring = []
             for ir in range(6):
                 a = (ir / 6.0) * 2.0 * math.pi
                 ring.append((bm_st.verts.new((cx + math.cos(a) * r, cy + math.sin(a) * r, cz)), ir / 6.0, u))
             br_rings.append(ring)
-        for j in range(8):
+        for j in range(10):
             for ir in range(6):
                 jn = (ir + 1) % 6
                 f = bm_st.faces.new((br_rings[j][ir][0], br_rings[j][jn][0], br_rings[j + 1][jn][0], br_rings[j + 1][ir][0]))
                 f.smooth = True
+                f.material_index = 0
+                for lp, uvc in zip(f.loops, [(br_rings[j][ir][1], br_rings[j][ir][2]), (br_rings[j][jn][1], br_rings[j][jn][2]), (br_rings[j + 1][jn][1], br_rings[j + 1][jn][2]), (br_rings[j + 1][ir][1], br_rings[j + 1][ir][2])]):
+                    lp[uv_st].uv = uvc
+
+    # 7d. Cristal Agua-da-Mata facetado em gota flutuando dentro da forquilha viva (identidade TerraVox!)
+    cr_rings = []
+    cr_profile = [
+        (-0.072, 0.002),
+        (-0.036, 0.028),
+        (0.008, 0.034),
+        (0.052, 0.022),
+        (0.088, 0.002),
+    ]
+    n_cf = 6
+    for dz, cr_r in cr_profile:
+        ring = []
+        for ir in range(n_cf):
+            a = (ir / n_cf) * 2.0 * math.pi
+            ring.append(bm_st.verts.new((crys_center.x + math.cos(a) * cr_r, crys_center.y + math.sin(a) * cr_r, crys_center.z + dz)))
+        cr_rings.append(ring)
+    for j in range(len(cr_rings) - 1):
+        for ir in range(n_cf):
+            jn = (ir + 1) % n_cf
+            f = bm_st.faces.new((cr_rings[j][ir], cr_rings[j][jn], cr_rings[j + 1][jn], cr_rings[j + 1][ir]))
+            f.smooth = False  # facetas nitidas de cristal natural!
+            f.material_index = 2
+
+    # 7e. Vinha viva espiralada ao redor da haste superior + 6 folhas da Mata Atlantica!
+    vine_rings = []
+    for i in range(24):
+        u = i / 23.0
+        t = 0.62 + u * 0.34
+        c = staff_center(t)
+        ang = u * math.pi * 5.0
+        vr = 0.024 * (1.0 - 0.15 * u)
+        vp = Vector((c.x + math.cos(ang) * vr, c.y + math.sin(ang) * vr, c.z))
+        r_v = 0.0038 * (1.0 - 0.4 * u)
+        ring = []
+        for ir in range(5):
+            a = (ir / 5.0) * 2.0 * math.pi
+            ring.append(bm_st.verts.new((vp.x + math.cos(a) * r_v, vp.y + math.sin(a) * r_v, vp.z + math.sin(a) * r_v * 0.6)))
+        vine_rings.append(ring)
+    for i in range(23):
+        for ir in range(5):
+            jn = (ir + 1) % 5
+            f = bm_st.faces.new((vine_rings[i][ir], vine_rings[i][jn], vine_rings[i + 1][jn], vine_rings[i + 1][ir]))
+            f.smooth = True
+            f.material_index = 3
+
+    # 6 folhas organicas esculpidas brotando da vinha superior!
+    for idx_lf in range(6):
+        u_lf = 0.15 + (idx_lf / 5.0) * 0.78
+        t_lf = 0.62 + u_lf * 0.34
+        c = staff_center(t_lf)
+        ang = u_lf * math.pi * 5.0
+        base_p = Vector((c.x + math.cos(ang) * 0.024, c.y + math.sin(ang) * 0.024, c.z))
+        out_dir = Vector((math.cos(ang), math.sin(ang), 0.35)).normalized()
+        side_dir = out_dir.cross(Vector((0.0, 0.0, 1.0))).normalized()
+        up_dir = side_dir.cross(out_dir).normalized()
+        lf_len = 0.056
+        lf_w = 0.022
+        v0 = bm_st.verts.new(base_p)
+        v1 = bm_st.verts.new(base_p + out_dir * (lf_len * 0.45) + side_dir * lf_w + up_dir * 0.006)
+        v2 = bm_st.verts.new(base_p + out_dir * lf_len - up_dir * 0.008)
+        v3 = bm_st.verts.new(base_p + out_dir * (lf_len * 0.45) - side_dir * lf_w + up_dir * 0.006)
+        f = bm_st.faces.new((v0, v1, v2, v3))
+        f.smooth = True
+        f.material_index = 3
 
     stm = bpy.data.meshes.new('Iara_Staff_Mesh')
     bm_st.to_mesh(stm)
@@ -1304,6 +1808,9 @@ def build_outfit_and_staff(body_obj, joints, mats):
     staff_obj = bpy.data.objects.new('Iara_Staff', stm)
     bpy.context.collection.objects.link(staff_obj)
     staff_obj.data.materials.append(mats['bark'])
+    staff_obj.data.materials.append(mats['leather'])
+    staff_obj.data.materials.append(mats['crystal'])
+    staff_obj.data.materials.append(mats['leaf'])
 
     return outfit_parts, staff_obj
 
@@ -1739,24 +2246,24 @@ def render_studio_views(joints):
         scene.render.resolution_x = res[0]
         scene.render.resolution_y = res[1]
 
-    # 1. Rosto Frontal (Topo do cabelo ate pescoco/ombros, enquadrando 100% do rosto!)
-    aim_cam((0.0, -0.78, face_z + 0.025), (0.0, -0.04, face_z + 0.005), lens=72.0, res=(720, 720))
-    scene.render.filepath = str(OUT_RENDERS / '01-iara-poc-front-face.jpg')
+    # 1. Rosto Frontal Aproximado (Topo do cabelo ate ombros — valida expressao, olhos, nariz, labios e risca fechada!)
+    aim_cam((0.0, -0.76, face_z + 0.022), (0.0, -0.04, face_z + 0.005), lens=74.0, res=(768, 768))
+    scene.render.filepath = str(OUT_RENDERS / '01-iara-v2-front-face.jpg')
     bpy.ops.render.render(write_still=True)
 
-    # 2. Perspectiva 3/4 (Busto heroico — comparacao direta com Ref 01!)
-    aim_cam((0.52, -0.88, face_z + 0.015), (0.0, -0.03, face_z - 0.045), lens=64.0, res=(720, 720))
-    scene.render.filepath = str(OUT_RENDERS / '02-iara-poc-3q-perspective.jpg')
+    # 2. Perspectiva 3/4 (Busto heroico — valida expressao, cabelo volumoso, decote, broche e alca!)
+    aim_cam((0.50, -0.86, face_z + 0.012), (0.0, -0.03, face_z - 0.045), lens=64.0, res=(768, 768))
+    scene.render.filepath = str(OUT_RENDERS / '02-iara-v2-3q-perspective.jpg')
     bpy.ops.render.render(write_still=True)
 
-    # 3. Perfil (Valida nariz, labios com volume, palpebras, queixo e caimento do cabelo em perfil!)
-    aim_cam((0.76, -0.06, face_z + 0.020), (0.0, -0.04, face_z + 0.005), lens=72.0, res=(720, 720))
-    scene.render.filepath = str(OUT_RENDERS / '03-iara-poc-profile.jpg')
+    # 3. Perfil Lateral (Valida nariz, labios, palpebras, queixo e volume continuo do cabelo!)
+    aim_cam((0.76, -0.06, face_z + 0.018), (0.0, -0.04, face_z + 0.005), lens=72.0, res=(768, 768))
+    scene.render.filepath = str(OUT_RENDERS / '03-iara-v2-profile.jpg')
     bpy.ops.render.render(write_still=True)
 
-    # 4. Corpo Inteiro 3/4 Frontal (Mostra proporcoes, capa, tunica, cinto, botas e cajado!)
-    aim_cam((0.68, -2.65, 1.02), (0.0, 0.0, body_mid_z), lens=54.0, res=(720, 960))
-    scene.render.filepath = str(OUT_RENDERS / '04-iara-poc-fullbody.jpg')
+    # 4. Corpo Inteiro 3/4 Frontal (Mostra proporcoes, traje detalhado, bolsa, botas e cajado inteiro com cristal!)
+    aim_cam((0.68, -3.12, 1.04), (-0.12, 0.0, body_mid_z + 0.04), lens=48.0, res=(768, 1024))
+    scene.render.filepath = str(OUT_RENDERS / '04-iara-v2-fullbody.jpg')
     bpy.ops.render.render(write_still=True)
 
     # Remove luzes/camera de estudio antes de exportar GLB limpo
@@ -1772,44 +2279,52 @@ def render_studio_views(joints):
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
-    print('[POC] 1/6 Loading MakeHuman CC0 sculpted base mesh & applying Iara morph targets...')
+    print('[POC-V2] 1/6 Loading MakeHuman CC0 sculpted base mesh & applying expressive stylized Iara morphs...')
     verts_mh, uvs_mh, groups_mh = parse_obj_with_groups(MPFB_DATA / '3dobjs/base.obj')
 
-    # Morphs CC0 para Iara (jovem aventureira estilizada natural — Ref 01!)
+    # Morphs CC0 refinados para Iara (fantasia estilizada Kena + Ref 01: viva, expressiva, ZERO olhar de boneca!)
     morphs = [
         ('macrodetails/universal-female-young-averagemuscle-minweight.target.gz', 0.55),
         ('macrodetails/universal-female-young-averagemuscle-averageweight.target.gz', 0.45),
-        ('macrodetails/caucasian-female-young.target.gz', 0.50),
-        ('macrodetails/african-female-young.target.gz', 0.25),
-        ('macrodetails/asian-female-young.target.gz', 0.20),
-        # Olhos levemente maiores e expressivos (intencao estilizada Kena sem caricatura)
-        ('eyes/l-eye-scale-incr.target.gz', 0.32),
-        ('eyes/r-eye-scale-incr.target.gz', 0.32),
-        ('eyes/l-eye-height1-incr.target.gz', 0.16),
-        ('eyes/r-eye-height1-incr.target.gz', 0.16),
-        ('eyes/l-eye-corner2-up.target.gz', 0.14),
-        ('eyes/r-eye-corner2-up.target.gz', 0.14),
+        ('macrodetails/caucasian-female-young.target.gz', 0.48),
+        ('macrodetails/african-female-young.target.gz', 0.28),
+        ('macrodetails/asian-female-young.target.gz', 0.18),
+        # Rosto jovem estilizado suave (menos rigido/adulto que a PoC v1)
+        ('head/head-age-decr.target.gz', 0.24),
+        ('head/head-oval.target.gz', 0.28),
+        # Olhos estilizados calorosos + leve calor na palpebra inferior (sorriso Duchenne -> mata o olhar fixo de boneca!)
+        ('eyes/l-eye-scale-incr.target.gz', 0.42),
+        ('eyes/r-eye-scale-incr.target.gz', 0.42),
+        ('eyes/l-eye-height1-incr.target.gz', 0.18),
+        ('eyes/r-eye-height1-incr.target.gz', 0.18),
+        ('eyes/l-eye-corner2-up.target.gz', 0.16),
+        ('eyes/r-eye-corner2-up.target.gz', 0.16),
+        ('expression/units/caucasian/eye-left-slit.target.gz', 0.16),
+        ('expression/units/caucasian/eye-right-slit.target.gz', 0.16),
+        # Micro-assimetria sutil de sobrancelhas (personalidade curiosa e viva da Ref 01!)
+        ('expression/units/caucasian/eyebrows-left-inner-up.target.gz', 0.12),
+        ('expression/units/caucasian/eyebrows-right-inner-up.target.gz', 0.08),
+        ('expression/units/caucasian/eyebrows-left-extern-up.target.gz', 0.10),
         # Nariz delicado esculpido com narinas reais
-        ('nose/nose-point-up.target.gz', 0.15),
-        ('nose/nose-point-width-decr.target.gz', 0.22),
-        ('nose/nose-width1-decr.target.gz', 0.16),
-        ('nose/nose-hump-decr.target.gz', 0.28),
-        # Labios com volume real e expressao gentil/confiante
+        ('nose/nose-point-up.target.gz', 0.18),
+        ('nose/nose-point-width-decr.target.gz', 0.24),
+        ('nose/nose-width1-decr.target.gz', 0.18),
+        ('nose/nose-hump-decr.target.gz', 0.30),
+        # Sorriso sutil confiante e acolhedor (puxa cantos da boca + levanta macas do rosto!)
         ('mouth/mouth-upperlip-volume-incr.target.gz', 0.26),
-        ('mouth/mouth-lowerlip-volume-incr.target.gz', 0.34),
-        ('mouth/mouth-cupidsbow-incr.target.gz', 0.24),
-        ('mouth/mouth-angles-up.target.gz', 0.24),
+        ('mouth/mouth-lowerlip-volume-incr.target.gz', 0.35),
+        ('mouth/mouth-cupidsbow-incr.target.gz', 0.28),
+        ('mouth/mouth-angles-up.target.gz', 0.36),
+        ('expression/units/caucasian/mouth-corner-puller.target.gz', 0.28),
         # Macas do rosto juvenis e queixo afinado
-        ('cheek/l-cheek-volume-incr.target.gz', 0.15),
-        ('cheek/r-cheek-volume-incr.target.gz', 0.15),
-        ('chin/chin-width-decr.target.gz', 0.22),
-        ('chin/chin-prominent-decr.target.gz', 0.14),
-        ('head/head-oval.target.gz', 0.22),
+        ('cheek/l-cheek-volume-incr.target.gz', 0.20),
+        ('cheek/r-cheek-volume-incr.target.gz', 0.20),
+        ('chin/chin-width-decr.target.gz', 0.26),
+        ('chin/chin-prominent-decr.target.gz', 0.16),
     ]
     for tpath, w in morphs:
         apply_mh_target(verts_mh, tpath, w)
 
-    # Calcula escala exata para 1.66m com pes assentados em z = 0.0
     body_vis = set()
     for v_idx, _ in groups_mh['body']:
         body_vis.update(v_idx)
@@ -1820,61 +2335,53 @@ def main():
     verts_bl = [mh_to_blender(v, scale, z_shift) for v in verts_mh]
 
     joints = compute_joint_centers(verts_bl, groups_mh)
-    print(f'[POC] Body scaled to {TARGET_HEIGHT:.2f}m (scale={scale:.4f}), joints computed: {len(joints)}')
+    print(f'[POC-V2] Body scaled to {TARGET_HEIGHT:.2f}m (scale={scale:.4f}), joints computed: {len(joints)}')
 
-    # 2. Materiais PBR
-    print('[POC] 2/6 Building PBR materials...')
+    # 2. Materiais PBR refinados (olhos quentes sem reflexo cinza estourado, cabelo esculpido, cristal Agua-da-Mata!)
+    print('[POC-V2] 2/6 Building refined PBR materials...')
     mats = {
         'skin': make_pbr_mat(
             'Iara_Skin',
             albedo_file='iara_skin_albedo.png',
             normal_file='iara_skin_normal.png',
-            normal_strength=0.25,
+            normal_strength=0.22,
             rough_file='iara_skin_rough.png',
-            subsurface=0.14,
+            subsurface=0.18,
         ),
         'eye': make_pbr_mat(
             'Iara_Eyes',
             albedo_file='iara_eye_albedo.png',
-            roughness=0.07,
-            coat=0.75,
+            roughness=0.14,
+            coat=0.18,
         ),
         'lash': make_pbr_mat(
             'Iara_Eyelashes',
             albedo_file='iara_lash_rgba.png',
             rgba_alpha=True,
-            alpha_clip=0.25,
-            roughness=0.50,
+            alpha_clip=0.24,
+            roughness=0.52,
             double_sided=True,
         ),
-        'brow': make_pbr_mat(
-            'Iara_Eyebrows',
-            albedo_file='iara_brow_rgba.png',
-            rgba_alpha=True,
-            alpha_clip=0.16,
-            roughness=0.62,
-            double_sided=True,
+        'hair_sculpt': make_pbr_mat(
+            'Iara_HairSculpt',
+            albedo_file='iara_hair_sculpt_albedo.png',
+            normal_file='iara_hair_sculpt_normal.png',
+            normal_strength=0.68,
+            rough_file='iara_hair_sculpt_rough.png',
         ),
-        'scalp': make_pbr_mat(
-            'Iara_HairScalp',
-            base_color=(0.14, 0.072, 0.036, 1.0),
-            roughness=0.62,
-        ),
-        'hair': make_pbr_mat(
-            'Iara_HairCards',
-            albedo_file='iara_hair_rgba.png',
-            normal_file='iara_hair_normal.png',
-            normal_strength=0.72,
-            rough_file='iara_hair_rough.png',
+        'hair_wisp': make_pbr_mat(
+            'Iara_HairWisps',
+            albedo_file='iara_hair_wisp_rgba.png',
             rgba_alpha=True,
             alpha_clip=0.28,
+            roughness=0.62,
             double_sided=True,
         ),
         'emerald': make_pbr_mat(
             'Iara_EmeraldCloth',
             albedo_file='iara_emerald_albedo.png',
             normal_file='iara_emerald_normal.png',
-            normal_strength=0.65,
+            normal_strength=0.72,
             rough_file='iara_emerald_rough.png',
             double_sided=True,
         ),
@@ -1882,7 +2389,7 @@ def main():
             'Iara_CreamLinen',
             albedo_file='iara_cream_albedo.png',
             normal_file='iara_cream_normal.png',
-            normal_strength=0.55,
+            normal_strength=0.58,
             rough_file='iara_cream_rough.png',
             double_sided=True,
         ),
@@ -1890,21 +2397,26 @@ def main():
             'Iara_Leather',
             albedo_file='iara_leather_albedo.png',
             normal_file='iara_leather_normal.png',
-            normal_strength=0.75,
+            normal_strength=0.80,
             rough_file='iara_leather_rough.png',
-            uv_scale=2.0,
+            uv_scale=1.6,
         ),
         'boots': make_pbr_mat(
             'Iara_BootsLeather',
-            albedo_file='iara_leather_albedo.png',
+            albedo_file='iara_boots_albedo.png',
             normal_file='iara_leather_normal.png',
-            normal_strength=0.80,
+            normal_strength=0.78,
             rough_file='iara_leather_rough.png',
-            uv_scale=2.2,
+            uv_scale=2.0,
+        ),
+        'sole': make_pbr_mat(
+            'Iara_BootSole',
+            base_color=(0.075, 0.055, 0.045, 1.0),
+            roughness=0.86,
         ),
         'bronze': make_pbr_mat(
             'Iara_BronzeBuckle',
-            base_color=(0.58, 0.42, 0.20, 1.0),
+            base_color=(0.56, 0.40, 0.19, 1.0),
             roughness=0.34,
             metallic=0.84,
         ),
@@ -1913,12 +2425,28 @@ def main():
             albedo_file='iara_bark_albedo.png',
             normal_file='iara_bark_normal.png',
             normal_strength=0.95,
-            roughness=0.78,
+            roughness=0.80,
+        ),
+        'crystal': make_pbr_mat(
+            'Iara_StaffCrystal',
+            base_color=(0.18, 0.86, 0.78, 1.0),
+            roughness=0.14,
+            metallic=0.05,
+            coat=0.8,
+            emissive_color=(0.14, 0.82, 0.72, 1.0),
+            emissive_strength=1.8,
+        ),
+        'leaf': make_pbr_mat(
+            'Iara_StaffLeaf',
+            base_color=(0.16, 0.44, 0.18, 1.0),
+            roughness=0.55,
+            subsurface=0.15,
+            double_sided=True,
         ),
     }
 
-    # 3. Corpo real, olhos High-Poly CC0, cilios 3D, sobrancelhas 3D e cabelo fluido em Hair Cards
-    print('[POC] 3/6 Building sculpted body, high-poly CC0 eyes, 3D lashes/brows & flowing wavy hair cards...')
+    # 3. Corpo real, olhos High-Poly estilizados, cilios 3D e cabelo volumoso esculpido Kena-style
+    print('[POC-V2] 3/6 Building sculpted body, expressive eyes, 3D lashes & Kena-style volumetric wavy hair...')
     body_obj, old_to_new = create_mesh_from_groups('Iara_Body', verts_bl, uvs_mh, groups_mh, ['body'], invert_v_uv=False)
     body_obj.data.materials.append(mats['skin'])
 
@@ -1934,23 +2462,25 @@ def main():
     )
     lashes_obj.data.materials.append(mats['lash'])
 
-    scalp_obj, hair_obj = build_hair_scalp_and_cards(body_obj, joints, mats['scalp'], mats['hair'])
+    crown_obj, hair_locks_obj, hair_wisps_obj = build_kena_stylized_hair(
+        body_obj, joints, mats['hair_sculpt'], mats['hair_wisp']
+    )
 
-    # 4. Traje Ref 01 drapeado sem interseccoes + Botas altas esculpidas + Cajado vivo
-    print('[POC] 4/6 Building tailored emerald/cream outfit, sculpted boots & living-wood staff...')
+    # 4. Traje artesanal Ref 01 (zero serrilhado/clipping) + Botas detalhadas + Cajado iconico Agua-da-Mata
+    print('[POC-V2] 4/6 Building artisan emerald/cream outfit, detailed boots & iconic Agua-da-Mata living staff...')
     outfit_parts, staff_obj = build_outfit_and_staff(body_obj, joints, mats)
 
     # 5. Rig CC0 game_engine (53 bones) + pesos + 14 animacoes oficiais TerraVox
-    print('[POC] 5/6 Binding CC0 53-bone rig, transferring weights & authoring 14 TerraVox animations...')
+    print('[POC-V2] 5/6 Binding CC0 53-bone rig, transferring weights & authoring 14 TerraVox animations...')
     arm_obj = build_mpfb_game_rig(joints, body_obj, old_to_new, scale, z_shift)
     bind_rigid_bone(eyes_obj, arm_obj, 'head')
     bind_rigid_bone(lashes_obj, arm_obj, 'head')
-    bind_rigid_bone(scalp_obj, arm_obj, 'head')
-    bind_hair_blended(hair_obj, arm_obj, joints)
+    bind_rigid_bone(crown_obj, arm_obj, 'head')
+    bind_hair_blended(hair_locks_obj, arm_obj, joints)
+    bind_hair_blended(hair_wisps_obj, arm_obj, joints)
     for part in outfit_parts:
         bind_to_rig_transfer(part, body_obj, arm_obj)
 
-    # Oculta faces internas dos pes/canelas de `Iara_Body` cobertas pelas botas (tecnica padrao de jogos AAA: zero vazamento de pele!)
     kn_l_z = joints['joint-l-knee'].z
     bm_hide = bmesh.new()
     bm_hide.from_mesh(body_obj.data)
@@ -1961,16 +2491,14 @@ def main():
 
     author_terravox_animations(arm_obj, staff_obj, joints)
 
-    # Salva arquivo .blend editavel da Prova de Conceito
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT_BLEND))
-    print('[POC] Saved editable .blend:', OUT_BLEND)
+    print('[POC-V2] Saved editable .blend:', OUT_BLEND)
 
     # 6. Renders de estudio Cycles (frente, 3/4, perfil, corpo inteiro) — MESMO ASSET REAL!
-    print('[POC] 6/6 Rendering Cycles studio proof images & exporting explorer.glb...')
+    print('[POC-V2] 6/6 Rendering Cycles studio proof images & exporting explorer.glb...')
     render_studio_views(joints)
 
-    # Exporta GLB oficial utilizavel no TerraVox (public/assets/forest-v2/explorer.glb)
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.export_scene.gltf(
         filepath=str(OUT_GLB),
@@ -1987,7 +2515,7 @@ def main():
         export_texcoords=True,
         export_normals=True,
     )
-    print(f'[POC] Exported playable GLB: {OUT_GLB} ({OUT_GLB.stat().st_size / 1024:.1f} KB)')
+    print(f'[POC-V2] Exported playable GLB: {OUT_GLB} ({OUT_GLB.stat().st_size / 1024:.1f} KB)')
 
 
 if __name__ == '__main__':

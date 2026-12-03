@@ -1,18 +1,18 @@
 # INVENTÁRIO DE ASSETS 3D, TEXTURAS PBR E FONTES — TerraVox V3 (OS-TVX-003)
 
-> **Precedência documental (03/12/2026):** evidência/registro da implementação V3 em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/INVENTARIO-ASSETS.md), não aprovação estética nem método obrigatório. A única direção artística vigente é [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md). Iara e Beija-luz reprovados visualmente; demais personagens e cenários ainda não homologados. A prova única de Iara depende de autorização do PO. As não conformidades técnicas NC-V3-001/002/003 constam do backlog e continuam pendentes.
+> **Precedência documental (03/12/2026):** registro sincronizado na branch `work/terravox-art-direction-reset` a partir da V3 em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/INVENTARIO-ASSETS.md). A única direção artística vigente é [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md). Nesta branch, **apenas `explorer.glb` (Iara)** foi substituído pela **PoC v2 refinada** (aguardando homologação do PO); Beija-luz, Guardiões, Floresta e kits de bioma permanecem inalterados da V3. As não conformidades técnicas NC-V3-001/002/003 constam do backlog e continuam pendentes.
 
-Inventário auditado diretamente sobre os binários `.glb` servidos em `public/assets/` e fontes `.blend` em `art/v3/sources/`. Todos os assets são **100% livres de royalties / autorais do projeto ou CC0-1.0 (Poly Haven)** e operam **100% offline**.
+Inventário auditado diretamente sobre os binários `.glb` servidos em `public/assets/`, fonte `art/poc-iara/iara_poc.blend` (Iara PoC v2) e fontes `.blend` em `art/v3/sources/` (demais assets V3). Todos os assets são **100% livres de royalties / autorais do projeto ou CC0-1.0 (MakeHuman MPFB2 / Poly Haven)** e operam **100% offline**.
 
 ---
 
-## 1. Personagens e Criaturas V3 (Blender 4.0.2 PBR Unificado)
+## 1. Personagens e Criaturas (Iara PoC v2 + Demais Assets V3 Preservados)
 
-| Asset GLB | Fonte `.blend` | Tamanho | Meshes | Primitivas | Triângulos | Bones | Clipes de Animação | Licença / Origem |
-|---|---|---:|---:|---:|---:|---:|---:|---|
-| `public/assets/forest-v2/explorer.glb` (**Iara V3**) | `art/v3/sources/iara_v3.blend` | 5,58 MB | 1 | 13 | 7.682 | 28 | 14 | Autoral TerraVox + PBR CC0 |
-| `public/assets/forest-v2/spirit.glb` (**Beija-luz V3**) | `art/v3/sources/spirit_v3.blend` | 196 KB | 1 | 7 | 2.880 | 10 | 6 | Autoral TerraVox |
-| `public/assets/forest-v2/guardian.glb` (**Guardião das Raízes V3 — alias core**) | `art/v3/sources/guardian_roots_v3.blend` | 6,31 MB | 1 | 7 | 7.064 | 24 | 14 | Autoral TerraVox + PBR CC0 |
+| Asset GLB | Fonte `.blend` / Script | Tamanho | Meshes / Prims | Triângulos | Bones | Clipes de Animação | Licença / Origem |
+|---|---|---:|---:|---:|---:|---:|---|
+| `public/assets/forest-v2/explorer.glb` (**Iara PoC v2 Refinada — aguardando PO**) | `art/poc-iara/iara_poc.blend` (`build_iara_poc.py` + `generate_textures.py`) | 10,35 MB (`10.599 KB`) | 20 / 23 (`14 mats`, `21 tex`) | 93.142 | 53 | 14 | Base anatômica MakeHuman/MPFB2 **CC0-1.0** + traje, cabelo, cajado e texturas autorais TerraVox |
+| `public/assets/forest-v2/spirit.glb` (**Beija-luz V3 — inalterado**) | `art/v3/sources/spirit_v3.blend` | 196 KB | 1 / 7 | 2.880 | 10 | 6 | Autoral TerraVox |
+| `public/assets/forest-v2/guardian.glb` (**Guardião das Raízes V3 — alias core**) | `art/v3/sources/guardian_roots_v3.blend` | 6,31 MB | 1 / 7 | 7.064 | 24 | 14 | Autoral TerraVox + PBR CC0 |
 | `public/assets/v3/guardians/guardian-roots.glb` (**Arquétipo Raízes**) | `art/v3/sources/guardian_roots_v3.blend` | 6,31 MB | 1 | 7 | 7.064 | 24 | 14 | Autoral TerraVox + PBR CC0 |
 | `public/assets/v3/guardians/guardian-sunstone.glb` (**Arquétipo Pedra Solar**) | `art/v3/sources/guardian_sunstone_v3.blend` | 434 KB | 1 | 5 | 2.912 | 24 | 14 | Autoral TerraVox + PBR CC0 |
 | `public/assets/v3/guardians/guardian-wind.glb` (**Arquétipo Ventos**) | `art/v3/sources/guardian_wind_v3.blend` | 2,01 MB | 1 | 5 | 3.560 | 24 | 14 | Autoral TerraVox + PBR CC0 |

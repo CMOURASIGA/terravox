@@ -3,9 +3,11 @@
 Registro histórico da implementação V3 e pendências reais após revisão do PO. A direção artística vigente está em ART-BIBLE-TERRAVOX.md.
 
 ## Épico 1 - Direção artística revisada (GATE 01)
-- [x] V3 publicada como evidência histórica, sem aceite visual.
-- [ ] Iara: reprovação visual; uma única prova de conceito com técnica livre, após autorização do PO.
-- [ ] Beija-luz: reprovação visual; aguardar aprovação da prova da Iara.
+- [x] V3 publicada como evidência histórica, sem aceite visual (`4c58da7`).
+- [x] Iara PoC v1 (`e10cc4a`): mudança de metodologia para base anatômica esculpida CC0-1.0 aprovada pelo PO; aparência blocada da V3 superada.
+- [x] Iara PoC v2 (refinamento exclusivo autorizado): refinamento facial/expressivo, olhos naturais, cabelo estilizado em camadas sem abertura superior, traje artesanal ajustado e cajado vivo Água-da-Mata integrados em `public/assets/forest-v2/explorer.glb` com pacote completo de evidências em `docs/validation/poc-iara-v2/`.
+- [ ] **Aguardando PO:** Homologação artística final da Iara PoC v2 (`docs/validation/poc-iara-v2/`).
+- [ ] Beija-luz: reprovação visual na V3; aguardar homologação da Iara e autorização explícita do PO antes de iniciar.
 - [ ] Guardiões e 40 territórios: avaliação artística pendente; não iniciar produção em lote antes do PO.
 - [ ] Gate 01: nova homologação visual.
 
