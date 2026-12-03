@@ -1,24 +1,32 @@
-# INVENTÁRIO DE ASSETS 3D, TEXTURAS PBR E FONTES — TerraVox V3 (OS-TVX-003)
+# INVENTÁRIO DE ASSETS 3D, TEXTURAS PBR E FONTES — TerraVox (OS-TVX-004 — Fase 2 Lote 1)
 
-> **Precedência documental (03/12/2026 — OS-TVX-004):** inventário sincronizado na branch `work/terravox-art-direction-reset` preservando o histórico V3 (`4c58da7`). **Iara PoC v2 aprovada como base pelo PO** (inalterada); **Fase 1 concluída** para **Beija-luz (`spirit.glb`)**, **Guardião das Raízes (`guardian.glb` / `guardian-roots.glb`)** e **Floresta do Brasil (`environment.glb` + `brazil_canopy_tree.glb` + `brazil_palm.glb`)**, aguardando aprovação do PO antes da Fase 2 (demais 5 Guardiões e 39 territórios).
+> **Precedência documental (03/12/2026 — OS-TVX-004):** inventário sincronizado na branch `work/terravox-art-direction-reset` preservando o histórico V3 (`4c58da7`). **Iara PoC v2 (`5f22557`)** e **Beija-luz (`52a9a87`)** aprovados como base; **Fase 1B concluída (`a8eda5a`)** (Guardião das Raízes v5 + Floresta do Brasil v5); **Fase 2 — Lote 1 entregue** (**México `3a2c890`**, **Egito `0ac3bf7`**, **Japão `61dc701`**), com cenários, flora/arquitetura e Guardiões exclusivos aguardando homologação do PO.
 
-Inventário auditado diretamente sobre os binários `.glb` servidos em `public/assets/`, fontes editáveis em `art/poc-iara/` e `art/phase1/sources/`, e fontes históricas em `art/v3/sources/`. Todos os assets são **100% livres de royalties / autorais do projeto ou CC0-1.0 (MakeHuman MPFB2 / Poly Haven)** e operam **100% offline**.
+Inventário auditado diretamente sobre os binários `.glb` servidos em `public/assets/`, fontes editáveis em `art/poc-iara/`, `art/phase1/sources/`, `art/v3_phase1b/` e `art/phase2/sources/`. Todos os assets são **100% livres de royalties / autorais do projeto ou CC0-1.0 (MakeHuman MPFB2 / Poly Haven)** e operam **100% offline**.
 
 ---
 
-## 1. Personagens e Criaturas (Iara PoC v2 Aprovada Base + Beija-luz & Guardião Fase 1 + Demais V3)
+## 1. Personagens e Criaturas (Iara PoC v2 + Beija-luz + Fase 1B + Fase 2 Lote 1 + Demais V3)
 
-| Asset GLB | Fonte `.blend` / Script | Tamanho | Meshes / Prims | Triângulos | Bones | Clipes de Animação | Licença / Origem |
-|---|---|---:|---:|---:|---:|---:|---|
-| `public/assets/forest-v2/explorer.glb` (**Iara PoC v2 — aprovada base pelo PO**) | `art/poc-iara/iara_poc.blend` | 10,35 MB (`10.599 KB`) | 20 / 23 (`14 mats`, `21 tex`) | 93.142 | 53 | 14 | Base anatômica MakeHuman/MPFB2 **CC0-1.0** + traje, cabelo, cajado e texturas autorais TerraVox |
-| `public/assets/forest-v2/spirit.glb` (**Beija-luz Fase 1 — aguardando PO**) | `art/phase1/sources/beijaluz_v4.blend` (`art/phase1/build_beijaluz.py`) | 7,59 MB (`7.767 KB`) | 13 (`9 mats`, `10 tex`) | 18.606 | 14 | 6 | 100% Autoral TerraVox (50 penas curvas + 11 plumas caudais estreladas PBR) |
-| `public/assets/forest-v2/guardian.glb` (**Guardião das Raízes Fase 1 — aguardando PO**) | `art/phase1/sources/guardian_roots_v4.blend` (`art/phase1/build_guardian_roots.py`) | 2,23 MB (`2.279 KB`) | 19 (`5 mats`, `6 tex`) | 27.280 | 24 | 14 | Autoral TerraVox + PBR `bark_willow` Poly Haven **CC0-1.0** |
-| `public/assets/v3/guardians/guardian-roots.glb` (**Arquétipo Raízes Fase 1**) | `art/phase1/sources/guardian_roots_v4.blend` | 2,23 MB (`2.279 KB`) | 19 | 27.280 | 24 | 14 | Autoral TerraVox + PBR **CC0-1.0** |
-| `public/assets/v3/guardians/guardian-sunstone.glb` (**Arquétipo Pedra Solar — V3 / Fase 2**) | `art/v3/sources/guardian_sunstone_v3.blend` | 434 KB | 1 | 5 | 2.912 | 24 | 14 | Autoral TerraVox + PBR CC0 |
-| `public/assets/v3/guardians/guardian-wind.glb` (**Arquétipo Ventos — V3 / Fase 2**) | `art/v3/sources/guardian_wind_v3.blend` | 2,01 MB | 1 | 5 | 3.560 | 24 | 14 | Autoral TerraVox + PBR CC0 |
-| `public/assets/v3/guardians/guardian-coral.glb` (**Arquétipo Corais — V3 / Fase 2**) | `art/v3/sources/guardian_coral_v3.blend` | 446 KB | 1 | 5 | 3.082 | 24 | 14 | Autoral TerraVox + PBR CC0 |
-| `public/assets/v3/guardians/guardian-frost.glb` (**Arquétipo Glacial — V3 / Fase 2**) | `art/v3/sources/guardian_frost_v3.blend` | 1,95 MB | 1 | 4 | 2.076 | 24 | 14 | Autoral TerraVox + PBR CC0 |
-| `public/assets/v3/guardians/guardian-astral.glb` (**Arquétipo Astral — V3 / Fase 2**) | `art/v3/sources/guardian_astral_v3.blend` | 446 KB | 1 | 4 | 3.636 | 24 | 14 | Autoral TerraVox + PBR CC0 |
+| Asset GLB | Fonte `.blend` / Script | Tamanho | Bones | Clipes | Licença / Origem |
+|---|---|---:|---:|---:|---|
+| `public/assets/forest-v2/explorer.glb` (**Iara PoC v2 — aprovada base**) | `art/poc-iara/iara_poc.blend` | 10,35 MB (`93.142 tris`) | 53 | 14 | Base MakeHuman/MPFB2 **CC0-1.0** + traje, cabelo, cajado e texturas autorais TerraVox |
+| `public/assets/forest-v2/spirit.glb` (**Beija-luz — aprovado base**) | `art/phase1/sources/beijaluz_v4.blend` | 7,59 MB (`18.606 tris`) | 14 | 6 | 100% Autoral TerraVox |
+| `public/assets/forest-v2/guardian.glb` & `guardian-roots.glb` (**Guardião das Raízes v5 — Fase 1B**) | `art/v3_phase1b/sources/guardian_roots_v5.blend` | 2,67 MB (`41.458 tris`) | 53 | 14 | Base MPFB2 **CC0-1.0** + Poly Haven `bark_willow`/`mossy_rock` **CC0-1.0** + galhos/chifres autorais |
+| `public/assets/v3/guardians/guardian-sunstone.glb` (**Guardião do Sol — Fase 2 México**) | `art/phase2/sources/guardian_sunstone_v5.blend` | 2,40 MB | 53 | 14 | Base MPFB2 **CC0-1.0** + Poly Haven `red_sandstone_tiles` **CC0-1.0** + regalia maia autoral |
+| `public/assets/v3/guardians/guardian-sphinx.glb` (**Esfinge Guardiã — Fase 2 Egito — EXCLUSIVO**) | `art/phase2/sources/guardian_sphinx_v5.blend` | 2,50 MB | 53 | 14 | Base MPFB2 **CC0-1.0** + Poly Haven `old_sandstone_02` **CC0-1.0** + Nemes/asas de Hórus/Shendyt autorais |
+| `public/assets/v3/guardians/guardian-wind.glb` (**Guardião dos Ventos — Fase 2 Japão**) | `art/phase2/sources/guardian_wind_v5.blend` | 2,37 MB | 53 | 14 | Base MPFB2 **CC0-1.0** + Poly Haven `japanese_cedar_bark` **CC0-1.0** + Kabuto/Halo Fujin/armadura samurai autorais |
+| `public/assets/v3/guardians/guardian-coral.glb` (V3 — Fase 2 futura) | `art/v3/sources/guardian_coral_v3.blend` | 446 KB | 24 | 14 | Autoral TerraVox + PBR CC0 |
+| `public/assets/v3/guardians/guardian-frost.glb` (V3 — Fase 2 futura) | `art/v3/sources/guardian_frost_v3.blend` | 1,95 MB | 24 | 14 | Autoral TerraVox + PBR CC0 |
+| `public/assets/v3/guardians/guardian-astral.glb` (V3 — Fase 2 futura) | `art/v3/sources/guardian_astral_v3.blend` | 446 KB | 24 | 14 | Autoral TerraVox + PBR CC0 |
+
+### 1.1 Novos Assets Exclusivos de Cenário & Vegetação — Fase 2 Lote 1 (`public/assets/v3/biomes/`)
+
+| Asset GLB | Território | Tamanho | Licença / Origem |
+|---|---|---:|---|
+| `mexico_terrain.glb` / `mexico_pyramid.glb` (v5) / `mexico_agave.glb` | **Vale do México (Ref 06)** | `986 KB` / `1,15 MB` / `40 KB` | Poly Haven `mossy_sandstone`, `red_sandstone_tiles`, `cobblestone_02` (**CC0-1.0**) + arquitetura/flora autoral |
+| `egypt_terrain.glb` / `egypt_temple.glb` (v5) / `egypt_palm.glb` / `cc0_desert_rock.glb` | **Areias do Egito (Ref 07)** | `859 KB` / `858 KB` / `34 KB` / `493 KB` | Poly Haven `coast_sand_01`, `large_sandstone_blocks_01`, `old_sandstone_02`, `coast_land_rocks_02` (**CC0-1.0**) + Karnak/Esfinge autoral |
+| `japan_terrain.glb` / `japan_pagoda.glb` (v5) / `japan_maple_crimson.glb` / `japan_maple_gold.glb` / `japan_cedar.glb` | **Ilhas do Japão (Ref 08)** | `878 KB` / `854 KB` / `433 KB` / `441 KB` / `378 KB` | Poly Haven `japanese_stone_wall`, `japanese_cedar_planks`, `japanese_cedar_bark`, `mossy_rock` (**CC0-1.0**) + Pagode/Torii/Momiji autoral |
 
 ---
 

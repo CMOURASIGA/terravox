@@ -58,13 +58,23 @@ try {
     '/assets/forest-v2/cc0/calathea_orbifolia_01.glb',
     '/assets/forest-v2/cc0/dead_tree_trunk.glb',
     '/assets/v3/guardians/guardian-sunstone.glb',
+    '/assets/v3/guardians/guardian-sphinx.glb',
     '/assets/v3/guardians/guardian-wind.glb',
     '/assets/v3/guardians/guardian-coral.glb',
     '/assets/v3/guardians/guardian-frost.glb',
     '/assets/v3/guardians/guardian-astral.glb',
+    '/assets/v3/biomes/mexico_terrain.glb',
     '/assets/v3/biomes/mexico_pyramid.glb',
+    '/assets/v3/biomes/mexico_agave.glb',
+    '/assets/v3/biomes/egypt_terrain.glb',
     '/assets/v3/biomes/egypt_temple.glb',
+    '/assets/v3/biomes/egypt_palm.glb',
+    '/assets/v3/biomes/cc0_desert_rock.glb',
+    '/assets/v3/biomes/japan_terrain.glb',
     '/assets/v3/biomes/japan_pagoda.glb',
+    '/assets/v3/biomes/japan_maple_crimson.glb',
+    '/assets/v3/biomes/japan_maple_gold.glb',
+    '/assets/v3/biomes/japan_cedar.glb',
     '/assets/v3/biomes/ocean_ruins.glb',
     '/assets/v3/biomes/lunar_outpost.glb',
     '/assets/v3/biomes/classical_monument.glb',
@@ -76,7 +86,7 @@ try {
       throw new Error('Bundled offline asset unavailable: ' + path);
     }
   }
-  console.log(JSON.stringify({ ok: true, platform: process.platform, version: version.trim(), checks: ['offline server boots', 'built SPA served', 'favicon 204 clean', '32 V2+V3+Phase1B CC0 GLB assets served'] }, null, 2));
+  console.log(JSON.stringify({ ok: true, platform: process.platform, version: version.trim(), checks: ['offline server boots', 'built SPA served', 'favicon 204 clean', '42 V2+V3+Phase1B+Phase2 CC0 GLB assets served'] }, null, 2));
 } finally {
   server.kill();
 }

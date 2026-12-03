@@ -2,7 +2,7 @@
 
 ## Identidade e Governança
 
-Esta branch de trabalho (`work/terravox-art-direction-reset`) parte de `4c58da7` (V3 RC1) e segue a **OS-TVX-004**. Preserve a V3, as entregas anteriores, a **Iara PoC v2 (`5f22557`, aprovada como base)**, o **Beija-luz (`52a9a87`, aprovado como base)** e a **Fase 1B concluída (`a8eda5a`, Guardião das Raízes v5 e Floresta do Brasil v5, Actions `#47122205347`)**. A direção artística normativa vigente está em `ART-BIBLE-TERRAVOX.md` + 10 imagens de referência originais do PO. **Fase 0 aprovada pelo PO**; **Fase 2 — Lote 1 (México, Egito e Japão) autorizada pelo PO** em execução sequencial controlada; demais 36 territórios e Fases 3–5 aguardam nova autorização explícita do PO.
+Esta branch de trabalho (`work/terravox-art-direction-reset`) parte de `4c58da7` (V3 RC1) e segue a **OS-TVX-004**. Preserve a V3, as entregas anteriores, a **Iara PoC v2 (`5f22557`, aprovada como base)**, o **Beija-luz (`52a9a87`, aprovado como base)**, a **Fase 1B concluída (`a8eda5a`, Guardião das Raízes v5 e Floresta do Brasil v5)** e a **Fase 2 — Lote 1 entregue (`3a2c890` México, `0ac3bf7` Egito, `61dc701` Japão, aguardando homologação do PO)**. A direção artística normativa vigente está em `ART-BIBLE-TERRAVOX.md` + 10 imagens de referência originais do PO. **Fase 0 aprovada pelo PO**; **demais 36 territórios e Fases 3–5 aguardam nova autorização explícita do PO**.
 
 - **Repositório principal:** `https://github.com/CMOURASIGA/terravox`
 - **Referência de qualidade artística:** *Kena: Bridge of Spirits* (`https://www.emberlab.com/`) + 10 imagens de referência anexadas pelo Product Owner — preservando 100% da identidade original brasileira do TerraVox.
@@ -15,7 +15,7 @@ Esta branch de trabalho (`work/terravox-art-direction-reset`) parte de `4c58da7`
 3. **Nunca** contratar ou utilizar serviços pagos.
 4. **Nunca** substituir assets definitivos por formas geométricas simplificadas ou protótipos.
 5. **Nunca** reintroduzir o botão público `"Explorar laboratório 3D"` nem a rota pública `'ARENA_3D'` na interface do jogador.
-6. **Nunca** declarar aprovação artística ou funcional sem o PO. Situação atual (OS-TVX-004): **Fase 0 aprovada**; **Iara PoC v2 (`5f22557`) e Beija-luz (`52a9a87`) aprovados como base**; **Fase 1B concluída (`a8eda5a`)**; **Fase 2 — Lote 1 (México, Egito e Japão) autorizada em execução sequencial**; demais territórios, Gates 01–05 e NCs (`NC-V3-001` a `NC-V3-004`, `BLK-002`) abertos.
+6. **Nunca** declarar aprovação artística ou funcional sem o PO. Situação atual (OS-TVX-004): **Fase 0 aprovada**; **Iara PoC v2 (`5f22557`) e Beija-luz (`52a9a87`) aprovados como base**; **Fase 1B concluída (`a8eda5a`)**; **Fase 2 — Lote 1 (México, Egito e Japão) entregue aguardando homologação do PO**; demais 36 territórios, Gates 01–05 e NCs (`NC-V3-001` a `NC-V3-004`, `BLK-002`) abertos.
 7. **Nunca** confundir arte conceitual (IA) com renders/screenshots reais do jogo, nem extrapolar FPS de GPU física a partir de renderização por software (SwiftShader).
 8. **Nunca** degradar permanentemente materiais PBR (`MeshStandardMaterial`) ou sombras reais — manter sempre os 3 perfis gráficos (`Econômico`, `Equilibrado`, `Cinematográfico`).
 9. Produção não pode expor ganchos de QA nem com parâmetros de URL (`NC-V3-001`), além de campanha natural (`NC-V3-002`), distribuição (`NC-V3-003`) e validação real de corrida (`NC-V3-004`) — correção integral programada para a **Fase 3 (Estabilização)** após aprovação da Fase 1/2.
