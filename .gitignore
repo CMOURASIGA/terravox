@@ -11,5 +11,6 @@ dist-package/
 art/v2/models-cc0/
 art/v2/textures-cc0/
 art/v2/generated-textures/
+art/phase1b/cc0/
 *.blend1
 __pycache__/

@@ -46,6 +46,14 @@ try {
     '/assets/forest-v2/spring.glb',
     '/assets/forest-v2/relic.glb',
     '/assets/forest-v2/nature/fern_02.glb',
+    '/assets/forest-v2/nature/cc0_island_tree.glb',
+    '/assets/forest-v2/nature/cc0_jacaranda_tree.glb',
+    '/assets/forest-v2/nature/cc0_cliff_01.glb',
+    '/assets/forest-v2/nature/cc0_cliff_02.glb',
+    '/assets/forest-v2/nature/cc0_moss_rock.glb',
+    '/assets/forest-v2/nature/cc0_shrub.glb',
+    '/assets/forest-v2/nature/cc0_grass_tuft.glb',
+    '/assets/forest-v2/nature/cc0_pachira.glb',
     '/assets/forest-v2/cc0/anthurium_botany_01.glb',
     '/assets/forest-v2/cc0/calathea_orbifolia_01.glb',
     '/assets/forest-v2/cc0/dead_tree_trunk.glb',
@@ -68,7 +76,7 @@ try {
       throw new Error('Bundled offline asset unavailable: ' + path);
     }
   }
-  console.log(JSON.stringify({ ok: true, platform: process.platform, version: version.trim(), checks: ['offline server boots', 'built SPA served', 'favicon 204 clean', '24 V2+V3 GLB assets served'] }, null, 2));
+  console.log(JSON.stringify({ ok: true, platform: process.platform, version: version.trim(), checks: ['offline server boots', 'built SPA served', 'favicon 204 clean', '32 V2+V3+Phase1B CC0 GLB assets served'] }, null, 2));
 } finally {
   server.kill();
 }
