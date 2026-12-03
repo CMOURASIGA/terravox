@@ -1,5 +1,7 @@
 # RELATÓRIO TÉCNICO — TerraVox V3 (OS-TVX-003 Release Candidate)
 
+> **Precedência documental (03/12/2026):** evidência/registro da implementação V3 em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/RELATORIO-TECNICO.md), não aprovação estética nem método obrigatório. A única direção artística vigente é [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md). Iara e Beija-luz reprovados visualmente; demais personagens e cenários ainda não homologados. A prova única de Iara depende de autorização do PO. As não conformidades técnicas NC-V3-001/002/003 constam do backlog e continuam pendentes.
+
 ## 1. Identificação da Entrega
 
 - **Ordem de Serviço:** OS-TVX-003 (Versão 3.0 — Refinamento artístico, implementação integral dos 40 territórios e preparação para produção)
