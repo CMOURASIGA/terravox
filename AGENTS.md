@@ -2,7 +2,7 @@
 
 ## Identidade e Governança
 
-Esta branch de trabalho (`work/terravox-art-direction-reset`) parte de `4c58da7` (V3 RC1) e segue a **OS-TVX-004**. Preserve a V3, as entregas anteriores, a **Iara PoC v2 (`5f22557`, aprovada como base)**, o **Beija-luz (`52a9a87`, aprovado como base)**, a **Fase 1B concluída (`a8eda5a`, Guardião das Raízes v5 e Floresta do Brasil v5)** e a **Fase 2 — Lote 1 entregue (`3a2c890` México, `0ac3bf7` Egito, `61dc701` Japão, aguardando homologação do PO)**. A direção artística normativa vigente está em `ART-BIBLE-TERRAVOX.md` + 10 imagens de referência originais do PO. **Fase 0 aprovada pelo PO**; **demais 36 territórios e Fases 3–5 aguardam nova autorização explícita do PO**.
+Esta branch de trabalho (`work/terravox-art-direction-reset`) parte de `4c58da7` (V3 RC1) e segue a **OS-TVX-004**. Preserve integralmente a V3, a **Iara PoC v2 (`5f22557`, aprovada como base)**, o **Beija-luz (`52a9a87`, aprovado como base)**, a **Floresta do Brasil v5 / Guardião das Raízes v5 (`a8eda5a`)** e a **Fase 2 — Lote 1 (`dde8f67`: México, Egito e Japão, APROVADO pelo PO como base artística — não reconstruir os 4 territórios já entregues)**. A direção artística normativa vigente está em `ART-BIBLE-TERRAVOX.md` + 10 imagens de referência originais do PO. **Fase 0 aprovada pelo PO**; **expansão dos 36 territórios restantes (Níveis 2–10) autorizada em lotes por nível** mediante apresentação prévia de estimativa objetiva de recursos; **Fases 3–5 aguardam nova autorização explícita do PO**.
 
 - **Repositório principal:** `https://github.com/CMOURASIGA/terravox`
 - **Referência de qualidade artística:** *Kena: Bridge of Spirits* (`https://www.emberlab.com/`) + 10 imagens de referência anexadas pelo Product Owner — preservando 100% da identidade original brasileira do TerraVox.
@@ -15,10 +15,10 @@ Esta branch de trabalho (`work/terravox-art-direction-reset`) parte de `4c58da7`
 3. **Nunca** contratar ou utilizar serviços pagos.
 4. **Nunca** substituir assets definitivos por formas geométricas simplificadas ou protótipos.
 5. **Nunca** reintroduzir o botão público `"Explorar laboratório 3D"` nem a rota pública `'ARENA_3D'` na interface do jogador.
-6. **Nunca** declarar aprovação artística ou funcional sem o PO. Situação atual (OS-TVX-004): **Fase 0 aprovada**; **Iara PoC v2 (`5f22557`) e Beija-luz (`52a9a87`) aprovados como base**; **Fase 1B concluída (`a8eda5a`)**; **Fase 2 — Lote 1 (México, Egito e Japão) entregue aguardando homologação do PO**; demais 36 territórios, Gates 01–05 e NCs (`NC-V3-001` a `NC-V3-004`, `BLK-002`) abertos.
+6. **Nunca** declarar aprovação artística ou funcional sem o PO. Situação atual (OS-TVX-004): **Fase 0 aprovada**; **Iara PoC v2 (`5f22557`) e Beija-luz (`52a9a87`) aprovados como base**; **Nível 1 completo entregue e aprovado como base artística** (`a8eda5a` Brasil + `dde8f67` México, Egito e Japão — não reconstruir); **Níveis 2–10 (36 territórios) autorizados em lotes por nível** após estimativa de recursos; Gates 01–05 e NCs (`NC-V3-001` a `NC-V3-005`, `BLK-002`) abertos.
 7. **Nunca** confundir arte conceitual (IA) com renders/screenshots reais do jogo, nem extrapolar FPS de GPU física a partir de renderização por software (SwiftShader).
 8. **Nunca** degradar permanentemente materiais PBR (`MeshStandardMaterial`) ou sombras reais — manter sempre os 3 perfis gráficos (`Econômico`, `Equilibrado`, `Cinematográfico`).
-9. Produção não pode expor ganchos de QA nem com parâmetros de URL (`NC-V3-001`), além de campanha natural (`NC-V3-002`), distribuição (`NC-V3-003`) e validação real de corrida (`NC-V3-004`) — correção integral programada para a **Fase 3 (Estabilização)** após aprovação da Fase 1/2.
+9. Produção não pode expor ganchos de QA nem com parâmetros de URL (`NC-V3-001`), além de campanha natural (`NC-V3-002`), distribuição (`NC-V3-003`), validação real de corrida (`NC-V3-004`) e contextualização centralizada das mensagens de gameplay por território ativo (`NC-V3-005`) — correção integral programada para a **Fase 3 (Estabilização)** após aprovação da Fase 2.
 10. Preservar integralmente os **10 níveis, 40 territórios canônicos, Passaporte, Perfil, Persistência offline (Schema v4 com migração v1/v2/v3) e operação 100% offline**.
 
 ## Arquitetura funcional existente V3 (não prescreve desenho visual) (40 Territórios Unificados)
