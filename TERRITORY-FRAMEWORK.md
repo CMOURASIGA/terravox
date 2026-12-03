@@ -1,5 +1,7 @@
 # TERRITORY FRAMEWORK — Arquitetura Modular dos 40 Territórios (OS-TVX-003)
 
+> **Contrato funcional, não direção artística.** Campos e mapeamentos de kits/arquétipos atuais são inventário da V3 e podem ser adaptados após homologação artística. Não determinam ferramenta, geometria ou estilo. Consulte [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md).
+
 > **Branch:** `work/antigravity-terravox-production-v3`
 > **Objetivo:** Separar integralmente o motor compartilhado de aventura 3D dos dados, biomas, assets, física, missões, Guardiões, conteúdo educacional e áudio de cada um dos 40 territórios (10 níveis).
 
