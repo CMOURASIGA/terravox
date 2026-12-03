@@ -1,5 +1,7 @@
 # WORLD BUILDING — Universo TerraVox (10 Níveis · 40 Territórios)
 
+> **Precedência documental (03/12/2026):** evidência/registro da implementação V3 em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/WORLD-BUILDING-TERRAVOX.md), não aprovação estética nem método obrigatório. A única direção artística vigente é [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md). Iara e Beija-luz reprovados visualmente; demais personagens e cenários ainda não homologados. A prova única de Iara depende de autorização do PO. As não conformidades técnicas NC-V3-001/002/003 constam do backlog e continuam pendentes.
+
 > **Versão:** 3.0 (OS-TVX-003)
 > **Protagonista:** Iara, jovem Guardiã da Memória Viva, acompanhada pelo espírito **Beija-luz**.
 > **Arco Global:** Uma dissonância silenciosa adormeceu os Guardiões Ancestrais em 40 regiões do planeta (e além da órbita terrestre). Em cada território, Iara investiga o equilíbrio local, desperta o saber vivo da região, purifica o Guardião em combate em tempo real e reabre o Portal rumo ao **Templo Final do Saber**.
