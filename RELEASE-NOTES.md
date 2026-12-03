@@ -1,5 +1,7 @@
 # RELEASE NOTES — TerraVox V3.0 (Release Candidate — OS-TVX-003)
 
+> **Precedência documental (03/12/2026):** evidência/registro da implementação V3 em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/RELEASE-NOTES.md), não aprovação estética nem método obrigatório. A única direção artística vigente é [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md). Iara e Beija-luz reprovados visualmente; demais personagens e cenários ainda não homologados. A prova única de Iara depende de autorização do PO. As não conformidades técnicas NC-V3-001/002/003 constam do backlog e continuam pendentes.
+
 - **Versão:** `3.0.0-rc.1`
 - **Branch:** `work/antigravity-terravox-production-v3` (derivada de `b642f36`)
 - **Status:** **Candidata à Produção — Aguardando Homologação do Product Owner (GATES 01 a 05)**
