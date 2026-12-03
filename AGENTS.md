@@ -1,13 +1,12 @@
-# AGENTS.md — TerraVox (OS-TVX-003 — Versão 3.0 Release Candidate)
+# AGENTS.md - TerraVox | Revisão de direção artística e governança
 
 ## Identidade e Governança
 
-Este arquivo orienta agentes autônomos e desenvolvedores na manutenção e evolução do **TerraVox** sob a ordem de serviço **OS-TVX-003** na branch `work/antigravity-terravox-production-v3`, derivada integralmente do commit `b642f36` (`work/antigravity-terravox-art-gameplay-v2`), preservando também a entrega V1 (`work/antigravity-terravox-game`, commit `3abf58d`).
+Esta branch de revisão parte de 4c58da7 (V3 RC1). Preserve a V3 e as entregas anteriores. A única direção artística normativa é ART-BIBLE-TERRAVOX.md. Todos os scripts e modelos anteriores são implementação histórica, não exigência de estilo. A próxima ação autorizável é uma única prova da Iara, condicionada à autorização explícita do PO; não iniciar automaticamente.
 
 - **Repositório principal:** `https://github.com/CMOURASIGA/terravox`
-- **Pipeline Blender:** `https://github.com/CMOURASIGA/terravox-blender-mcp`
 - **Referência de qualidade artística:** *Kena: Bridge of Spirits* (`https://www.emberlab.com/`) + 10 imagens de referência anexadas pelo Product Owner — preservando 100% da identidade original brasileira do TerraVox.
-- **Art Bible Oficial:** [`ART-BIBLE-TERRAVOX.md`](./ART-BIBLE-TERRAVOX.md)
+- **Única direção artística vigente:** [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md). Ignorar instruções estéticas conflitantes em registros históricos e comentários de código. Escolha livre de ferramenta, sem novos custos.
 
 ## Regras Invioláveis
 
@@ -16,13 +15,13 @@ Este arquivo orienta agentes autônomos e desenvolvedores na manutenção e evol
 3. **Nunca** contratar ou utilizar serviços pagos.
 4. **Nunca** substituir assets definitivos por formas geométricas simplificadas ou protótipos.
 5. **Nunca** reintroduzir o botão público `"Explorar laboratório 3D"` nem a rota pública `'ARENA_3D'` na interface do jogador.
-6. **Nunca** declarar aprovação artística ou funcional sem homologação explícita do Product Owner — todos os Gates (`GATE 01` a `GATE 05`) permanecem como `AGUARDANDO HOMOLOGAÇÃO DO PRODUCT OWNER`.
+6. Nunca declarar aprovação artística ou funcional sem o PO. Gate 01: Iara e Beija-luz reprovados visualmente; demais assets aguardam avaliação. Gates 02 a 05 pendentes.
 7. **Nunca** confundir arte conceitual (IA) com renders/screenshots reais do jogo, nem extrapolar FPS de GPU física a partir de renderização por software (SwiftShader).
 8. **Nunca** degradar permanentemente materiais PBR (`MeshStandardMaterial`) ou sombras reais — manter sempre os 3 perfis gráficos (`Econômico`, `Equilibrado`, `Cinematográfico`).
-9. **Nunca** expor ganchos de debug (`window.__terravoxV2`) em produção sem `?qa=1` ou modo `DEV`.
+9. Produção não pode expor ganchos de QA nem com parâmetros de URL. A V3 não atende a esse requisito; correção fica na homologação técnica separada.
 10. Preservar integralmente os **10 níveis, 40 territórios canônicos, Passaporte, Perfil, Persistência offline (Schema v4 com migração v1/v2/v3) e operação 100% offline**.
 
-## Arquitetura Modular V3 (40 Territórios Unificados)
+## Arquitetura funcional existente V3 (não prescreve desenho visual) (40 Territórios Unificados)
 
 - **Catálogo & Framework de Territórios:** `src/game/territories/`
   - `types.ts`: contrato `TerritoryManifest` (bioma, iluminação, terreno, física especial, kit 3D, arquétipo de Guardião, 3 pistas, 3 santuários offline, 5 relíquias, áudio, recompensas).
@@ -34,9 +33,7 @@ Este arquivo orienta agentes autônomos e desenvolvedores na manutenção e evol
   - `src/components/Forest3D.tsx`, `ForestCinematicAssets.tsx` (`InstancedBotanicalSpecies` com `THREE.InstancedMesh`, carregamento sob demanda de arquétipos de Guardião e kits de bioma, `ParametricTerritoryTerrain`, `TerritorySignatureLandmarks`), `ForestMagicFX.tsx`, `PortalLight.tsx`, `Arena3DPreview.tsx`, `BattleScreen.tsx`.
 - **Interface & Persistência:**
   - `src/App.tsx`, `src/components/MapScreen.tsx` (seletor de capítulos 1..10, contador global `X/40`), `src/components/GameHUD.tsx`, `src/components/PassportScreen.tsx`, `src/lib/forestAudio.ts`, `src/lib/progressRepository.ts` (**Schema v4**).
-- **Pipeline Artístico Blender 4.0.2 & CC0:**
-  - `art/v3/` (`common_v3.py`, `build_iara_v3.py`, `build_spirit_v3.py`, `build_guardians_family_v3.py`, `build_biome_kits_v3.py`, `optimize_forest_and_props_v3.py`, `render_gate01_studio_v3.py`, `art/v3/sources/*.blend`)
-  - Assets finais servidos offline: `public/assets/forest-v2/` (core otimizado + CC0 Poly Haven) e `public/assets/v3/` (`guardians/*.glb`, `biomes/*.glb`).
+- **Inventário técnico existente (não normativo para estética):** assets GLB atuais, scripts `art/v2/`, `art/v3/`, fontes e texturas podem servir de referência de integração, não de modelo artístico. Não executar geradores antigos para a nova prova salvo justificativa e resultado adequado.
 
 ## Documentação Obrigatória Sincronizada (20 Documentos)
 
