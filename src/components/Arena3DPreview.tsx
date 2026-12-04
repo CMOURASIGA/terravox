@@ -275,8 +275,8 @@ export function Arena3DPreview({
                 Guia Rápido do Explorador
               </p>
               <p className="mt-1 text-xs leading-relaxed text-slate-200">
-                Use <strong>WASD</strong> para mover, <strong>arraste o mouse</strong> para girar a câmera 360°,{' '}
-                <strong>Espaço</strong> para saltar, <strong>Shift</strong> para esquivar e <strong>E</strong> para investigar pistas com o Beija-luz.
+                Use <strong>WASD</strong> para mover, <strong>Shift</strong> para correr, <strong>arraste o mouse</strong> para girar a câmera 360°,{' '}
+                <strong>Espaço</strong> para saltar, <strong>C/Alt</strong> para esquivar e <strong>E</strong> para investigar pistas com o Beija-luz.
               </p>
             </div>
             <button

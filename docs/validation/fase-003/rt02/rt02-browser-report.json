@@ -1,0 +1,102 @@
+{
+  "document": "TVX-FASE-003-RT02",
+  "server": "dist/server.cjs (production build)",
+  "qaHookAbsentInProd": true,
+  "externalRequestsBlocked": [],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "level1Results": [
+    {
+      "territoryId": "brasil",
+      "territoryName": "Floresta do Brasil",
+      "cluesPhaseSeen": true,
+      "springRestoredSeen": true,
+      "shrinesAnswered": 0,
+      "guardianCombatSeen": true,
+      "guardianPurifiedSeen": true,
+      "portalActivated": true,
+      "returnedToMap": true,
+      "elapsedSec": 438.29,
+      "interactions": [
+        "Examinar Raízes da",
+        "Examinar Raízes da",
+        "Examinar Raízes da",
+        "Examinar Raízes da",
+        "Examinar Sementes da",
+        "Examinar Sementes da",
+        "Examinar Sementes da",
+        "Examinar Sementes da",
+        "Examinar Água Turva",
+        "Examinar Água Turva",
+        "Ativar Portal das Águas",
+        "Ativar Portal das Águas"
+      ],
+      "objectivesSeen": [
+        "Investigue Nascente Comprometida (0/3)",
+        "Investigue Nascente Comprometida (1/3)",
+        "Investigue Nascente Comprometida (2/3)",
+        "Purifique Guardião das Raízes",
+        "Ative o Portal das Águas"
+      ]
+    },
+    {
+      "territoryId": "mexico",
+      "territoryName": "Vale do México",
+      "cluesPhaseSeen": true,
+      "springRestoredSeen": true,
+      "guardianCombatSeen": true,
+      "guardianPurifiedSeen": true,
+      "portalActivated": true,
+      "returnedToMap": true,
+      "elapsedSec": 223.83
+    },
+    {
+      "territoryId": "egito",
+      "territoryName": "Areias do Egito",
+      "cluesPhaseSeen": true,
+      "springRestoredSeen": true,
+      "guardianCombatSeen": true,
+      "guardianPurifiedSeen": true,
+      "portalActivated": true,
+      "returnedToMap": true,
+      "elapsedSec": 214.51
+    },
+    {
+      "territoryId": "japao",
+      "territoryName": "Ilhas do Japão",
+      "cluesPhaseSeen": false,
+      "springRestoredSeen": true,
+      "shrinesAnswered": 0,
+      "guardianCombatSeen": true,
+      "guardianPurifiedSeen": true,
+      "portalActivated": true,
+      "returnedToMap": true,
+      "elapsedSec": 177.94,
+      "interactions": [
+        "Ativar Portal dos Ventos",
+        "Ativar Portal dos Ventos"
+      ],
+      "objectivesSeen": [
+        "Purifique Guardião dos Ventos",
+        "Ative o Portal dos Ventos"
+      ]
+    }
+  ],
+  "level2UnlockedBeforeL1": false,
+  "level2UnlockedAfterL1": true,
+  "postRestartPersistence": {
+    "profileNamePersisted": true,
+    "completedCountPersisted": "4/40",
+    "levelPersisted": "Nível 2/10",
+    "level2ButtonEnabled": true,
+    "enteredLevel2Territory": "Cordilheira dos Andes",
+    "andesObjectiveVisible": "Investigue Lagoa Glacial Andina (0/3)",
+    "andesCanvasReady": true,
+    "shrineAnsweredInBrowser": true
+  },
+  "video": {
+    "path": "docs/validation/fase-003/rt02/01-brasil-ciclo-completo-navegador.mp4",
+    "sizeBytes": 11929474
+  },
+  "ok": true
+}

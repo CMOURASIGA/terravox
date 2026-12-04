@@ -1,58 +1,18 @@
 import { ChangeEvent, Dispatch, SetStateAction, useEffect, useState } from 'react';
 import { GameState, PlayerProfile } from './types';
-import { MapScreen, MAX_LEVEL, TERRITORIES } from './components/MapScreen';
+import { MAX_LEVEL, MapScreen } from './components/MapScreen';
 import { ExpeditionScreen } from './components/ExpeditionScreen';
 import { BattleScreen } from './components/BattleScreen';
 import { PassportScreen } from './components/PassportScreen';
 import { progressRepository } from './lib/progressRepository';
+import {
+  applyTerritoryCompletion,
+  emptyProfile,
+  normalizeProfile,
+} from './game/progressionRules';
 import { Camera, Check, Compass, Play, Share2 } from 'lucide-react';
 
 const AVATARS = ['🦊', '🐯', '🐼', '🦁', '🦉', '🐸', '🧙', '🧭'];
-
-function territoriesForLevel(level: number): string[] {
-  return TERRITORIES.filter((territory) => territory.chapter === level).map((territory) => territory.id);
-}
-function isLevelComplete(level: number, completedMissions: string[]): boolean {
-  const territories = territoriesForLevel(level);
-  return territories.length > 0 && territories.every((id) => completedMissions.includes(id));
-}
-function unlockedLevelFor(completedMissions: string[]): number {
-  let level = 1;
-  while (level < MAX_LEVEL && isLevelComplete(level, completedMissions)) level += 1;
-  return level;
-}
-function unlockedTerritoriesFor(completedMissions: string[]): string[] {
-  const level = unlockedLevelFor(completedMissions);
-  return TERRITORIES.filter((territory) => territory.chapter <= level).map((territory) => territory.id);
-}
-
-const emptyProfile = (): PlayerProfile => ({
-  name: '',
-  avatar: '🦊',
-  xp: 0,
-  coins: 10,
-  level: 1,
-  unlockedTerritories: territoriesForLevel(1),
-  completedMissions: [],
-  adventureXp: {},
-});
-
-function normalizeProfile(value: Partial<PlayerProfile>): PlayerProfile {
-  const base = emptyProfile();
-  const completedMissions = value.completedMissions || [];
-  const level = unlockedLevelFor(completedMissions);
-  return {
-    ...base,
-    ...value,
-    avatar: value.avatar || base.avatar,
-    level,
-    completedMissions,
-    unlockedTerritories: [
-      ...new Set([...(value.unlockedTerritories || base.unlockedTerritories), ...unlockedTerritoriesFor(completedMissions)]),
-    ],
-    adventureXp: value.adventureXp || {},
-  };
-}
 
 export function Avatar({ value, className = '' }: { value: string; className?: string }) {
   return (
@@ -123,27 +83,7 @@ export default function App() {
   };
 
   const handleBattleWin = (territory: string, xp: number, coins: number) => {
-    setProfile((prev) => {
-      const alreadyEarned = prev.completedMissions.includes(territory);
-      const earnedXp = alreadyEarned ? 0 : xp;
-      const newXp = prev.xp + earnedXp;
-      const completedMissions = alreadyEarned ? prev.completedMissions : [...prev.completedMissions, territory];
-      const level = unlockedLevelFor(completedMissions);
-      return {
-        ...prev,
-        xp: newXp,
-        coins: prev.coins + (alreadyEarned ? 0 : coins),
-        level,
-        unlockedTerritories: [
-          ...new Set([...prev.unlockedTerritories, ...unlockedTerritoriesFor(completedMissions)]),
-        ],
-        completedMissions,
-        adventureXp: {
-          ...prev.adventureXp,
-          [territory]: (prev.adventureXp[territory] || 0) + earnedXp,
-        },
-      };
-    });
+    setProfile((prev) => applyTerritoryCompletion(prev, territory, xp, coins));
     setGameState('MAP');
     setActiveTerritory(null);
   };

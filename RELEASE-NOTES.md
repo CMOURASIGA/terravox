@@ -1,4 +1,15 @@
-## Release Candidate RC1 · Reteste RT01 — TVX-FASE-003-RT01 (04/12/2026)
+## Release Candidate RC1 · Reteste RT02 — TVX-FASE-003-RT02 (04/12/2026)
+
+- **Regras de negócio unificadas (zero duplicação):** criado `src/game/progressionRules.ts` (`emptyProfile`, `normalizeProfile`, `applyTerritoryCompletion`, `unlockedLevelFor`) compartilhado entre `App.tsx` e `scripts/test-natural-campaign-40.mjs`, e adicionados `applyOfficialInteraction`/`applyOfficialShrineAnswer` em `src/game/learningSystem.ts` compartilhados entre `Forest3D.tsx` e `scripts/test-natural-campaign-40.mjs`.
+- **Playthrough real pelo navegador em build de produção (`dist/server.cjs`, controles oficiais):**
+  - Ciclo completo da **Floresta do Brasil** gravado em H.264 MP4 (`docs/validation/fase-003/rt02/01-brasil-ciclo-completo-navegador.mp4`, `11,9 MB`).
+  - Conclusão dos **4 territórios do Nível 1** (`brasil`, `mexico`, `egito`, `japao`) e **desbloqueio efetivo do Nível 2 pela interface** (`02-nivel1-completo-nivel2-desbloqueado.jpg`).
+  - **Persistência após encerramento e reinicialização completa do navegador** em processo separado (`4/40 territórios`, `Nível 2/10`, entrada em `Cordilheira dos Andes` e resposta a Marco do Saber: `03-pos-reinicio-persistencia-nivel2-andes.jpg`, `01b-santuario-marco-do-saber-modal.jpg`).
+- **Guia rápido (`Arena3DPreview.tsx`)** sincronizado (`Shift` correr, `C/Alt` esquivar) e **documentos de governança** regularizados separando registros `[HISTÓRICO]` do estado atual (`BLK-002` GPU física mantido `ABERTO` / `HOM-12 BLOQUEADO`).
+
+---
+
+## [HISTÓRICO] Release Candidate RC1 · Reteste RT01 — TVX-FASE-003-RT01 (04/12/2026)
 
 - **Remoção total de injeção de `localStorage` no E2E:** `verify_fase3_production_e2e.py` agora valida estritamente o fluxo natural (`zeroLocalStorageInjection: true`, `persistenceAfterReload: true`, `externalRequestsBlocked: []`).
 - **Teste funcional sequencial dos 40 territórios (`scripts/test-natural-campaign-40.mjs`):** perfil novo, zero teleporte/injeção, `3.902,8 m` percorridos, `120` pistas, `40` focos, `120` santuários, `40` Guardiões purificados em `12.249` ticks de combate e `40` Portais até `#40 Templo Final do Saber` (`report-40-territorios.json`).

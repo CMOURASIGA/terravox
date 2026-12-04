@@ -47,6 +47,7 @@ import {
 } from '../game/companionAI';
 import {
   LearningProgressState,
+  applyOfficialInteraction,
   createLearningProgress,
   findNearestInteractivePrompt,
   resolveCurrentObjective,
@@ -265,10 +266,11 @@ function ForestSimulationScene({
     const relics = getActiveWorldRelics();
     const focusPos = getActiveFocusSitePosition();
 
+    const outcome = applyOfficialInteraction(prompt, s.learning, s.combat, s.guardian.purified);
+
     if (prompt.kind === 'clue') {
       const clue = clues.find((c) => c.id === prompt.id);
-      if (clue && !s.learning.discoveredClues.includes(clue.id)) {
-        s.learning.discoveredClues.push(clue.id);
+      if (clue && outcome.applied) {
         forestAudio.playRelicPickup();
         triggerCompanionCelebrate(s.companion, `Beija-luz: ${clue.gameplayEffect}`);
         onDiscovery(clue.title, clue.summary, 'cyan');
@@ -278,39 +280,36 @@ function ForestSimulationScene({
     }
 
     if (prompt.kind === 'spring') {
-      if (s.learning.discoveredClues.length < clues.length) {
-        onDiscovery(
-          manifest.focusSiteName,
-          `Investigue as ${clues.length - s.learning.discoveredClues.length} pistas restantes ao redor para restaurar o equilíbrio.`,
-          'amber'
-        );
+      if (!outcome.applied) {
+        if (!s.learning.springRestored && s.learning.discoveredClues.length < clues.length) {
+          onDiscovery(
+            manifest.focusSiteName,
+            `Investigue as ${clues.length - s.learning.discoveredClues.length} pistas restantes ao redor para restaurar o equilíbrio.`,
+            'amber'
+          );
+        }
         return;
       }
-      if (!s.learning.springRestored) {
-        s.learning.springRestored = true;
-        s.combat.waterPulseUnlocked = true;
-        healPlayer(s.combat, s.combat.maxHp);
-        s.combat.energy = s.combat.maxEnergy;
-        s.fxList.push({
-          kind: 'water_pulse',
-          position: { ...focusPos },
-          yaw: 0,
-          maxRadius: 7.5,
-          age: 0,
-          duration: 0.95,
-        });
-        forestAudio.playSpringRestore();
-        triggerCompanionCelebrate(
-          s.companion,
-          `${manifest.abilityName} (Q) despertado! Use-o para estilhaçar o escudo de ${manifest.guardian.name}.`
-        );
-        onDiscovery(
-          `${manifest.focusSiteName} Restaurado · ${manifest.abilityName} Desbloqueado!`,
-          `Pressione Q (ou Clique Dir.) para lançar ${manifest.abilityName} em combate e quebrar o escudo de ${manifest.guardian.name}!`,
-          'emerald'
-        );
-        syncWorldVisuals();
-      }
+      healPlayer(s.combat, s.combat.maxHp);
+      s.fxList.push({
+        kind: 'water_pulse',
+        position: { ...focusPos },
+        yaw: 0,
+        maxRadius: 7.5,
+        age: 0,
+        duration: 0.95,
+      });
+      forestAudio.playSpringRestore();
+      triggerCompanionCelebrate(
+        s.companion,
+        `${manifest.abilityName} (Q) despertado! Use-o para estilhaçar o escudo de ${manifest.guardian.name}.`
+      );
+      onDiscovery(
+        `${manifest.focusSiteName} Restaurado · ${manifest.abilityName} Desbloqueado!`,
+        `Pressione Q (ou Clique Dir.) para lançar ${manifest.abilityName} em combate e quebrar o escudo de ${manifest.guardian.name}!`,
+        'emerald'
+      );
+      syncWorldVisuals();
       return;
     }
 
@@ -325,9 +324,7 @@ function ForestSimulationScene({
 
     if (prompt.kind === 'relic') {
       const relic = relics.find((r) => r.id === prompt.id);
-      if (relic && !s.learning.discoveredRelics.includes(relic.id)) {
-        s.learning.discoveredRelics.push(relic.id);
-        s.combat.relicBonusMultiplier = 1 + s.learning.discoveredRelics.length * 0.1;
+      if (relic && outcome.applied) {
         forestAudio.playRelicPickup();
         triggerCompanionCelebrate(s.companion, `Relíquia encontrada (${s.learning.discoveredRelics.length}/${relics.length})!`);
         onDiscovery(relic.name, relic.fact, 'emerald');
@@ -336,9 +333,7 @@ function ForestSimulationScene({
       return;
     }
 
-    if (prompt.kind === 'portal' && s.guardian.purified) {
-      s.learning.portalAwakened = true;
-      s.learning.adventureCompleted = true;
+    if (prompt.kind === 'portal' && outcome.portalCompleted) {
       triggerCharacterAction(s.player, 'Celebrate', 1.4);
       forestAudio.playPortalAwaken();
       syncWorldVisuals();

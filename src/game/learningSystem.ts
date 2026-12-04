@@ -160,3 +160,87 @@ export function findNearestInteractivePrompt(
   });
   return candidates[0] || null;
 }
+
+export interface InteractionOutcome {
+  applied: boolean;
+  kind: InteractivePrompt['kind'];
+  portalCompleted?: boolean;
+  requiresShrineModal?: boolean;
+}
+
+/**
+ * Regra oficial unica de execucao de interacao contextual [E] (pistas, foco, reliquias, portal).
+ * Compartilhada entre o fluxo oficial da aplicacao e testes funcionais da campanha (TVX-FASE-003-RT02).
+ */
+export function applyOfficialInteraction(
+  prompt: InteractivePrompt,
+  progress: LearningProgressState,
+  combat: { waterPulseUnlocked: boolean; energy: number; maxEnergy: number; relicBonusMultiplier: number },
+  guardianPurified: boolean
+): InteractionOutcome {
+  const clues = getActiveEcologyClues();
+
+  if (prompt.kind === 'clue') {
+    if (!progress.discoveredClues.includes(prompt.id)) {
+      progress.discoveredClues.push(prompt.id);
+      combat.energy = Math.min(combat.maxEnergy, combat.energy + 18);
+      return { applied: true, kind: 'clue' };
+    }
+    return { applied: false, kind: 'clue' };
+  }
+
+  if (prompt.kind === 'spring') {
+    if (!progress.springRestored && progress.discoveredClues.length >= clues.length) {
+      progress.springRestored = true;
+      combat.waterPulseUnlocked = true;
+      combat.energy = combat.maxEnergy;
+      return { applied: true, kind: 'spring' };
+    }
+    return { applied: false, kind: 'spring' };
+  }
+
+  if (prompt.kind === 'relic') {
+    if (!progress.discoveredRelics.includes(prompt.id)) {
+      progress.discoveredRelics.push(prompt.id);
+      combat.relicBonusMultiplier = +(1 + progress.discoveredRelics.length * 0.1).toFixed(2);
+      return { applied: true, kind: 'relic' };
+    }
+    return { applied: false, kind: 'relic' };
+  }
+
+  if (prompt.kind === 'shrine') {
+    return { applied: false, kind: 'shrine', requiresShrineModal: true };
+  }
+
+  if (prompt.kind === 'portal') {
+    if (guardianPurified) {
+      progress.portalAwakened = true;
+      progress.adventureCompleted = true;
+      return { applied: true, kind: 'portal', portalCompleted: true };
+    }
+    return { applied: false, kind: 'portal' };
+  }
+
+  return { applied: false, kind: prompt.kind };
+}
+
+/**
+ * Regra oficial unica de validacao de resposta de santuario (Marco do Saber).
+ */
+export function applyOfficialShrineAnswer(
+  shrineId: string,
+  answer: string,
+  progress: LearningProgressState,
+  combat: { energy: number; maxEnergy: number }
+): { correct: boolean; explanation: string } {
+  const manifest = getActiveTerritory();
+  const shrine = manifest.shrines.find((s) => s.id === shrineId);
+  if (!shrine) return { correct: false, explanation: '' };
+  const correct = answer === shrine.correctAnswer;
+  if (correct && !progress.completedShrines.includes(shrineId)) {
+    progress.completedShrines.push(shrineId);
+    combat.energy = Math.min(combat.maxEnergy, combat.energy + 35);
+  }
+  return { correct, explanation: shrine.explanation };
+}
+

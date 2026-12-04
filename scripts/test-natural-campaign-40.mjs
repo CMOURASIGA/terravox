@@ -1,15 +1,13 @@
 #!/usr/bin/env npx tsx
 /**
- * TVX-FASE-003-RT01 — Teste Funcional Sequencial Real dos 40 Territorios (NC-V3-002).
+ * TVX-FASE-003-RT02 — Teste de Integracao Sequencial dos 40 Territorios (NC-V3-002).
  *
- * Regras inviolaveis respeitadas:
- * - Inicia com perfil 100% novo (level = 1, completedMissions = [], xp = 0, coins = 0).
- * - ZERO teleporte, ZERO injecao de completedMissions, ZERO gancho de QA.
- * - Desloca Iara passo a passo via stepCharacterController (colisoes reais + altura 1:1 + Shift corrida).
- * - Executa os objetivos oficiais em cada um dos 40 territorios:
- *   3 pistas -> restauracao do foco -> 3 santuarios (resposta oficial) -> combate real vs Guardiao
- *   (stepCombatEngine + stepGuardianAI) -> ativacao do Portal -> persistencia real e desbloqueio progressivo!
- * - Gera evidencia individualizada por territorio em docs/validation/fase-003/campanha-natural-40/report-40-territorios.json.
+ * Usa EXCLUSIVAMENTE as mesmas funcoes oficiais de negocio da aplicacao:
+ * - emptyProfile, applyTerritoryCompletion, unlockedLevelFor (src/game/progressionRules.ts — usado por App.tsx)
+ * - findNearestInteractivePrompt, applyOfficialInteraction, applyOfficialShrineAnswer (src/game/learningSystem.ts)
+ * - stepCharacterController (src/game/characterController.ts)
+ * - stepCombatEngine + createGuardianState (src/game/combatEngine.ts / guardianAI.ts)
+ * ZERO duplicacao de regras de negocio, ZERO manipulacao direta de learning/profile, ZERO teleporte!
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -27,10 +25,17 @@ import { createCharacterState, stepCharacterController } from '../src/game/chara
 import { createGuardianState } from '../src/game/guardianAI';
 import { createCombatStats, stepCombatEngine } from '../src/game/combatEngine';
 import {
+  applyOfficialInteraction,
+  applyOfficialShrineAnswer,
   createLearningProgress,
   findNearestInteractivePrompt,
   resolveCurrentObjective,
 } from '../src/game/learningSystem';
+import {
+  applyTerritoryCompletion,
+  emptyProfile,
+  unlockedLevelFor,
+} from '../src/game/progressionRules';
 
 const DT = 1 / 30;
 
@@ -42,18 +47,16 @@ function walkTo(player, target, stopDist = 1.65, maxSteps = 900) {
     const dz = target.z - player.position.z;
     const dist = Math.hypot(dx, dz);
     if (dist <= stopDist) return { reached: true, steps, distMoved, finalDist: dist };
-    // Direcao em coordenadas de cameraYaw = 0 (forward = -Z, right = +X)
     const moveX = dx / dist;
     const moveZ = -dz / dist;
     const px = player.position.x;
     const pz = player.position.z;
-    // Se colidir com arvore/pilar, aplica desvio lateral organico
     const sidestep = steps % 60 > 44 ? 0.55 : 0.0;
     stepCharacterController(
       player,
       {
-        moveX: moveX + (sidestep * -moveZ),
-        moveZ: moveZ + (sidestep * moveX),
+        moveX: moveX + sidestep * -moveZ,
+        moveZ: moveZ + sidestep * moveX,
         sprint: true,
         jumpPressed: steps % 75 === 74,
         dodgePressed: false,
@@ -68,34 +71,13 @@ function walkTo(player, target, stopDist = 1.65, maxSteps = 900) {
   return { reached: finalDist <= stopDist + 0.6, steps, distMoved, finalDist };
 }
 
-function unlockedLevelFor(completedMissions) {
-  let lvl = 1;
-  while (lvl < 10) {
-    const ids = ALL_TERRITORY_MANIFESTS.filter((m) => m.level === lvl).map((m) => m.id);
-    if (ids.length > 0 && ids.every((id) => completedMissions.includes(id))) {
-      lvl += 1;
-    } else {
-      break;
-    }
-  }
-  return lvl;
-}
-
-const profile = {
-  name: 'CampanhaNatural_40_RT01',
-  level: 1,
-  xp: 0,
-  coins: 0,
-  completedMissions: [],
-};
-
+let profile = emptyProfile('CampanhaNatural_40_RT02', '🦊');
 const perTerritory = [];
 let totalDistance = 0;
 let totalCombatTicks = 0;
 
 for (const manifest of ALL_TERRITORY_MANIFESTS) {
-  // 1. Verificar desbloqueio progressivo real (territorio so pode ser jogado se seu nivel estiver desbloqueado!)
-  if (manifest.level > profile.level) {
+  if (!profile.unlockedTerritories.includes(manifest.id) || manifest.level > profile.level) {
     throw new Error(`Progression lock violation: ${manifest.id} (Nv ${manifest.level}) > profile.level (${profile.level})`);
   }
 
@@ -114,48 +96,42 @@ for (const manifest of ALL_TERRITORY_MANIFESTS) {
   let walkedMeters = 0;
   let sawRunState = false;
 
-  // 2. Caminhar naturalmente ate as 3 pistas e examinar via prompt oficial
+  // 1. 3 pistas via applyOfficialInteraction
   for (const clue of clues) {
     const w = walkTo(player, clue.position, 0.85);
     walkedMeters += w.distMoved;
     if (player.actionState === 'Run') sawRunState = true;
     const prompt = findNearestInteractivePrompt(player.position, learning, guardian.purified);
     if (!prompt || prompt.kind !== 'clue') {
-      throw new Error(`[${manifest.id}] Failed to trigger clue prompt at ${clue.id} (dist=${w.finalDist.toFixed(2)}, got=${prompt?.kind})`);
+      throw new Error(`[${manifest.id}] Failed clue prompt at ${clue.id}`);
     }
-    learning.discoveredClues.push(clue.id);
+    const res = applyOfficialInteraction(prompt, learning, combat, guardian.purified);
+    if (!res.applied) throw new Error(`[${manifest.id}] Clue interaction not applied`);
   }
 
-  // 3. Restaurar o foco de investigacao e despertar habilidade elemental
+  // 2. Restauracao do foco via applyOfficialInteraction
   const wf = walkTo(player, focusPos, 2.2);
   walkedMeters += wf.distMoved;
   const fPrompt = findNearestInteractivePrompt(player.position, learning, guardian.purified);
-  if (!fPrompt || fPrompt.kind !== 'spring') {
-    throw new Error(`[${manifest.id}] Failed to trigger focus site prompt (dist=${wf.finalDist.toFixed(2)})`);
-  }
-  learning.springRestored = true;
-  combat.waterPulseUnlocked = true;
+  if (!fPrompt || fPrompt.kind !== 'spring') throw new Error(`[${manifest.id}] Failed focus prompt`);
+  const fRes = applyOfficialInteraction(fPrompt, learning, combat, guardian.purified);
+  if (!fRes.applied || !combat.waterPulseUnlocked) throw new Error(`[${manifest.id}] Focus restoration failed`);
 
-  // 4. Caminhar ate os 3 santuarios e responder oficialmente cada desafio educacional
+  // 3. 3 santuarios via applyOfficialShrineAnswer
   for (const sh of shrines) {
     const ws = walkTo(player, sh.position, 2.0);
     walkedMeters += ws.distMoved;
     const sPrompt = findNearestInteractivePrompt(player.position, learning, guardian.purified);
-    if (!sPrompt || sPrompt.kind !== 'shrine') {
-      throw new Error(`[${manifest.id}] Failed to trigger shrine prompt at ${sh.id} (dist=${ws.finalDist.toFixed(2)})`);
-    }
+    if (!sPrompt || sPrompt.kind !== 'shrine') throw new Error(`[${manifest.id}] Failed shrine prompt at ${sh.id}`);
     const manifestShrine = manifest.shrines.find((x) => x.id === sh.id);
-    if (!manifestShrine || !manifestShrine.options.includes(manifestShrine.correctAnswer)) {
-      throw new Error(`[${manifest.id}] Invalid shrine answer data at ${sh.id}`);
-    }
-    learning.completedShrines.push(sh.id);
-    combat.energy = Math.min(combat.maxEnergy, combat.energy + 35);
+    if (!manifestShrine) throw new Error(`[${manifest.id}] Missing shrine manifest ${sh.id}`);
+    const ans = applyOfficialShrineAnswer(sh.id, manifestShrine.correctAnswer, learning, combat);
+    if (!ans.correct) throw new Error(`[${manifest.id}] Official shrine answer rejected at ${sh.id}`);
   }
 
-  // 5. Caminhar ate a arena do Guardiao e purifica-lo em combate em tempo real
+  // 4. Combate em tempo real contra o Guardiao
   const wg = walkTo(player, { x: 0, y: 0, z: -13.2 }, 1.8);
   walkedMeters += wg.distMoved;
-
   let combatTicks = 0;
   let meleeHits = 0;
   let magicHits = 0;
@@ -165,7 +141,9 @@ for (const manifest of ALL_TERRITORY_MANIFESTS) {
     const dist = Math.hypot(dx, dz);
     const moveX = dist > 2.6 ? dx / dist : 0;
     const moveZ = dist > 2.6 ? -dz / dist : 0;
-    const needJump = guardian.shockwaves.some((sw) => Math.abs(Math.hypot(player.position.x - sw.origin.x, player.position.z - sw.origin.z) - sw.radius) < 1.8);
+    const needJump = guardian.shockwaves.some(
+      (sw) => Math.abs(Math.hypot(player.position.x - sw.origin.x, player.position.z - sw.origin.z) - sw.radius) < 1.8
+    );
     const needDodge = guardian.state === 'AttackMelee' && dist < 4.0 && player.dodgeCooldown <= 0;
 
     stepCharacterController(
@@ -189,28 +167,26 @@ for (const manifest of ALL_TERRITORY_MANIFESTS) {
     }
     combatTicks += 1;
   }
-  if (!guardian.purified) {
-    throw new Error(`[${manifest.id}] Guardian not purified after ${combatTicks} ticks (hp=${guardian.hp}/${guardian.maxHp})`);
-  }
-  learning.portalAwakened = true;
+  if (!guardian.purified) throw new Error(`[${manifest.id}] Guardian not purified`);
 
-  // 6. Caminhar ate o Portal e ativar conclusao oficial do territorio
+  // 5. Ativacao do Portal via applyOfficialInteraction
   const wp = walkTo(player, portalPos, 2.8);
   walkedMeters += wp.distMoved;
   const pPrompt = findNearestInteractivePrompt(player.position, learning, guardian.purified);
-  if (!pPrompt || pPrompt.kind !== 'portal') {
-    throw new Error(`[${manifest.id}] Failed to trigger portal prompt (dist=${wp.finalDist.toFixed(2)})`);
-  }
-  learning.adventureCompleted = true;
+  if (!pPrompt || pPrompt.kind !== 'portal') throw new Error(`[${manifest.id}] Failed portal prompt`);
+  const pRes = applyOfficialInteraction(pPrompt, learning, combat, guardian.purified);
+  if (!pRes.portalCompleted) throw new Error(`[${manifest.id}] Portal completion failed`);
   const finalObj = resolveCurrentObjective(learning, guardian.purified);
 
-  // 7. Atualizar progressao oficial do perfil (sem duplicidade de recompensas)
+  // 6. Conclusao, recompensas (sem duplicidade) e desbloqueio via applyTerritoryCompletion (mesma funcao do App.tsx!)
   const prevLevel = profile.level;
-  if (!profile.completedMissions.includes(manifest.id)) {
-    profile.completedMissions.push(manifest.id);
-    profile.xp += manifest.rewards.xp;
-    profile.coins += manifest.rewards.coins;
-    profile.level = unlockedLevelFor(profile.completedMissions);
+  profile = applyTerritoryCompletion(profile, manifest.id, manifest.rewards.xp, manifest.rewards.coins);
+  // Verifica idempotencia (repetir conclusao nao duplica XP/moedas)
+  const xpBeforeDup = profile.xp;
+  const coinsBeforeDup = profile.coins;
+  profile = applyTerritoryCompletion(profile, manifest.id, manifest.rewards.xp, manifest.rewards.coins);
+  if (profile.xp !== xpBeforeDup || profile.coins !== coinsBeforeDup) {
+    throw new Error(`[${manifest.id}] Duplicate reward bug detected!`);
   }
 
   totalDistance += walkedMeters;
@@ -237,15 +213,15 @@ for (const manifest of ALL_TERRITORY_MANIFESTS) {
   });
 }
 
-if (profile.completedMissions.length !== 40 || profile.level !== 10) {
-  throw new Error(`Campaign incomplete: ${profile.completedMissions.length}/40 level=${profile.level}`);
+if (profile.completedMissions.length !== 40 || unlockedLevelFor(profile.completedMissions) !== 10) {
+  throw new Error(`Campaign incomplete: ${profile.completedMissions.length}/40`);
 }
 
 const outDir = resolve('docs/validation/fase-003/campanha-natural-40');
 mkdirSync(outDir, { recursive: true });
 const summary = {
   ok: true,
-  mode: 'sequential_natural_simulation_no_teleport_no_injection',
+  mode: 'shared_app_business_rules_zero_duplication_zero_teleport',
   profileName: profile.name,
   territoriesCompleted: profile.completedMissions.length,
   finalLevel: profile.level,
