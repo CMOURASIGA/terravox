@@ -1,0 +1,21 @@
+{
+  "territory": "tailandia",
+  "level": 5,
+  "renderInfoClearing": {
+    "drawCalls": 219,
+    "triangles": 483818,
+    "geometries": 110,
+    "textures": 142,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 154,
+    "triangles": 454882,
+    "geometries": 110,
+    "textures": 142,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

@@ -1,0 +1,21 @@
+{
+  "territory": "quenia",
+  "level": 5,
+  "renderInfoClearing": {
+    "drawCalls": 212,
+    "triangles": 518012,
+    "geometries": 107,
+    "textures": 141,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 147,
+    "triangles": 489076,
+    "geometries": 107,
+    "textures": 141,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

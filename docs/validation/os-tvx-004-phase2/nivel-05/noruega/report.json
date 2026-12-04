@@ -1,0 +1,21 @@
+{
+  "territory": "noruega",
+  "level": 5,
+  "renderInfoClearing": {
+    "drawCalls": 221,
+    "triangles": 295343,
+    "geometries": 112,
+    "textures": 143,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 156,
+    "triangles": 266407,
+    "geometries": 112,
+    "textures": 143,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

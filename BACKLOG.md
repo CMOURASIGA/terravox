@@ -20,8 +20,8 @@
   - [x] **Nível 2 concluído (0/0/0 erros WebGL2):** Cordilheira dos Andes, Recifes do Pacífico, Savanas da África e Estação Estelar (`docs/validation/os-tvx-004-phase2/nivel-02/prancha-nivel-02.jpg`).
   - [x] **Nível 3 concluído (0/0/0 erros WebGL2):** Templos da Índia, Muralhas da China, Ruínas da Grécia e Outback da Austrália (`docs/validation/os-tvx-004-phase2/nivel-03/prancha-nivel-03.jpg`).
   - [x] **Nível 4 concluído (0/0/0 erros WebGL2):** Florestas do Canadá, Estepes da Rússia, Ateliês da Itália e Desertos de Marrocos (`docs/validation/os-tvx-004-phase2/nivel-04/prancha-nivel-04.jpg`).
-  - [ ] Nível 5: Peru, Quênia, Noruega, Tailândia.
-  - [ ] Entrega: mosaico dos 20 territórios, evidências dos novos Guardiões, relatório de testes, preview Vercel, pacote Windows, estimativa Níveis 6–10.
+  - [x] **Nível 5 concluído (0/0/0 erros WebGL2):** Trilhas do Peru, Savana do Quênia, Fiordes da Noruega e Templos da Tailândia (`docs/validation/os-tvx-004-phase2/nivel-05/prancha-nivel-05.jpg`).
+  - [x] **Entrega consolidada Níveis 2–5 concluída (PARADA AGUARDANDO PO):** mosaico 20 territórios (`mosaico-20-territorios-niveis-1a5.jpg`), prancha 8 novos Guardiões (`prancha-novos-guardioes-niveis-2a5.jpg`), relatório consolidado + estimativa Níveis 6–10 (`RELATORIO-NIVEIS-2A5.md`), smoke 63 GLBs, preview Vercel e pacote Windows autocontido.
 - [ ] **Níveis 6–10 (20 territórios): NÃO AUTORIZADOS** — aguardar nova autorização do PO.
 - [ ] **Gate 01:** Homologação visual global pelo Product Owner.
 
@@ -39,7 +39,7 @@
 
 - [x] Framework unificado `src/game/territories/` com 40 territórios canônicos, 120 pistas, 120 desafios offline, 200 relíquias, 4 modos físicos e persistência **Schema v4**.
 - [x] Nível 1 (4/40: Brasil, México, Egito e Japão) aprovado como base artística pelo PO.
-- [ ] Níveis 2–5 (16 territórios) autorizados (opção 2) — em execução; Níveis 6–10 (20 territórios) não autorizados.
+- [x] **Níveis 2–5 (16 territórios — opção 2) concluídos e entregues para avaliação do PO** (20/40 territórios evoluídos); Níveis 6–10 (20 territórios) não autorizados — aguardando PO.
 
 ## Épico 4 — Performance, Qualidade e Segurança (GATE 04)
 

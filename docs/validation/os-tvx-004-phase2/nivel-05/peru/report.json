@@ -1,0 +1,21 @@
+{
+  "territory": "peru",
+  "level": 5,
+  "renderInfoClearing": {
+    "drawCalls": 210,
+    "triangles": 345455,
+    "geometries": 106,
+    "textures": 138,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 145,
+    "triangles": 316519,
+    "geometries": 106,
+    "textures": 138,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}
