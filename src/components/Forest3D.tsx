@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { MutableRefObject, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -17,6 +18,7 @@ import {
   setActiveTerritory,
 } from '../game/worldData';
 import type { TerritoryManifest } from '../game/territories/types';
+import { getTerritoryGameplayCopy } from '../game/territories/territoryMessages';
 import {
   CharacterControllerState,
   createCharacterState,
@@ -396,8 +398,7 @@ function ForestSimulationScene({
       forestAudio.unlockAndStart(simRef.current?.guardian.active ? 'boss' : 'explore');
 
       if (key === ' ') pendingRef.current.jump = true;
-      if (key === 'alt' || key === 'k') pendingRef.current.dodge = true;
-      if (key === 'shift' && !e.repeat) pendingRef.current.dodge = true;
+      if (key === 'alt' || key === 'k' || key === 'c') pendingRef.current.dodge = true;
       if (key === 'f') pendingRef.current.melee = true;
       if (key === 'q') pendingRef.current.magic = true;
       if (key === 'e') pendingRef.current.interact = true;
@@ -469,12 +470,9 @@ function ForestSimulationScene({
     };
   }, [gl.domElement, paused]);
 
-  // Ponte interna de QA (exclusiva para DEV ou execucao automatizada com ?qa=1 — nunca exposta ao jogador em producao!)
+  // Ponte interna de QA (NC-V3-001: estritamente DEV; eliminada em tempo de build na producao mesmo com ?qa=1!)
   useEffect(() => {
-    const isDev = Boolean((import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV);
-    const qaAllowed =
-      isDev || (typeof window !== 'undefined' && window.location.search.includes('qa=1'));
-    if (!qaAllowed) return;
+    if (!import.meta.env.DEV) return;
     const win = window as unknown as Record<string, unknown>;
     win.__terravoxV2 = {
       getState: () => {
@@ -618,6 +616,24 @@ function ForestSimulationScene({
     pend.jump = false;
     pend.dodge = false;
 
+    // Etapa 3.4: recuperacao segura caso o personagem atinja coordenadas invalidas ou queda fora do cenario
+    if (
+      !Number.isFinite(s.player.position.y) ||
+      s.player.position.y < -6.0 ||
+      Math.abs(s.player.position.x) > 34 ||
+      s.player.position.z < -39 ||
+      s.player.position.z > 27
+    ) {
+      const safeSpawn = getActivePlayerSpawn();
+      s.player.position.x = safeSpawn.x;
+      s.player.position.z = safeSpawn.z;
+      s.player.position.y = sampleTerrainHeight(safeSpawn.x, safeSpawn.z) + 0.35;
+      s.player.velocity.x = 0;
+      s.player.velocity.y = 0;
+      s.player.velocity.z = 0;
+      s.player.grounded = true;
+    }
+
     if (charStep.jumped) forestAudio.playJump();
     if (charStep.landed) forestAudio.playLand(charStep.surface);
     if (charStep.dodged) forestAudio.playDodge();
@@ -674,24 +690,20 @@ function ForestSimulationScene({
           forestAudio.playRelicPickup();
           triggerCompanionCelebrate(s.companion, 'Esquiva perfeita! +16 Energia Espiritual');
           break;
-        case 'guardian_awaken':
+        case 'guardian_awaken': {
+          const copy = getTerritoryGameplayCopy(manifest);
           forestAudio.setMode('boss');
           lastAudioModeRef.current = 'boss';
-          onDiscovery(
-            'Guardião das Raízes Desperto!',
-            'Esquive (Shift), salte as ondas no solo (Espaço), ataque com o cajado (Clique Esq.) e use o Pulso das Águas (Q)!',
-            'amber'
-          );
+          onDiscovery(copy.guardianAwakenTitle, copy.guardianAwakenBody, 'amber');
           break;
-        case 'guardian_phase_2':
+        }
+        case 'guardian_phase_2': {
+          const copy = getTerritoryGameplayCopy(manifest);
           forestAudio.playGuardianPhase2();
           triggerCameraShake(s.camera, 0.30, 0.35);
-          onDiscovery(
-            'Fase II · Raízes Corrompidas!',
-            'O Guardião ativou o Escudo de Corrupção e ondas sísmicas! Use o Pulso das Águas (Q) para quebrá-lo e salte as ondas!',
-            'amber'
-          );
+          onDiscovery(copy.guardianPhase2Title, copy.guardianPhase2Body, 'amber');
           break;
+        }
         case 'guardian_shield_break':
           forestAudio.playShieldBreak();
           triggerCameraShake(s.camera, 0.24, 0.28);
@@ -704,7 +716,8 @@ function ForestSimulationScene({
             duration: 0.72,
           });
           break;
-        case 'guardian_purified':
+        case 'guardian_purified': {
+          const copy = getTerritoryGameplayCopy(manifest);
           s.learning.portalAwakened = true;
           forestAudio.playVictory();
           forestAudio.setMode('explore');
@@ -717,14 +730,11 @@ function ForestSimulationScene({
             age: 0,
             duration: 1.25,
           });
-          triggerCompanionCelebrate(s.companion, 'O Guardião foi purificado! O Portal das Águas despertou!');
-          onDiscovery(
-            'Guardião das Raízes Purificado!',
-            'A floresta respira em harmonia novamente. Avance ao norte para ativar o Portal das Águas!',
-            'emerald'
-          );
+          triggerCompanionCelebrate(s.companion, copy.companionPurifiedHint);
+          onDiscovery(copy.guardianPurifiedTitle, copy.guardianPurifiedBody, 'emerald');
           syncWorldVisuals();
           break;
+        }
         default:
           break;
       }

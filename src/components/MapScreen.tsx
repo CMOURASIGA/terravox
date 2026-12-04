@@ -242,6 +242,33 @@ export function MapScreen({
               </>
             )}
           </div>
+
+          {isAllComplete && (
+            <div
+              role="region"
+              aria-label="Encerramento da Campanha e Créditos Finais"
+              className="mt-6 rounded-3xl border border-amber-300/40 bg-gradient-to-br from-emerald-950/90 via-slate-950/90 to-amber-950/80 p-6 shadow-2xl backdrop-blur"
+            >
+              <p className="text-xs font-black tracking-[0.24em] text-amber-300">
+                ENCERRAMENTO DA CAMPANHA · TEMPLO FINAL DO SABER CONCLUÍDO
+              </p>
+              <h3 className="mt-1 text-2xl font-black text-white">
+                Iara e Beija-luz restauraram a harmonia dos 40 territórios!
+              </h3>
+              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-emerald-100/90">
+                Sua jornada atravessou os 10 níveis do TerraVox — da Floresta do Brasil ao Templo Final do Saber —
+                reunindo conhecimentos de geografia, ciências, história, cultura e sustentabilidade com{' '}
+                <strong>{profile.xp} XP</strong> e <strong>{profile.coins} moedas</strong> registradas no seu Passaporte.
+              </p>
+              <div className="mt-4 border-t border-white/15 pt-3 text-xs text-slate-300">
+                <p className="font-bold text-amber-200">CRÉDITOS FINAIS · TERRAVOX</p>
+                <p className="mt-1">
+                  Concepção e Direção de Produto: Equipe TerraVox · Engenharia, Arte 3D PBR e Simulação: TerraVox Studio
+                  (assets gratuitos CC0-1.0 Poly Haven / MakeHuman MPFB2 e modelos autorais) · Operação 100% Offline.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </main>

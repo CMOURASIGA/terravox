@@ -1,0 +1,15 @@
+{
+  "initialLoadMs": 2887.9,
+  "mapVisible": true,
+  "territoryLoadMs": 2016.3,
+  "ncV3001QaHookPresentInProd": false,
+  "journalVisible": true,
+  "journalHasContext": true,
+  "usedJsHeapMB": 129.8,
+  "persistenceAfterReload": true,
+  "endingCreditsVisible": true,
+  "externalRequestsBlocked": [],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

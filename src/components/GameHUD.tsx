@@ -14,7 +14,12 @@ import {
 } from 'lucide-react';
 import { AdventureSnapshot, GraphicsProfileId } from '../game/types';
 import { GRAPHICS_PROFILES } from '../game/graphicsProfiles';
-import { ECOLOGY_CLUES, WORLD_RELICS } from '../game/worldData';
+import {
+  getActiveEcologyClues,
+  getActiveTerritory,
+  getActiveWorldRelics,
+} from '../game/worldData';
+import { getTerritoryGameplayCopy } from '../game/territories/territoryMessages';
 import type { BrazilJournal, GameSettings } from '../lib/progressRepository';
 
 export interface DiscoveryToast {
@@ -199,7 +204,7 @@ export function GameHUD({
               ) : (
                 <Shield className="h-3.5 w-3.5 text-teal-300" />
               )}
-              {snapshot.guardianName || 'Guardião das Raízes'}
+              {snapshot.guardianName || getActiveTerritory().guardian.name}
             </span>
             <span className="text-[10px] text-amber-200/90">
               {snapshot.guardianShielded
@@ -267,7 +272,7 @@ export function GameHUD({
         <button
           type="button"
           onClick={() => onAction('magic')}
-          title={`${snapshot.abilityName || 'Pulso das Águas'} (Q / Clique Dir.)`}
+          title={`${snapshot.abilityName || getActiveTerritory().abilityName} (Q / Clique Dir.)`}
           className={`relative grid h-12 w-12 place-items-center rounded-full border shadow-lg transition ${
             magicReady
               ? 'border-cyan-300/75 bg-cyan-950/65 text-cyan-200 hover:scale-105'
@@ -283,7 +288,7 @@ export function GameHUD({
         <button
           type="button"
           onClick={() => onAction('dodge')}
-          title="Esquiva (Shift / Alt)"
+          title="Esquiva (C / Alt / K)"
           className={`relative grid h-12 w-12 place-items-center rounded-full border shadow-lg transition ${
             dodgeReady
               ? 'border-amber-200/55 bg-slate-950/60 text-amber-200 hover:scale-105'
@@ -292,7 +297,7 @@ export function GameHUD({
         >
           <Wind className="h-5 w-5" />
           <span className="absolute -bottom-1.5 rounded bg-slate-950/90 px-1 text-[9px] font-black">
-            SHIFT
+            C/ALT
           </span>
         </button>
       </div>
@@ -317,6 +322,10 @@ export function GameHUD({
 
         <div className="hidden items-center gap-2 text-[10px] font-semibold text-white/60 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] sm:flex">
           <span>WASD Mover</span>
+          <span>·</span>
+          <span>Shift Correr</span>
+          <span>·</span>
+          <span>C/Alt Esquivar</span>
           <span>·</span>
           <span>Espaço Saltar</span>
           <span>·</span>
@@ -353,19 +362,24 @@ export function GameHUD({
         )}
       </div>
 
-      {/* 8. DRAWER SOB DEMANDA: DIARIO DA FLORESTA (Tecla J) */}
-      {journalOpen && (
+      {/* 8. DRAWER SOB DEMANDA: DIARIO DE CAMPO DO TERRITORIO ATIVO (Tecla J) */}
+      {journalOpen && (() => {
+        const activeManifest = getActiveTerritory();
+        const copy = getTerritoryGameplayCopy(activeManifest);
+        const activeClues = getActiveEcologyClues();
+        const activeRelics = getActiveWorldRelics();
+        return (
         <div className="pointer-events-auto fixed inset-0 z-40 grid place-items-center bg-slate-950/75 p-4">
           <section
             role="dialog"
             aria-modal="true"
-            aria-label="Diário da Floresta do Brasil"
+            aria-label={copy.journalAriaLabel}
             className="max-h-[86vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-emerald-200/30 bg-[#0b1918] p-6 text-white shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
                 <p className="text-[11px] font-black tracking-[0.2em] text-emerald-300">DIÁRIO DE CAMPO · IARA</p>
-                <h2 className="text-xl font-black">Floresta do Brasil (Mata Atlântica)</h2>
+                <h2 className="text-xl font-black">{copy.journalHeading}</h2>
               </div>
               <button
                 type="button"
@@ -379,15 +393,15 @@ export function GameHUD({
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                 <p className="text-xs font-black tracking-wider text-cyan-200">
-                  NASCENTE & ECOLOGIA ({snapshot.discoveredClues.length}/{ECOLOGY_CLUES.length})
+                  {copy.cluesSectionTitle} ({snapshot.discoveredClues.length}/{activeClues.length})
                 </p>
                 <ul className="mt-2 space-y-2 text-xs">
-                  {ECOLOGY_CLUES.map((clue) => {
+                  {activeClues.map((clue) => {
                     const found = snapshot.discoveredClues.includes(clue.id);
                     return (
                       <li key={clue.id} className="rounded-xl bg-black/25 p-2.5">
-                        <p className="font-bold text-white">{found ? clue.title : 'Pista ecológica ainda não investigada'}</p>
-                        <p className="mt-0.5 text-slate-300">{found ? clue.summary : 'Explore os arredores da Nascente ao leste.'}</p>
+                        <p className="font-bold text-white">{found ? clue.title : 'Pista ainda não investigada'}</p>
+                        <p className="mt-0.5 text-slate-300">{found ? clue.summary : copy.clueUndiscoveredHint}</p>
                       </li>
                     );
                   })}
@@ -396,15 +410,15 @@ export function GameHUD({
 
               <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                 <p className="text-xs font-black tracking-wider text-amber-200">
-                  SEMENTES DE LUZ ({snapshot.discoveredRelics.length}/{WORLD_RELICS.length})
+                  RELÍQUIAS DO TERRITÓRIO ({snapshot.discoveredRelics.length}/{activeRelics.length})
                 </p>
                 <ul className="mt-2 space-y-2 text-xs">
-                  {WORLD_RELICS.map((r) => {
+                  {activeRelics.map((r) => {
                     const found = snapshot.discoveredRelics.includes(r.id);
                     return (
                       <li key={r.id} className="rounded-xl bg-black/25 p-2.5">
                         <p className="font-bold text-white">{found ? `${r.name} (${r.region})` : `Relíquia oculta · ${r.region}`}</p>
-                        <p className="mt-0.5 text-slate-300">{found ? r.fact : 'Aumenta em +10% o poder do Pulso das Águas.'}</p>
+                        <p className="mt-0.5 text-slate-300">{found ? r.fact : copy.relicBonusHint}</p>
                       </li>
                     );
                   })}
@@ -429,7 +443,8 @@ export function GameHUD({
             )}
           </section>
         </div>
-      )}
+        );
+      })()}
 
       {/* 9. MENU DE PAUSA E PERFIS GRAFICOS (Tecla Esc) */}
       {paused && (
