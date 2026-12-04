@@ -1,0 +1,21 @@
+{
+  "territory": "franca",
+  "level": 6,
+  "renderInfoClearing": {
+    "drawCalls": 223,
+    "triangles": 464802,
+    "geometries": 112,
+    "textures": 143,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 158,
+    "triangles": 435866,
+    "geometries": 112,
+    "textures": 143,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

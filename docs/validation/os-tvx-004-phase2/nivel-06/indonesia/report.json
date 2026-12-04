@@ -1,0 +1,21 @@
+{
+  "territory": "indonesia",
+  "level": 6,
+  "renderInfoClearing": {
+    "drawCalls": 211,
+    "triangles": 443638,
+    "geometries": 106,
+    "textures": 137,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 146,
+    "triangles": 414702,
+    "geometries": 106,
+    "textures": 137,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

@@ -1,0 +1,21 @@
+{
+  "territory": "novazelandia",
+  "level": 6,
+  "renderInfoClearing": {
+    "drawCalls": 218,
+    "triangles": 441266,
+    "geometries": 110,
+    "textures": 147,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 152,
+    "triangles": 412318,
+    "geometries": 110,
+    "textures": 147,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

@@ -13,6 +13,7 @@
 
 ## Marcos Concluídos e Preservados
 
+- **Nível 6 (CONCLUÍDO — 4/4 territórios, `0/0/0` erros WebGL2):** Inovação dos EUA (Arconte Cibernético), Museus da França (Fênix Dourada), Ilhas da Nova Zelândia (Tartaruga-Ilha + coníferas fotogramétricas CC0) e Arquipélago da Indonésia (Titã de Magma + colunas de basalto) — `docs/validation/os-tvx-004-phase2/nivel-06/prancha-nivel-06.jpg`.
 - **Nível 5 + Entrega Consolidada Opção 2 (CONCLUÍDA — 04/12/2026 — PARADA AGUARDANDO PO):** Trilhas do Peru, Savana do Quênia, Fiordes da Noruega e Templos da Tailândia (`0/0/0` erros WebGL2); **20/40 territórios evoluídos** (`mosaico-20-territorios-niveis-1a5.jpg`, `prancha-novos-guardioes-niveis-2a5.jpg`, `RELATORIO-NIVEIS-2A5.md` com estimativa dos Níveis 6–10).
 - **Nível 4 (CONCLUÍDO — 4/4 territórios, `0/0/0` erros WebGL2):** Florestas do Canadá (Colosso Glacial / Aurora), Estepes da Rússia (Sentinela da Estepe), Ateliês da Itália (Autômato Clássico / Toscana) e Desertos de Marrocos (Kasbah / Titã de Arenito) — `docs/validation/os-tvx-004-phase2/nivel-04/prancha-nivel-04.jpg`.
 - **Nível 3 (CONCLUÍDO — 4/4 territórios, `0/0/0` erros WebGL2):** Templos da Índia (Naga de 3 Cabeças), Muralhas da China (Dragão de Jade), Ruínas da Grécia (Autômato Clássico) e Outback da Austrália (Titã de Arenito) — `docs/validation/os-tvx-004-phase2/nivel-03/prancha-nivel-03.jpg`.

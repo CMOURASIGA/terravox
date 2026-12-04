@@ -1,0 +1,21 @@
+{
+  "territory": "eua",
+  "level": 6,
+  "renderInfoClearing": {
+    "drawCalls": 225,
+    "triangles": 452166,
+    "geometries": 113,
+    "textures": 142,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 160,
+    "triangles": 423230,
+    "geometries": 113,
+    "textures": 142,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}
