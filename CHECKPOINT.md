@@ -13,6 +13,7 @@
 
 ## Marcos Concluídos e Preservados
 
+- **Fase 3 — Etapa 3.1 (CONCLUÍDA — 04/12/2026):** Auditoria da linha de base (`5eda3b6`) concluída em `AUDITORIA-FASE-003.md` (diagnóstico das 5 NCs, 40 territórios, pacote Windows `#47385814099` e 0 dependências externas offline).
 - **Nível 10 + Entrega Consolidada da Fase 2 (CONCLUÍDA — 04/12/2026 — PARADA OBRIGATÓRIA AGUARDANDO PO):** Gelo do Alasca, Vulcões do Havaí, Base Lunar e **Templo Final do Saber (`#40` — Arconte Supremo do Saber)** (`0/0/0` erros WebGL2); refinamento artístico direcionado (`l25_pine_tree`/`l25_snow_pine` fotogramétricos CC0 + clearance de spawn); **40/40 territórios evoluídos** (`mosaico-40-territorios-completo.jpg`, `prancha-guardioes-40-territorios.jpg`, `RELATORIO-CONSOLIDADO-FASE2-40-TERRITORIOS.md` com estimativa das Fases 3–5).
 - **Nível 9 (CONCLUÍDO — 4/4 territórios, `0/0/0` erros WebGL2):** Alpes da Suíça (Castelo Alpino + Coníferas Nevadas CC0), Canais da Holanda (Moinhos + Tulipas + Fênix), Caravelas de Portugal (Torre de Belém + Caravela + Tartaruga Atlântica) e Pampas da Argentina (Fera-Baobá Solar; clearance de câmera corrigido em `Phase2WorldEnvironment.tsx`) — `docs/validation/os-tvx-004-phase2/nivel-09/prancha-nivel-09.jpg`.
 - **Nível 8 (CONCLUÍDO — 4/4 territórios, `0/0/0` erros WebGL2):** Tecnologia da Coreia do Sul (Astrolábio Cibernético), Rios do Vietnã (Dragão Esmeralda), Castelos da Escócia (Fortaleza Medieval + Pedras Celtas) e Deserto do Chile (Observatório Atacama Sob Estrelas) — `docs/validation/os-tvx-004-phase2/nivel-08/prancha-nivel-08.jpg`.
