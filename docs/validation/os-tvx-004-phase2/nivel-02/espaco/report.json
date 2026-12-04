@@ -1,0 +1,21 @@
+{
+  "territory": "espaco",
+  "level": 2,
+  "renderInfoClearing": {
+    "drawCalls": 225,
+    "triangles": 311962,
+    "geometries": 114,
+    "textures": 133,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 160,
+    "triangles": 283026,
+    "geometries": 114,
+    "textures": 133,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

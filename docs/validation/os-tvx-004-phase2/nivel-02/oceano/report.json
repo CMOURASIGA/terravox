@@ -1,0 +1,21 @@
+{
+  "territory": "oceano",
+  "level": 2,
+  "renderInfoClearing": {
+    "drawCalls": 259,
+    "triangles": 377470,
+    "geometries": 132,
+    "textures": 159,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 194,
+    "triangles": 348534,
+    "geometries": 132,
+    "textures": 159,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

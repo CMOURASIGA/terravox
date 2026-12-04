@@ -63,6 +63,11 @@ try {
     '/assets/v3/guardians/guardian-coral.glb',
     '/assets/v3/guardians/guardian-frost.glb',
     '/assets/v3/guardians/guardian-astral.glb',
+    '/assets/v3/guardians/guardian-lion.glb',
+    '/assets/v3/guardians/guardian-dragon.glb',
+    '/assets/v3/guardians/guardian-naga.glb',
+    '/assets/v3/guardians/guardian-citadel.glb',
+    '/assets/v3/guardians/guardian-monolith.glb',
     '/assets/v3/biomes/mexico_terrain.glb',
     '/assets/v3/biomes/mexico_pyramid.glb',
     '/assets/v3/biomes/mexico_agave.glb',
@@ -79,6 +84,22 @@ try {
     '/assets/v3/biomes/lunar_outpost.glb',
     '/assets/v3/biomes/classical_monument.glb',
     '/assets/v3/biomes/alpine_peak.glb',
+    '/assets/v3/biomes/savanna_monolith.glb',
+    '/assets/v3/biomes/india_lotus_temple.glb',
+    '/assets/v3/biomes/china_great_wall.glb',
+    '/assets/v3/biomes/morocco_kasbah.glb',
+    '/assets/v3/biomes/peru_machu_terrace.glb',
+    '/assets/v3/biomes/nordic_fjord_hall.glb',
+    '/assets/v3/biomes/thailand_wat_temple.glb',
+    '/assets/v3/biomes/l25_pine_tree.glb',
+    '/assets/v3/biomes/l25_snow_pine.glb',
+    '/assets/v3/biomes/l25_baobab_tree.glb',
+    '/assets/v3/biomes/l25_cypress_tree.glb',
+    '/assets/v3/biomes/l25_coral_cluster.glb',
+    '/assets/v3/biomes/l25_kelp_frond.glb',
+    '/assets/v3/biomes/l25_ice_spire.glb',
+    '/assets/v3/biomes/l25_lunar_rock.glb',
+    '/assets/v3/biomes/l25_red_mesa_rock.glb',
   ]) {
     const response = await fetch('http://127.0.0.1:3000' + path);
     const bytes = new Uint8Array(await response.arrayBuffer());
@@ -86,7 +107,7 @@ try {
       throw new Error('Bundled offline asset unavailable: ' + path);
     }
   }
-  console.log(JSON.stringify({ ok: true, platform: process.platform, version: version.trim(), checks: ['offline server boots', 'built SPA served', 'favicon 204 clean', '42 V2+V3+Phase1B+Phase2 CC0 GLB assets served'] }, null, 2));
+  console.log(JSON.stringify({ ok: true, platform: process.platform, version: version.trim(), checks: ['offline server boots', 'built SPA served', 'favicon 204 clean', '63 V2+V3+Phase1B+Phase2(L1-L5) CC0 GLB assets served'] }, null, 2));
 } finally {
   server.kill();
 }

@@ -104,23 +104,31 @@ def fit_box(img: Image.Image, w: int, h: int, bg=(12, 18, 20)) -> Image.Image:
     return canvas
 
 
+PRIOR_MISSIONS = {
+    2: ['brasil', 'mexico', 'egito', 'japao'],
+    3: ['brasil', 'mexico', 'egito', 'japao', 'andes', 'oceano', 'savana', 'espaco'],
+    4: ['brasil', 'mexico', 'egito', 'japao', 'andes', 'oceano', 'savana', 'espaco', 'india', 'china', 'grecia', 'australia'],
+    5: ['brasil', 'mexico', 'egito', 'japao', 'andes', 'oceano', 'savana', 'espaco', 'india', 'china', 'grecia', 'australia', 'canada', 'russia', 'italia', 'marrocos'],
+}
+
+
 def unlock_level_in_storage(page, level: int, player_name: str):
-    """Eleva o perfil QA local para o nivel solicitado para acessar os capitulos 2..5 no MapScreen."""
+    """Popula completedMissions dos niveis anteriores no perfil QA local para liberar o capitulo alvo no MapScreen."""
+    missions_json = json.dumps(PRIOR_MISSIONS.get(level, []))
     page.evaluate(f'''() => {{
-        const key = 'terravox_profile_v4_' + "{player_name}".toLowerCase();
-        const lastKey = 'terravox_last_player_v4';
+        const completed = {missions_json};
         for (const k of Object.keys(localStorage)) {{
-            if (k.includes('profile') || k === lastKey) {{
+            if (k === 'terravox.last-player' || k.startsWith('terravox.profile.')) {{
                 try {{
                     const obj = JSON.parse(localStorage.getItem(k) || '{{}}');
                     if (obj && typeof obj === 'object' && 'level' in obj) {{
+                        obj.completedMissions = completed;
                         obj.level = Math.max(obj.level || 1, {level});
                         localStorage.setItem(k, JSON.stringify(obj));
                     }}
                 }} catch {{}}
             }}
         }}
-        void key;
     }}''')
 
 

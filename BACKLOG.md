@@ -17,7 +17,7 @@
 - [x] Estimativa objetiva de recursos apresentada; **PO autorizou a opção 2** (Fundação Modular + Níveis 2 a 5).
 - [ ] **OS-TVX-004 Fase 2 — Lote 2 (opção 2 — AUTORIZADO EM EXECUÇÃO CONTÍNUA):**
   - [x] Fundação Modular concluída: 8 Guardiões (6 anatomias não humanoides/temáticas, 14 clipes cada), 11 kits arquitetônicos PBR CC0 + 9 props botânicos/rochosos sob demanda, `Phase2WorldEnvironment.tsx` + `phase2Recipes.ts` (16 territórios).
-  - [ ] Nível 2: Andes, Recifes do Pacífico, Savanas da África, Estação Estelar.
+  - [x] **Nível 2 concluído (0/0/0 erros WebGL2):** Cordilheira dos Andes, Recifes do Pacífico, Savanas da África e Estação Estelar (`docs/validation/os-tvx-004-phase2/nivel-02/prancha-nivel-02.jpg`).
   - [ ] Nível 3: Índia, China, Grécia, Austrália.
   - [ ] Nível 4: Canadá, Rússia, Itália, Marrocos.
   - [ ] Nível 5: Peru, Quênia, Noruega, Tailândia.

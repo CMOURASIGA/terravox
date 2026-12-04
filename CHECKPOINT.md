@@ -13,6 +13,7 @@
 
 ## Marcos Concluídos e Preservados
 
+- **Nível 2 (CONCLUÍDO — 4/4 territórios, `0/0/0` erros WebGL2):** Cordilheira dos Andes (Colosso Glacial), Recifes do Pacífico (Titã dos Corais), Savanas da África (Fera-Baobá Solar) e Estação Estelar (Astrolábio Celeste) — `docs/validation/os-tvx-004-phase2/nivel-02/prancha-nivel-02.jpg`.
 - **Fundação Modular (CONCLUÍDA):** 8 novos Guardiões PBR não humanoides/temáticos (`frost`, `monolith`, `coral`, `astral`, `lion`, `dragon`, `naga`, `citadel` — contrato de 14 clipes), 11 kits arquitetônicos PBR CC0 + 9 props botânicos/rochosos sob demanda, renderizador modular `Phase2WorldEnvironment.tsx` + `phase2Recipes.ts` para os 16 territórios dos Níveis 2–5 (`lint`, `test:core` 9/9 e `build` PASS).
 
 1. **V3 RC1 (`4c58da7`):** Motor unificado dos 40 territórios (10 níveis), 4 modos físicos, Schema v4, remoção do Lab 3D e operação 100% offline.

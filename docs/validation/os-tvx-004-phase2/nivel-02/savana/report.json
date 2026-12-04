@@ -1,0 +1,21 @@
+{
+  "territory": "savana",
+  "level": 2,
+  "renderInfoClearing": {
+    "drawCalls": 212,
+    "triangles": 497520,
+    "geometries": 107,
+    "textures": 141,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 147,
+    "triangles": 468584,
+    "geometries": 107,
+    "textures": 141,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

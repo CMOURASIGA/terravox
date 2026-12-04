@@ -116,8 +116,8 @@ export const PHASE2_RECIPES: Record<string, TerritoryVisualRecipe> = {
     },
     flora: [
       { url: `${B}/l25_snow_pine.glb`, count: 16, seed: 51, minRadius: 11, maxRadius: 27, scaleMin: 0.9, scaleMax: 1.35, yOffset: -0.1, castShadow: true, doubleSideFoliage: true },
-      { url: `${B}/l25_ice_spire.glb`, count: 9, seed: 52, minRadius: 12, maxRadius: 26, scaleMin: 0.75, scaleMax: 1.25, yOffset: -0.25 },
-      { url: `${N}/cc0_cliff_01.glb`, count: 6, seed: 53, minRadius: 25, maxRadius: 31, scaleMin: 0.95, scaleMax: 1.22, yOffset: -2.0 },
+      { url: `${B}/l25_ice_spire.glb`, count: 10, seed: 52, minRadius: 12, maxRadius: 26, scaleMin: 0.75, scaleMax: 1.25, yOffset: -0.25 },
+      { url: `${N}/cc0_moss_rock.glb`, count: 8, seed: 53, minRadius: 12, maxRadius: 26, scaleMin: 1.0, scaleMax: 1.4, yOffset: -0.2 },
     ],
   },
 
@@ -365,7 +365,7 @@ export const PHASE2_RECIPES: Record<string, TerritoryVisualRecipe> = {
     flora: [
       { url: `${B}/l25_cypress_tree.glb`, count: 14, seed: 111, minRadius: 11, maxRadius: 26, scaleMin: 0.88, scaleMax: 1.28, yOffset: -0.1, castShadow: true },
       { url: `${N}/cc0_shrub.glb`, count: 12, seed: 112, minRadius: 8, maxRadius: 22, scaleMin: 0.85, scaleMax: 1.15, yOffset: -0.05, doubleSideFoliage: true },
-      { url: `${N}/cc0_cliff_02.glb`, count: 5, seed: 113, minRadius: 26, maxRadius: 31, scaleMin: 0.9, scaleMax: 1.15, yOffset: -2.0 },
+      { url: `${N}/cc0_moss_rock.glb`, count: 7, seed: 113, minRadius: 12, maxRadius: 25, scaleMin: 0.9, scaleMax: 1.35, yOffset: -0.2 },
     ],
   },
 
@@ -618,7 +618,7 @@ export const PHASE2_RECIPES: Record<string, TerritoryVisualRecipe> = {
     flora: [
       { url: `${B}/l25_pine_tree.glb`, count: 14, seed: 171, minRadius: 12, maxRadius: 27, scaleMin: 0.85, scaleMax: 1.25, yOffset: -0.1, castShadow: true, doubleSideFoliage: true },
       { url: `${B}/mexico_agave.glb`, count: 12, seed: 172, minRadius: 8, maxRadius: 22, scaleMin: 0.95, scaleMax: 1.25, yOffset: -0.05, doubleSideFoliage: true },
-      { url: `${N}/cc0_cliff_01.glb`, count: 6, seed: 173, minRadius: 25, maxRadius: 31, scaleMin: 0.95, scaleMax: 1.2, yOffset: -2.0 },
+      { url: `${N}/cc0_moss_rock.glb`, count: 8, seed: 173, minRadius: 12, maxRadius: 25, scaleMin: 1.0, scaleMax: 1.4, yOffset: -0.2 },
     ],
   },
 
@@ -704,7 +704,7 @@ export const PHASE2_RECIPES: Record<string, TerritoryVisualRecipe> = {
     flora: [
       { url: `${B}/l25_snow_pine.glb`, count: 16, seed: 191, minRadius: 11, maxRadius: 27, scaleMin: 0.9, scaleMax: 1.38, yOffset: -0.1, castShadow: true, doubleSideFoliage: true },
       { url: `${B}/l25_ice_spire.glb`, count: 9, seed: 192, minRadius: 12, maxRadius: 26, scaleMin: 0.75, scaleMax: 1.25, yOffset: -0.2 },
-      { url: `${N}/cc0_cliff_02.glb`, count: 6, seed: 193, minRadius: 25, maxRadius: 31, scaleMin: 1.0, scaleMax: 1.25, yOffset: -2.0 },
+      { url: `${N}/cc0_moss_rock.glb`, count: 8, seed: 193, minRadius: 12, maxRadius: 25, scaleMin: 1.0, scaleMax: 1.4, yOffset: -0.2 },
     ],
   },
 
