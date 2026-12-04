@@ -1,3 +1,5 @@
+> **Status consolidado RT01 (04/12/2026 — TVX-FASE-003-RT01):** `NC-V3-001`, `NC-V3-003` (RC1), `NC-V3-004` e `NC-V3-005` **RESOLVIDAS**; `NC-V3-002` **PARCIAL** (40/40 sequencial funcional sem teleporte/injeção em `scripts/test-natural-campaign-40.mjs` + E2E real sem injeção em `verify_fase3_production_e2e.py` PASS; playthrough manual completo em GPU física pendente PO); `BLK-002` **ABERTO** (`HOM-12` BLOQUEADO — GPU física Windows/Mac, roteiro em `MATRIZ-HOMOLOGACAO-FASE-003.md`). **Parecer atual: NO-GO para produção.**
+
 # BLOQUEIOS — TerraVox (OS-TVX-004 — Fase 2 Lote 1 Entregue)
 
 > **Precedência documental (03/12/2026 — OS-TVX-004):** sincronizado na branch `work/terravox-art-direction-reset` após a **aprovação pelo PO da Fase 2 — Lote 1** (`dde8f67` / Actions `#47158904033`: México, Egito e Japão) como base artística e autorização vigente da **opção 2: Fundação Modular + Níveis 2–5 (16 territórios)**; Níveis 6–10 não autorizados. Nova não conformidade **`NC-V3-005`** registrada para a Fase 3.

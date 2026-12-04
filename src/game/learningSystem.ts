@@ -151,6 +151,12 @@ export function findNearestInteractivePrompt(
     );
   }
 
-  candidates.sort((a, b) => a.distance - b.distance);
+  const springReady = progress.discoveredClues.length >= clues.length;
+  candidates.sort((a, b) => {
+    const aUnreadySpring = a.kind === 'spring' && !springReady ? 1 : 0;
+    const bUnreadySpring = b.kind === 'spring' && !springReady ? 1 : 0;
+    if (aUnreadySpring !== bUnreadySpring) return aUnreadySpring - bUnreadySpring;
+    return a.distance - b.distance;
+  });
   return candidates[0] || null;
 }

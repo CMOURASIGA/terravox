@@ -31,7 +31,7 @@
 - [x] Remoção definitiva do botão `"Explorar laboratório 3D"` e da rota `'ARENA_3D'` em `MapScreen.tsx` e `App.tsx`.
 - [x] Tutorial rápido integrado e roteamento direto dos 40 territórios para a aventura 3D oficial (`BattleScreen.tsx` → `Arena3DPreview.tsx`).
 - [x] Vídeos reais H.264 MP4 produzidos na Fase 1B (Brasil) e Fase 2 Lote 1 (México, Egito e Japão).
-- [ ] **NC-V3-002 (ABERTA):** Validação da campanha completa sem teleporte ou injeção de estado (Fase 3/4).
+- [ ] **NC-V3-002 (PARCIAL — RT01):** Teste funcional sequencial dos 40 territórios sem teleporte/injeção PASS (`scripts/test-natural-campaign-40.mjs`, `report-40-territorios.json`) + E2E real no navegador sem injeção PASS (`zeroLocalStorageInjection: true`); playthrough manual completo pelo PO em GPU física pendente.
 - [x] **NC-V3-004 (RESOLVIDA NA RC1 — `3722d76`):** `Shift + WASD` dedicado à corrida (`Run`), `C/Alt/K` para esquiva (`Dodge`), validado em `characterController` e E2E real.
 - [x] **NC-V3-005 (RESOLVIDA NA RC1 — `3722d76`):** `territoryMessages.ts` + Diário dinâmico (`getActiveEcologyClues`/`getActiveWorldRelics`), `0` vazamentos nos 40 territórios.
 - [ ] **Aguardando PO:** Homologação funcional do GATE 02.

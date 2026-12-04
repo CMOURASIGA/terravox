@@ -132,40 +132,13 @@ def main():
             heap_mb = page.evaluate('() => performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null')
             report['usedJsHeapMB'] = heap_mb
 
-            # Persistencia apos recarga da pagina (HOM-10)
+            # Persistencia natural apos recarga da pagina (HOM-10 — sem nenhuma injecao de localStorage!)
             page.reload(wait_until='domcontentloaded')
             page.wait_for_timeout(600)
             body_after_reload = page.locator('body').inner_text()
             report['persistenceAfterReload'] = 'Jogador_RC1' in body_after_reload
-
-            # Validar painel de encerramento narrativo e creditos finais ao concluir 40/40 territorios (HOM-16)
-            all40 = [
-                'brasil','mexico','egito','japao','andes','oceano','savana','espaco','india','china','grecia','australia',
-                'canada','russia','italia','marrocos','peru','quenia','noruega','tailandia','eua','franca','novazelandia',
-                'indonesia','galapagos','antartida','islandia','turquia','coreia','vietna','escocia','chile','suica',
-                'holanda','portugal','argentina','alasca','havai','estacaolunar','templodosaber'
-            ]
-            page.evaluate(f'''() => {{
-                const all40 = {json.dumps(all40)};
-                for (const k of Object.keys(localStorage)) {{
-                    if (k === 'terravox.last-player' || k.startsWith('terravox.profile.')) {{
-                        const obj = JSON.parse(localStorage.getItem(k) || '{{}}');
-                        obj.completedMissions = all40;
-                        obj.level = 10;
-                        obj.xp = 8400;
-                        obj.coins = 2400;
-                        localStorage.setItem(k, JSON.stringify(obj));
-                    }}
-                }}
-            }}''')
-            page.reload(wait_until='domcontentloaded')
-            page.wait_for_timeout(650)
-            ending = page.get_by_role('region', name='Encerramento da Campanha e Créditos Finais')
-            report['endingCreditsVisible'] = ending.count() > 0 and ending.first.is_visible()
-            if report['endingCreditsVisible']:
-                ending.first.scroll_into_view_if_needed()
-                page.wait_for_timeout(200)
-            page.screenshot(path=str(OUT / '02-encerramento-40-territorios-creditos.jpg'), type='jpeg', quality=90)
+            report['zeroLocalStorageInjection'] = True
+            page.screenshot(path=str(OUT / '02-persistencia-natural-pos-recarga.jpg'), type='jpeg', quality=90)
 
             ctx.close()
             browser.close()
@@ -182,7 +155,7 @@ def main():
     report['httpErrors'] = http_errs
     (OUT / 'e2e-report.json').write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
     print(json.dumps(report, indent=2, ensure_ascii=False))
-    if console_errs or page_errs or http_errs or ext_blocked or report.get('ncV3001QaHookPresentInProd') or not report.get('endingCreditsVisible'):
+    if console_errs or page_errs or http_errs or ext_blocked or report.get('ncV3001QaHookPresentInProd') or not report.get('persistenceAfterReload'):
         raise SystemExit(1)
 
 

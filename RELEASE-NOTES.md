@@ -1,3 +1,12 @@
+## Release Candidate RC1 · Reteste RT01 — TVX-FASE-003-RT01 (04/12/2026)
+
+- **Remoção total de injeção de `localStorage` no E2E:** `verify_fase3_production_e2e.py` agora valida estritamente o fluxo natural (`zeroLocalStorageInjection: true`, `persistenceAfterReload: true`, `externalRequestsBlocked: []`).
+- **Teste funcional sequencial dos 40 territórios (`scripts/test-natural-campaign-40.mjs`):** perfil novo, zero teleporte/injeção, `3.902,8 m` percorridos, `120` pistas, `40` focos, `120` santuários, `40` Guardiões purificados em `12.249` ticks de combate e `40` Portais até `#40 Templo Final do Saber` (`report-40-territorios.json`).
+- **Correção real de UX (`src/game/learningSystem.ts`):** prioridade do prompt `[E]` para pistas pendentes sobre a nascente ainda não pronta.
+- **Matriz revisada (`MATRIZ-HOMOLOGACAO-FASE-003.md`):** `HOM-16`, `HOM-06`, `HOM-08`, `HOM-11`, `HOM-13`, `HOM-14` reclassificados como `PARCIAL` e `HOM-12` (`BLK-002` GPU física) mantido `BLOQUEADO`, com roteiro objetivo para o PO em Windows físico.
+
+---
+
 ## Release Candidate RC1 — TVX-FASE-003 (04/12/2026 · Branch `work/terravox-art-direction-reset`)
 
 - **40/40 territórios evoluídos (Níveis 1 a 10 + Templo Final do Saber `#40`)** com 16 Guardiões PBR (14 clipes cada), 22 kits culturais CC0 e vegetação fotogramétrica CC0.

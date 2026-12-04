@@ -1,3 +1,5 @@
+> **Status consolidado RT01 (04/12/2026 — TVX-FASE-003-RT01):** `NC-V3-001`, `NC-V3-003` (RC1), `NC-V3-004` e `NC-V3-005` **RESOLVIDAS**; `NC-V3-002` **PARCIAL** (40/40 sequencial funcional sem teleporte/injeção em `scripts/test-natural-campaign-40.mjs` + E2E real sem injeção em `verify_fase3_production_e2e.py` PASS; playthrough manual completo em GPU física pendente PO); `BLK-002` **ABERTO** (`HOM-12` BLOQUEADO — GPU física Windows/Mac, roteiro em `MATRIZ-HOMOLOGACAO-FASE-003.md`). **Parecer atual: NO-GO para produção.**
+
 # STATUS DE DESENVOLVIMENTO — TerraVox (OS-TVX-004 — Fase 2 Lote 1 Entregue)
 
 > Registro histórico da V3 preservado em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/STATUS-DESENVOLVIMENTO.md). Direção artística normativa vigente: [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md) + 10 referências originais do PO + [AGENTS.md](./AGENTS.md).
