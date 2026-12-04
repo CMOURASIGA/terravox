@@ -1,4 +1,4 @@
-# CHECKPOINT — TerraVox (OS-TVX-004 — Lote 1 Aprovado Base · Níveis 2–10 Autorizados)
+# CHECKPOINT — TerraVox (OS-TVX-004 — Lote 1 Aprovado Base · Opção 2: Fundação Modular + Níveis 2–5)
 
 > Registro histórico da V3 preservado em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/CHECKPOINT.md). Em caso de conflito estético, prevalecem exclusivamente [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md), as 10 referências originais do PO e [AGENTS.md](./AGENTS.md).
 
@@ -8,7 +8,7 @@
 - **Commit consolidado do Lote 1 aprovado como base:** `dde8f67` · **Pacote Windows Autocontido:** Actions Run `#47158904033` (`183,8 MB`, 42 GLBs verificados com `runtime/node.exe` embarcado)
 - **Nível 1 (4/40 territórios) — APROVADO COMO BASE ARTÍSTICA PELO PO (não reconstruir):**
   - Brasil (`a8eda5a`), México (`3a2c890`), Egito (`0ac3bf7`) e Japão (`61dc701`)
-- **Próximo marco autorizado:** **Evolução artística dos 36 territórios restantes (Níveis 2 a 10)** em lotes por nível com reaproveitamento modular inteligente, guardiões variados (sem obrigatoriedade de anatomia humana), evidências enxutas por nível e parada após o mosaico dos 40 territórios + pacote Windows — **precedida de estimativa objetiva de consumo de recursos apresentada ao PO**.
+- **Marco autorizado em execução (opção 2):** **Fundação Modular + Níveis 2 a 5 (16 territórios)**, execução contínua sem aprovação intermediária, commit/push ao fim da Fundação e de cada nível, evidências enxutas (3 capturas + telemetria por território, 1 prancha por nível). **Parada obrigatória ao concluir o Nível 5** com mosaico dos 20 territórios, evidências dos novos Guardiões, relatório de testes, preview Vercel, pacote Windows e estimativa dos Níveis 6–10. **Níveis 6–10 e Fases 3–5 não autorizados.**
 - **Status global de produção:** **NO-GO para produção** até homologação formal do PO nos Gates 01–05 e encerramento verificável das não conformidades técnicas (`NC-V3-001` a `NC-V3-005` e `BLK-002`).
 
 ## Marcos Concluídos e Preservados

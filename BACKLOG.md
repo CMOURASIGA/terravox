@@ -14,10 +14,15 @@
   - [x] **Território 2 — Egito (`0ac3bf7`, Ref 07)**
   - [x] **Território 3 — Japão (`61dc701`, Ref 08)**
   - [x] **Pacote Windows Autocontido (`#47158904033`, `183,8 MB`, 42 GLBs verificados)**
-- [ ] **OS-TVX-004 Fase 2 — Expansão dos 36 Territórios Restantes (Níveis 2 a 10 — AUTORIZADO EM LOTES POR NÍVEL):**
-  - [ ] Estimativa objetiva de consumo de recursos apresentada e confirmada antes da execução.
-  - [ ] Lotes Nível 2 a Nível 10 (36 territórios) com kits modulares PBR, guardiões temáticos não obrigatoriamente humanoides, 3 capturas + telemetria/território, 1 prancha/nível e 1 vídeo representativo/lote.
-  - [ ] Mosaico consolidado dos 40 ambientes + novo pacote Windows autocontido (`windows-latest`).
+- [x] Estimativa objetiva de recursos apresentada; **PO autorizou a opção 2** (Fundação Modular + Níveis 2 a 5).
+- [ ] **OS-TVX-004 Fase 2 — Lote 2 (opção 2 — AUTORIZADO EM EXECUÇÃO CONTÍNUA):**
+  - [ ] Fundação Modular: guardiões não humanoides reutilizáveis, kits PBR CC0 sob demanda, `Phase2WorldEnvironment` + receitas por território.
+  - [ ] Nível 2: Andes, Recifes do Pacífico, Savanas da África, Estação Estelar.
+  - [ ] Nível 3: Índia, China, Grécia, Austrália.
+  - [ ] Nível 4: Canadá, Rússia, Itália, Marrocos.
+  - [ ] Nível 5: Peru, Quênia, Noruega, Tailândia.
+  - [ ] Entrega: mosaico dos 20 territórios, evidências dos novos Guardiões, relatório de testes, preview Vercel, pacote Windows, estimativa Níveis 6–10.
+- [ ] **Níveis 6–10 (20 territórios): NÃO AUTORIZADOS** — aguardar nova autorização do PO.
 - [ ] **Gate 01:** Homologação visual global pelo Product Owner.
 
 ## Épico 2 — Experiência Unificada e Nível 1 Completo (GATE 02)
@@ -34,7 +39,7 @@
 
 - [x] Framework unificado `src/game/territories/` com 40 territórios canônicos, 120 pistas, 120 desafios offline, 200 relíquias, 4 modos físicos e persistência **Schema v4**.
 - [x] Nível 1 (4/40: Brasil, México, Egito e Japão) aprovado como base artística pelo PO.
-- [ ] Níveis 2–10 (36/40 territórios) autorizados em lotes por nível; aguardando confirmação da estimativa de recursos para início.
+- [ ] Níveis 2–5 (16 territórios) autorizados (opção 2) — em execução; Níveis 6–10 (20 territórios) não autorizados.
 
 ## Épico 4 — Performance, Qualidade e Segurança (GATE 04)
 
