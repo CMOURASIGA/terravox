@@ -1,0 +1,21 @@
+{
+  "territory": "australia",
+  "level": 3,
+  "renderInfoClearing": {
+    "drawCalls": 205,
+    "triangles": 440202,
+    "geometries": 103,
+    "textures": 137,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 140,
+    "triangles": 411266,
+    "geometries": 103,
+    "textures": 137,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

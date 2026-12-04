@@ -1,0 +1,21 @@
+{
+  "territory": "china",
+  "level": 3,
+  "renderInfoClearing": {
+    "drawCalls": 221,
+    "triangles": 312539,
+    "geometries": 111,
+    "textures": 140,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 156,
+    "triangles": 283603,
+    "geometries": 111,
+    "textures": 140,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

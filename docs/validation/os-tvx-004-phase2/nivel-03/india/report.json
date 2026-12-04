@@ -1,0 +1,21 @@
+{
+  "territory": "india",
+  "level": 3,
+  "renderInfoClearing": {
+    "drawCalls": 219,
+    "triangles": 469074,
+    "geometries": 110,
+    "textures": 141,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 154,
+    "triangles": 440138,
+    "geometries": 110,
+    "textures": 141,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

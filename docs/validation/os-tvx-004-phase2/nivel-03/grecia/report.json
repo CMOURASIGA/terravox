@@ -1,0 +1,21 @@
+{
+  "territory": "grecia",
+  "level": 3,
+  "renderInfoClearing": {
+    "drawCalls": 242,
+    "triangles": 357728,
+    "geometries": 122,
+    "textures": 154,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 177,
+    "triangles": 328792,
+    "geometries": 122,
+    "textures": 154,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}
