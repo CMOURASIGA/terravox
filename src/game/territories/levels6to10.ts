@@ -53,6 +53,8 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Microchip Dourado', 'Insígnia Orbital', 'Cristal de Silício', 'Selo de Yellowstone', 'Prisma de Dados'],
     guardian: {
       archetype: 'astral',
+      modelUrl: '/assets/v3/guardians/guardian-archon.glb',
+      tintHex: '#60a5fa',
       name: 'Guardião da Inovação',
       title: 'Arconte do Laboratório do Futuro',
       colorPrimary: '#38bdf8',
@@ -112,6 +114,7 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Paleta Impressionista', 'Metro Padrão', 'Prisma Óptico', 'Lírio Dourado', 'Selo das Galerias'],
     guardian: {
       archetype: 'wind',
+      modelUrl: '/assets/v3/guardians/guardian-phoenix.glb',
       name: 'Guardião das Artes',
       title: 'Espírito Prismático das Galerias',
       colorPrimary: '#a78bfa',
@@ -172,6 +175,7 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Koru de Jade', 'Concha Paua', 'Pena de Kiwi', 'Cristal Geotérmico', 'Selo de Aotearoa'],
     guardian: {
       archetype: 'coral',
+      modelUrl: '/assets/v3/guardians/guardian-turtle.glb',
       name: 'Guardião das Ilhas',
       title: 'Espírito dos Fiordes Verdes',
       colorPrimary: '#14b8a6',
@@ -232,6 +236,7 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Obsidiana Tropical', 'Escama de Komodo', 'Flor Rafflesia', 'Coral do Triângulo', 'Selo do Arquipélago'],
     guardian: {
       archetype: 'coral',
+      modelUrl: '/assets/v3/guardians/guardian-magma.glb',
       name: 'Guardião do Arquipélago',
       title: 'Titã das Ilhas de Fogo',
       colorPrimary: '#f97316',
@@ -293,6 +298,7 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Diário do Beagle', 'Casco Fóssil', 'Pena de Tentilhão', 'Basalto Marinho', 'Selo de Darwin'],
     guardian: {
       archetype: 'coral',
+      modelUrl: '/assets/v3/guardians/guardian-turtle.glb',
       name: 'Guardião de Darwin',
       title: 'Espírito da Costa Basáltica',
       colorPrimary: '#22d3ee',
@@ -353,6 +359,8 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Núcleo de Gelo', 'Bússola Austral', 'Cristal de Neve', 'Insígnia Polar', 'Selo da Antártida'],
     guardian: {
       archetype: 'frost',
+      modelUrl: '/assets/v3/guardians/guardian-frost.glb',
+      tintHex: '#93c5fd',
       name: 'Guardião Polar',
       title: 'Titã do Gelo Eterno',
       colorPrimary: '#38bdf8',
@@ -412,6 +420,7 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Basalto Hexagonal', 'Cristal de Gêiser', 'Pedra de Magma', 'Runa do Norte', 'Selo Geotérmico'],
     guardian: {
       archetype: 'frost',
+      modelUrl: '/assets/v3/guardians/guardian-magma.glb',
       name: 'Guardião Geotérmico',
       title: 'Colosso de Basalto e Vapor',
       colorPrimary: '#38bdf8',
@@ -472,6 +481,7 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Lanterna de Mosaico', 'Selo do Bósforo', 'Tulipa de Cerâmica', 'Astrolábio Otomano', 'Pedra da Capadócia'],
     guardian: {
       archetype: 'sunstone',
+      modelUrl: '/assets/v3/guardians/guardian-phoenix.glb',
       name: 'Guardião do Bósforo',
       title: 'Sentinela dos Dois Continentes',
       colorPrimary: '#f43f5e',
@@ -533,6 +543,8 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Selo Hangul', 'Núcleo de Silício', 'Lanterna Neon', 'Engrenagem Robótica', 'Prisma de Seul'],
     guardian: {
       archetype: 'astral',
+      modelUrl: '/assets/v3/guardians/guardian-astral.glb',
+      tintHex: '#a78bfa',
       name: 'Guardião Cibernético',
       title: 'Arconte do Distrito Neon',
       colorPrimary: '#22d3ee',
@@ -592,6 +604,7 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Lótus do Mekong', 'Lanterna de Hoi An', 'Pedra de Ha Long', 'Remo Talhado', 'Selo do Delta'],
     guardian: {
       archetype: 'roots',
+      modelUrl: '/assets/v3/guardians/guardian-dragon.glb',
       name: 'Guardião do Delta',
       title: 'Espírito das Águas Esmeralda',
       colorPrimary: '#10b981',
@@ -652,6 +665,7 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Cardo Prateado', 'Frasco de Fleming', 'Engrenagem de Watt', 'Pedra das Highlands', 'Selo do Castelo'],
     guardian: {
       archetype: 'wind',
+      modelUrl: '/assets/v3/guardians/guardian-citadel.glb',
       name: 'Guardião das Terras Altas',
       title: 'Sentinela da Bruma Celta',
       colorPrimary: '#34d399',
@@ -712,6 +726,7 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Lente do Atacama', 'Cristal de Salar', 'Sinal de Rádio', 'Flor do Deserto', 'Selo Estelar'],
     guardian: {
       archetype: 'astral',
+      modelUrl: '/assets/v3/guardians/guardian-astral.glb',
       name: 'Guardião do Atacama',
       title: 'Observador do Céu Austral',
       colorPrimary: '#60a5fa',
@@ -773,6 +788,8 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Engrenagem Suíça', 'Flor Edelweiss', 'Cristal do Matterhorn', 'Anel do CERN', 'Selo Alpino'],
     guardian: {
       archetype: 'frost',
+      modelUrl: '/assets/v3/guardians/guardian-frost.glb',
+      tintHex: '#e0f2fe',
       name: 'Guardião Alpino',
       title: 'Sentinela dos Cumes Nevados',
       colorPrimary: '#38bdf8',
@@ -832,6 +849,7 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Tulipa Dourada', 'Pá de Moinho', 'Estrela de Van Gogh', 'Selo dos Pôlderes', 'Bússola do Canal'],
     guardian: {
       archetype: 'wind',
+      modelUrl: '/assets/v3/guardians/guardian-phoenix.glb',
       name: 'Guardião dos Moinhos',
       title: 'Espírito dos Ventos do Mar do Norte',
       colorPrimary: '#fb7185',
@@ -892,6 +910,7 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Astrolábio Náutico', 'Azulejo de Lisboa', 'Rosa dos Ventos', 'Sino da Caravela', 'Selo Atlântico'],
     guardian: {
       archetype: 'coral',
+      modelUrl: '/assets/v3/guardians/guardian-turtle.glb',
       name: 'Guardião dos Mares',
       title: 'Titã da Rosa dos Ventos',
       colorPrimary: '#38bdf8',
@@ -952,6 +971,7 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Fóssil Patagônico', 'Bandoneón Dourado', 'Cristal do Aconcágua', 'Boleadeira Antiga', 'Selo dos Pampas'],
     guardian: {
       archetype: 'wind',
+      modelUrl: '/assets/v3/guardians/guardian-lion.glb',
       name: 'Guardião dos Pampas',
       title: 'Espírito do Vento Patagônico',
       colorPrimary: '#38bdf8',
@@ -1013,6 +1033,8 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Cristal de Denali', 'Escama de Salmão', 'Pedra da Tundra', 'Totem Ártico', 'Selo da Fronteira'],
     guardian: {
       archetype: 'frost',
+      modelUrl: '/assets/v3/guardians/guardian-frost.glb',
+      tintHex: '#67e8f9',
       name: 'Guardião Ártico',
       title: 'Colosso da Geleira de Denali',
       colorPrimary: '#2dd4bf',
@@ -1072,6 +1094,7 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Flor de Hibisco', 'Basalto Incandescente', 'Concha do Pacífico', 'Estrela de Mauna Kea', 'Selo de Pele'],
     guardian: {
       archetype: 'frost',
+      modelUrl: '/assets/v3/guardians/guardian-magma.glb',
       name: 'Guardião de Magma',
       title: 'Titã da Caldeira do Pacífico',
       colorPrimary: '#f97316',
@@ -1132,6 +1155,8 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Rocha Lunar', 'Farol de Pouso', 'Amostra de Regolito', 'Carta da Terra', 'Selo Lunar'],
     guardian: {
       archetype: 'astral',
+      modelUrl: '/assets/v3/guardians/guardian-astral.glb',
+      tintHex: '#bae6fd',
       name: 'Guardião Lunar',
       title: 'Sentinela das Crateras Silenciosas',
       colorPrimary: '#fbbf24',
@@ -1192,6 +1217,7 @@ export const LEVELS_6_TO_10_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Coroa do Saber', 'Esfera da Terra Viva', 'Pena do Beija-luz', 'Chave dos 40 Portais', 'Coração do TerraVox'],
     guardian: {
       archetype: 'astral',
+      modelUrl: '/assets/v3/guardians/guardian-archon.glb',
       name: 'Arconte Supremo do Saber',
       title: 'Guardião dos 40 Territórios',
       colorPrimary: '#fbbf24',

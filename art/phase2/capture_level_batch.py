@@ -45,6 +45,36 @@ LEVELS = {
         ('noruega', 'Fiordes da Noruega', 'Guardião do Fiorde (Dragão Nórdico)'),
         ('tailandia', 'Templos da Tailândia', 'Guardião do Lótus Branco (Naga Real)'),
     ],
+    6: [
+        ('eua', 'Inovação dos EUA', 'Guardião da Inovação (Arconte Cibernético)'),
+        ('franca', 'Museus da França', 'Guardião das Artes (Fênix Dourada)'),
+        ('novazelandia', 'Ilhas da Nova Zelândia', 'Guardião das Ilhas (Tartaruga-Ilha)'),
+        ('indonesia', 'Arquipélago da Indonésia', 'Guardião do Arquipélago (Titã de Magma)'),
+    ],
+    7: [
+        ('galapagos', 'Ilhas Galápagos', 'Guardião de Darwin (Tartaruga-Ilha)'),
+        ('antartida', 'Gelo da Antártida', 'Guardião Polar (Colosso Glacial)'),
+        ('islandia', 'Vulcões da Islândia', 'Guardião Geotérmico (Titã de Magma)'),
+        ('turquia', 'Encruzilhada da Turquia', 'Guardião do Bósforo (Fênix Solar)'),
+    ],
+    8: [
+        ('coreia', 'Tecnologia da Coreia do Sul', 'Guardião Cibernético (Astrolábio)'),
+        ('vietna', 'Rios do Vietnã', 'Guardião do Delta (Dragão Esmeralda)'),
+        ('escocia', 'Castelos da Escócia', 'Guardião das Terras Altas (Autômato)'),
+        ('chile', 'Deserto do Chile', 'Guardião do Atacama (Astrolábio Solar)'),
+    ],
+    9: [
+        ('suica', 'Alpes da Suíça', 'Guardião Alpino (Colosso Glacial)'),
+        ('holanda', 'Canais da Holanda', 'Guardião dos Moinhos (Fênix Celeste)'),
+        ('portugal', 'Caravelas de Portugal', 'Guardião dos Mares (Tartaruga Atlântica)'),
+        ('argentina', 'Pampas da Argentina', 'Guardião dos Pampas (Fera-Baobá Solar)'),
+    ],
+    10: [
+        ('alasca', 'Gelo do Alasca', 'Guardião Ártico (Colosso Aurora)'),
+        ('havai', 'Vulcões do Havaí', 'Guardião de Magma (Titã de Kilauea)'),
+        ('estacaolunar', 'Base Lunar', 'Guardião Lunar (Astrolábio Lunar)'),
+        ('templodosaber', 'Templo Final do Saber', 'Arconte Supremo do Saber (Chefe Final #40)'),
+    ],
 }
 
 SHOTS = {
@@ -109,6 +139,11 @@ PRIOR_MISSIONS = {
     3: ['brasil', 'mexico', 'egito', 'japao', 'andes', 'oceano', 'savana', 'espaco'],
     4: ['brasil', 'mexico', 'egito', 'japao', 'andes', 'oceano', 'savana', 'espaco', 'india', 'china', 'grecia', 'australia'],
     5: ['brasil', 'mexico', 'egito', 'japao', 'andes', 'oceano', 'savana', 'espaco', 'india', 'china', 'grecia', 'australia', 'canada', 'russia', 'italia', 'marrocos'],
+    6: ['brasil','mexico','egito','japao','andes','oceano','savana','espaco','india','china','grecia','australia','canada','russia','italia','marrocos','peru','quenia','noruega','tailandia'],
+    7: ['brasil','mexico','egito','japao','andes','oceano','savana','espaco','india','china','grecia','australia','canada','russia','italia','marrocos','peru','quenia','noruega','tailandia'] + ['eua','franca','novazelandia','indonesia'],
+    8: ['brasil','mexico','egito','japao','andes','oceano','savana','espaco','india','china','grecia','australia','canada','russia','italia','marrocos','peru','quenia','noruega','tailandia'] + ['eua','franca','novazelandia','indonesia','galapagos','antartida','islandia','turquia'],
+    9: ['brasil','mexico','egito','japao','andes','oceano','savana','espaco','india','china','grecia','australia','canada','russia','italia','marrocos','peru','quenia','noruega','tailandia'] + ['eua','franca','novazelandia','indonesia','galapagos','antartida','islandia','turquia','coreia','vietna','escocia','chile'],
+    10: ['brasil','mexico','egito','japao','andes','oceano','savana','espaco','india','china','grecia','australia','canada','russia','italia','marrocos','peru','quenia','noruega','tailandia'] + ['eua','franca','novazelandia','indonesia','galapagos','antartida','islandia','turquia','coreia','vietna','escocia','chile','suica','holanda','portugal','argentina'],
 }
 
 
@@ -241,19 +276,19 @@ def build_level_board(level: int, items, lvl_dir: Path):
             d.rectangle([x, iy + ch - 22, x + 165, iy + ch], fill=(10, 18, 22))
             d.text((x + 6, iy + ch - 19), clbl, fill=(230, 240, 235), font=f_lbl)
 
-    out_board = lvl_dir / f'prancha-nivel-0{level}.jpg'
+    out_board = lvl_dir / f'prancha-nivel-{level:02d}.jpg'
     board.save(out_board, quality=92)
     print(f'[NV{level}] Consolidated board saved -> {out_board}')
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--level', type=int, required=True, choices=[2, 3, 4, 5])
+    ap.add_argument('--level', type=int, required=True, choices=[2, 3, 4, 5, 6, 7, 8, 9, 10])
     ap.add_argument('--port', type=int, default=3040)
     args = ap.parse_args()
 
     items = LEVELS[args.level]
-    lvl_dir = OUT_BASE / f'nivel-0{args.level}'
+    lvl_dir = OUT_BASE / f'nivel-{args.level:02d}'
     lvl_dir.mkdir(parents=True, exist_ok=True)
     server, base_url = start_server(args.port + args.level)
     reports = []

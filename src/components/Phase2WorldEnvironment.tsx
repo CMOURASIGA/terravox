@@ -10,7 +10,13 @@ import {
   type TerrainStyleKind,
   type TerritoryVisualRecipe,
 } from '../game/territories/phase2Recipes';
+import { PHASE2_RECIPES_L6TO10 } from '../game/territories/phase2RecipesL6to10';
 import { sampleTerrainHeight } from '../game/worldData';
+
+export const ALL_PHASE2_RECIPES: Record<string, TerritoryVisualRecipe> = {
+  ...PHASE2_RECIPES,
+  ...PHASE2_RECIPES_L6TO10,
+};
 import {
   configureSceneForProfile,
   InstancedMultiMeshSpecies,
@@ -432,7 +438,7 @@ export function Phase2WorldEnvironment({
   springRestored: boolean;
   profile: GraphicsProfileConfig;
 }) {
-  const recipe = PHASE2_RECIPES[manifest.id];
+  const recipe = ALL_PHASE2_RECIPES[manifest.id];
 
   const floraBatches = useMemo(() => {
     if (!recipe) return [];

@@ -18,9 +18,8 @@ import {
   getActiveWorldRelics,
   sampleTerrainHeight,
 } from '../game/worldData';
-import { PHASE2_RECIPES } from '../game/territories/phase2Recipes';
 import { EgyptNileEnvironment, JapanMomijiEnvironment, MexicoValleyEnvironment } from './Phase2Environments';
-import { Phase2WorldEnvironment } from './Phase2WorldEnvironment';
+import { ALL_PHASE2_RECIPES, Phase2WorldEnvironment } from './Phase2WorldEnvironment';
 
 export const CORE_ASSETS = {
   explorer: '/assets/forest-v2/explorer.glb',
@@ -1525,7 +1524,7 @@ export function ForestEnvironmentV2({
   if (activeManifest.id === 'japao') {
     return <JapanMomijiEnvironment springRestored={springRestored} profile={profile} />;
   }
-  if (PHASE2_RECIPES[activeManifest.id]) {
+  if (ALL_PHASE2_RECIPES[activeManifest.id]) {
     return (
       <Phase2WorldEnvironment
         manifest={activeManifest}

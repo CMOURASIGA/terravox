@@ -68,6 +68,10 @@ try {
     '/assets/v3/guardians/guardian-naga.glb',
     '/assets/v3/guardians/guardian-citadel.glb',
     '/assets/v3/guardians/guardian-monolith.glb',
+    '/assets/v3/guardians/guardian-magma.glb',
+    '/assets/v3/guardians/guardian-phoenix.glb',
+    '/assets/v3/guardians/guardian-turtle.glb',
+    '/assets/v3/guardians/guardian-archon.glb',
     '/assets/v3/biomes/mexico_terrain.glb',
     '/assets/v3/biomes/mexico_pyramid.glb',
     '/assets/v3/biomes/mexico_agave.glb',
@@ -100,6 +104,14 @@ try {
     '/assets/v3/biomes/l25_ice_spire.glb',
     '/assets/v3/biomes/l25_lunar_rock.glb',
     '/assets/v3/biomes/l25_red_mesa_rock.glb',
+    '/assets/v3/biomes/usa_innovation_plaza.glb',
+    '/assets/v3/biomes/france_louvre_chateau.glb',
+    '/assets/v3/biomes/volcano_caldera_shrine.glb',
+    '/assets/v3/biomes/scottish_highland_castle.glb',
+    '/assets/v3/biomes/dutch_windmill_canal.glb',
+    '/assets/v3/biomes/portugal_caravel_harbor.glb',
+    '/assets/v3/biomes/antarctica_ice_station.glb',
+    '/assets/v3/biomes/final_temple_of_knowledge.glb',
   ]) {
     const response = await fetch('http://127.0.0.1:3000' + path);
     const bytes = new Uint8Array(await response.arrayBuffer());
@@ -107,7 +119,7 @@ try {
       throw new Error('Bundled offline asset unavailable: ' + path);
     }
   }
-  console.log(JSON.stringify({ ok: true, platform: process.platform, version: version.trim(), checks: ['offline server boots', 'built SPA served', 'favicon 204 clean', '63 V2+V3+Phase1B+Phase2(L1-L5) CC0 GLB assets served'] }, null, 2));
+  console.log(JSON.stringify({ ok: true, platform: process.platform, version: version.trim(), checks: ['offline server boots', 'built SPA served', 'favicon 204 clean', '75 V2+V3+Phase1B+Phase2(L1-L10) CC0 GLB assets served'] }, null, 2));
 } finally {
   server.kill();
 }
