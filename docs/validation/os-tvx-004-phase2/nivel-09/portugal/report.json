@@ -1,0 +1,21 @@
+{
+  "territory": "portugal",
+  "level": 9,
+  "renderInfoClearing": {
+    "drawCalls": 218,
+    "triangles": 489066,
+    "geometries": 110,
+    "textures": 150,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 152,
+    "triangles": 460118,
+    "geometries": 110,
+    "textures": 150,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

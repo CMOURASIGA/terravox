@@ -1,0 +1,21 @@
+{
+  "territory": "suica",
+  "level": 9,
+  "renderInfoClearing": {
+    "drawCalls": 207,
+    "triangles": 319398,
+    "geometries": 104,
+    "textures": 131,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 142,
+    "triangles": 290462,
+    "geometries": 104,
+    "textures": 131,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

@@ -391,7 +391,7 @@ function buildFloraPlacements(
     const z = Math.sin(ang) * rad - 4.0;
 
     if (x < -28 || x > 28 || z < -34 || z > 22) continue;
-    if (Math.abs(x) < corridorX && z > -26 && z < 17) continue;
+    if (Math.abs(x) < corridorX && z > -26 && z < 22) continue;
     if (Math.hypot(x, z + 16.5) < arenaR) continue;
     if (Math.hypot(x - 10.5, z - 4.5) < 4.6) continue;
     if (Math.hypot(x, z + 28.5) < 6.8) continue;

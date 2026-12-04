@@ -1,0 +1,21 @@
+{
+  "territory": "holanda",
+  "level": 9,
+  "renderInfoClearing": {
+    "drawCalls": 222,
+    "triangles": 428204,
+    "geometries": 112,
+    "textures": 140,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 157,
+    "triangles": 399268,
+    "geometries": 112,
+    "textures": 140,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

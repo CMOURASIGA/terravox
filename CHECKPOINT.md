@@ -13,6 +13,7 @@
 
 ## Marcos Concluídos e Preservados
 
+- **Nível 9 (CONCLUÍDO — 4/4 territórios, `0/0/0` erros WebGL2):** Alpes da Suíça (Castelo Alpino + Coníferas Nevadas CC0), Canais da Holanda (Moinhos + Tulipas + Fênix), Caravelas de Portugal (Torre de Belém + Caravela + Tartaruga Atlântica) e Pampas da Argentina (Fera-Baobá Solar; clearance de câmera corrigido em `Phase2WorldEnvironment.tsx`) — `docs/validation/os-tvx-004-phase2/nivel-09/prancha-nivel-09.jpg`.
 - **Nível 8 (CONCLUÍDO — 4/4 territórios, `0/0/0` erros WebGL2):** Tecnologia da Coreia do Sul (Astrolábio Cibernético), Rios do Vietnã (Dragão Esmeralda), Castelos da Escócia (Fortaleza Medieval + Pedras Celtas) e Deserto do Chile (Observatório Atacama Sob Estrelas) — `docs/validation/os-tvx-004-phase2/nivel-08/prancha-nivel-08.jpg`.
 - **Nível 7 (CONCLUÍDO — 4/4 territórios, `0/0/0` erros WebGL2):** Ilhas Galápagos (Tartaruga-Ilha), Gelo da Antártida (Estação Polar + Arco Glacial), Vulcões da Islândia (Basalto + Titã de Magma) e Encruzilhada da Turquia (Arcadas do Bósforo + Fênix Solar) — `docs/validation/os-tvx-004-phase2/nivel-07/prancha-nivel-07.jpg`.
 - **Nível 6 (CONCLUÍDO — 4/4 territórios, `0/0/0` erros WebGL2):** Inovação dos EUA (Arconte Cibernético), Museus da França (Fênix Dourada), Ilhas da Nova Zelândia (Tartaruga-Ilha + coníferas fotogramétricas CC0) e Arquipélago da Indonésia (Titã de Magma + colunas de basalto) — `docs/validation/os-tvx-004-phase2/nivel-06/prancha-nivel-06.jpg`.

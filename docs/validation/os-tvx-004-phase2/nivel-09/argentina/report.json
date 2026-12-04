@@ -1,0 +1,21 @@
+{
+  "territory": "argentina",
+  "level": 9,
+  "renderInfoClearing": {
+    "drawCalls": 214,
+    "triangles": 539084,
+    "geometries": 108,
+    "textures": 144,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 149,
+    "triangles": 510148,
+    "geometries": 108,
+    "textures": 144,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}
