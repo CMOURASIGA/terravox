@@ -1,0 +1,21 @@
+{
+  "territory": "chile",
+  "level": 8,
+  "renderInfoClearing": {
+    "drawCalls": 224,
+    "triangles": 316318,
+    "geometries": 113,
+    "textures": 133,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 160,
+    "triangles": 288246,
+    "geometries": 113,
+    "textures": 133,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

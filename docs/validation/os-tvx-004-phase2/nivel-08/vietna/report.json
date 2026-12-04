@@ -1,0 +1,21 @@
+{
+  "territory": "vietna",
+  "level": 8,
+  "renderInfoClearing": {
+    "drawCalls": 222,
+    "triangles": 460982,
+    "geometries": 112,
+    "textures": 146,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 157,
+    "triangles": 432046,
+    "geometries": 112,
+    "textures": 146,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

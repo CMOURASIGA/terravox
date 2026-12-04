@@ -1,0 +1,21 @@
+{
+  "territory": "coreia",
+  "level": 8,
+  "renderInfoClearing": {
+    "drawCalls": 230,
+    "triangles": 293766,
+    "geometries": 116,
+    "textures": 136,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 165,
+    "triangles": 264830,
+    "geometries": 116,
+    "textures": 136,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

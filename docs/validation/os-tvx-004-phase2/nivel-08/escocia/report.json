@@ -1,0 +1,21 @@
+{
+  "territory": "escocia",
+  "level": 8,
+  "renderInfoClearing": {
+    "drawCalls": 242,
+    "triangles": 346010,
+    "geometries": 122,
+    "textures": 152,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 177,
+    "triangles": 317074,
+    "geometries": 122,
+    "textures": 152,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}
