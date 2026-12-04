@@ -1,0 +1,21 @@
+{
+  "territory": "italia",
+  "level": 4,
+  "renderInfoClearing": {
+    "drawCalls": 245,
+    "triangles": 366438,
+    "geometries": 123,
+    "textures": 154,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 180,
+    "triangles": 337502,
+    "geometries": 123,
+    "textures": 154,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

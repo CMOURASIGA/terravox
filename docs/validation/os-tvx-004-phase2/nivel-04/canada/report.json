@@ -1,0 +1,21 @@
+{
+  "territory": "canada",
+  "level": 4,
+  "renderInfoClearing": {
+    "drawCalls": 208,
+    "triangles": 319498,
+    "geometries": 105,
+    "textures": 137,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 143,
+    "triangles": 290562,
+    "geometries": 105,
+    "textures": 137,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

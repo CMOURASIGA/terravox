@@ -1,0 +1,21 @@
+{
+  "territory": "russia",
+  "level": 4,
+  "renderInfoClearing": {
+    "drawCalls": 208,
+    "triangles": 328047,
+    "geometries": 105,
+    "textures": 140,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 143,
+    "triangles": 299111,
+    "geometries": 105,
+    "textures": 140,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

@@ -1,0 +1,21 @@
+{
+  "territory": "marrocos",
+  "level": 4,
+  "renderInfoClearing": {
+    "drawCalls": 204,
+    "triangles": 337806,
+    "geometries": 102,
+    "textures": 131,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 138,
+    "triangles": 308842,
+    "geometries": 102,
+    "textures": 131,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

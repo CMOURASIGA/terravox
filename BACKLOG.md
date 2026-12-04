@@ -19,7 +19,7 @@
   - [x] Fundação Modular concluída: 8 Guardiões (6 anatomias não humanoides/temáticas, 14 clipes cada), 11 kits arquitetônicos PBR CC0 + 9 props botânicos/rochosos sob demanda, `Phase2WorldEnvironment.tsx` + `phase2Recipes.ts` (16 territórios).
   - [x] **Nível 2 concluído (0/0/0 erros WebGL2):** Cordilheira dos Andes, Recifes do Pacífico, Savanas da África e Estação Estelar (`docs/validation/os-tvx-004-phase2/nivel-02/prancha-nivel-02.jpg`).
   - [x] **Nível 3 concluído (0/0/0 erros WebGL2):** Templos da Índia, Muralhas da China, Ruínas da Grécia e Outback da Austrália (`docs/validation/os-tvx-004-phase2/nivel-03/prancha-nivel-03.jpg`).
-  - [ ] Nível 4: Canadá, Rússia, Itália, Marrocos.
+  - [x] **Nível 4 concluído (0/0/0 erros WebGL2):** Florestas do Canadá, Estepes da Rússia, Ateliês da Itália e Desertos de Marrocos (`docs/validation/os-tvx-004-phase2/nivel-04/prancha-nivel-04.jpg`).
   - [ ] Nível 5: Peru, Quênia, Noruega, Tailândia.
   - [ ] Entrega: mosaico dos 20 territórios, evidências dos novos Guardiões, relatório de testes, preview Vercel, pacote Windows, estimativa Níveis 6–10.
 - [ ] **Níveis 6–10 (20 territórios): NÃO AUTORIZADOS** — aguardar nova autorização do PO.

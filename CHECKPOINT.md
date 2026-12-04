@@ -13,6 +13,7 @@
 
 ## Marcos Concluídos e Preservados
 
+- **Nível 4 (CONCLUÍDO — 4/4 territórios, `0/0/0` erros WebGL2):** Florestas do Canadá (Colosso Glacial / Aurora), Estepes da Rússia (Sentinela da Estepe), Ateliês da Itália (Autômato Clássico / Toscana) e Desertos de Marrocos (Kasbah / Titã de Arenito) — `docs/validation/os-tvx-004-phase2/nivel-04/prancha-nivel-04.jpg`.
 - **Nível 3 (CONCLUÍDO — 4/4 territórios, `0/0/0` erros WebGL2):** Templos da Índia (Naga de 3 Cabeças), Muralhas da China (Dragão de Jade), Ruínas da Grécia (Autômato Clássico) e Outback da Austrália (Titã de Arenito) — `docs/validation/os-tvx-004-phase2/nivel-03/prancha-nivel-03.jpg`.
 - **Nível 2 (CONCLUÍDO — 4/4 territórios, `0/0/0` erros WebGL2):** Cordilheira dos Andes (Colosso Glacial), Recifes do Pacífico (Titã dos Corais), Savanas da África (Fera-Baobá Solar) e Estação Estelar (Astrolábio Celeste) — `docs/validation/os-tvx-004-phase2/nivel-02/prancha-nivel-02.jpg`.
 - **Fundação Modular (CONCLUÍDA):** 8 novos Guardiões PBR não humanoides/temáticos (`frost`, `monolith`, `coral`, `astral`, `lion`, `dragon`, `naga`, `citadel` — contrato de 14 clipes), 11 kits arquitetônicos PBR CC0 + 9 props botânicos/rochosos sob demanda, renderizador modular `Phase2WorldEnvironment.tsx` + `phase2Recipes.ts` para os 16 territórios dos Níveis 2–5 (`lint`, `test:core` 9/9 e `build` PASS).
