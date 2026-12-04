@@ -1,0 +1,21 @@
+{
+  "territory": "alasca",
+  "level": 10,
+  "renderInfoClearing": {
+    "drawCalls": 208,
+    "triangles": 320366,
+    "geometries": 105,
+    "textures": 131,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 143,
+    "triangles": 291430,
+    "geometries": 105,
+    "textures": 131,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

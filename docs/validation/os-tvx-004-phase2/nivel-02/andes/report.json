@@ -2,17 +2,17 @@
   "territory": "andes",
   "level": 2,
   "renderInfoClearing": {
-    "drawCalls": 208,
-    "triangles": 329011,
-    "geometries": 105,
-    "textures": 140,
+    "drawCalls": 210,
+    "triangles": 329947,
+    "geometries": 106,
+    "textures": 137,
     "shadowsEnabled": true
   },
   "renderInfoArena": {
-    "drawCalls": 143,
-    "triangles": 300075,
-    "geometries": 105,
-    "textures": 140,
+    "drawCalls": 145,
+    "triangles": 301011,
+    "geometries": 106,
+    "textures": 137,
     "shadowsEnabled": true
   },
   "consoleErrors": [],

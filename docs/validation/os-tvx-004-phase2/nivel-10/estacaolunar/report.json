@@ -1,0 +1,21 @@
+{
+  "territory": "estacaolunar",
+  "level": 10,
+  "renderInfoClearing": {
+    "drawCalls": 224,
+    "triangles": 320242,
+    "geometries": 113,
+    "textures": 133,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 160,
+    "triangles": 292170,
+    "geometries": 113,
+    "textures": 133,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

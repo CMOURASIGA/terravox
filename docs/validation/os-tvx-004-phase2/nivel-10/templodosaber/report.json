@@ -1,0 +1,21 @@
+{
+  "territory": "templodosaber",
+  "level": 10,
+  "renderInfoClearing": {
+    "drawCalls": 224,
+    "triangles": 468450,
+    "geometries": 113,
+    "textures": 139,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 159,
+    "triangles": 439514,
+    "geometries": 113,
+    "textures": 139,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

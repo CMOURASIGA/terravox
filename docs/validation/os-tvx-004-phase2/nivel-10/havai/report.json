@@ -1,0 +1,21 @@
+{
+  "territory": "havai",
+  "level": 10,
+  "renderInfoClearing": {
+    "drawCalls": 212,
+    "triangles": 452294,
+    "geometries": 107,
+    "textures": 140,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 147,
+    "triangles": 423358,
+    "geometries": 107,
+    "textures": 140,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}
