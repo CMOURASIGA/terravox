@@ -1,0 +1,21 @@
+{
+  "territory": "islandia",
+  "level": 7,
+  "renderInfoClearing": {
+    "drawCalls": 204,
+    "triangles": 342448,
+    "geometries": 103,
+    "textures": 128,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 138,
+    "triangles": 313484,
+    "geometries": 103,
+    "textures": 128,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

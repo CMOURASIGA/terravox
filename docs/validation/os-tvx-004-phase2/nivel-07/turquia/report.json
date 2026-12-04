@@ -1,0 +1,21 @@
+{
+  "territory": "turquia",
+  "level": 7,
+  "renderInfoClearing": {
+    "drawCalls": 218,
+    "triangles": 319882,
+    "geometries": 110,
+    "textures": 137,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 153,
+    "triangles": 290946,
+    "geometries": 110,
+    "textures": 137,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

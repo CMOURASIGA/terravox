@@ -1,0 +1,21 @@
+{
+  "territory": "galapagos",
+  "level": 7,
+  "renderInfoClearing": {
+    "drawCalls": 213,
+    "triangles": 352448,
+    "geometries": 108,
+    "textures": 138,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 147,
+    "triangles": 323500,
+    "geometries": 108,
+    "textures": 138,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}

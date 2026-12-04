@@ -1,0 +1,21 @@
+{
+  "territory": "antartida",
+  "level": 7,
+  "renderInfoClearing": {
+    "drawCalls": 200,
+    "triangles": 323822,
+    "geometries": 101,
+    "textures": 128,
+    "shadowsEnabled": true
+  },
+  "renderInfoArena": {
+    "drawCalls": 135,
+    "triangles": 294886,
+    "geometries": 101,
+    "textures": 128,
+    "shadowsEnabled": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "httpErrors": []
+}
