@@ -16,7 +16,7 @@
   - [x] **Pacote Windows Autocontido (`#47158904033`, `183,8 MB`, 42 GLBs verificados)**
 - [x] Estimativa objetiva de recursos apresentada; **PO autorizou a opção 2** (Fundação Modular + Níveis 2 a 5).
 - [ ] **OS-TVX-004 Fase 2 — Lote 2 (opção 2 — AUTORIZADO EM EXECUÇÃO CONTÍNUA):**
-  - [ ] Fundação Modular: guardiões não humanoides reutilizáveis, kits PBR CC0 sob demanda, `Phase2WorldEnvironment` + receitas por território.
+  - [x] Fundação Modular concluída: 8 Guardiões (6 anatomias não humanoides/temáticas, 14 clipes cada), 11 kits arquitetônicos PBR CC0 + 9 props botânicos/rochosos sob demanda, `Phase2WorldEnvironment.tsx` + `phase2Recipes.ts` (16 territórios).
   - [ ] Nível 2: Andes, Recifes do Pacífico, Savanas da África, Estação Estelar.
   - [ ] Nível 3: Índia, China, Grécia, Austrália.
   - [ ] Nível 4: Canadá, Rússia, Itália, Marrocos.

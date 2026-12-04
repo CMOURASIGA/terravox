@@ -625,6 +625,7 @@ export const LEVELS_1_TO_5_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Semente de Baobá', 'Tambor da Savana', 'Âmbar Solar', 'Espinho de Acácia', 'Selo das Estações'],
     guardian: {
       archetype: 'sunstone',
+      modelUrl: '/assets/v3/guardians/guardian-lion.glb',
       name: 'Guardião dos Baobás',
       title: 'Sentinela da Planície Dourada',
       colorPrimary: '#f59e0b',
@@ -745,6 +746,7 @@ export const LEVELS_1_TO_5_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Lótus Dourado', 'Ânfora de Especiarias', 'Astrolábio de Aryabhata', 'Selo de Mármore', 'Lâmpada Diya'],
     guardian: {
       archetype: 'sunstone',
+      modelUrl: '/assets/v3/guardians/guardian-naga.glb',
       name: 'Guardião do Lótus',
       title: 'Sentinela do Santuário de Mármore',
       colorPrimary: '#fbbf24',
@@ -805,6 +807,7 @@ export const LEVELS_1_TO_5_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Bússola de Jade', 'Rolo de Seda', 'Lanterna Imperial', 'Selo do Dragão', 'Tijolo da Muralha'],
     guardian: {
       archetype: 'wind',
+      modelUrl: '/assets/v3/guardians/guardian-dragon.glb',
       name: 'Guardião da Muralha',
       title: 'Dragão das Torres Nebulosas',
       colorPrimary: '#f97316',
@@ -865,6 +868,7 @@ export const LEVELS_1_TO_5_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Coroa de Louros', 'Lira de Bronze', 'Compasso de Euclides', 'Ânfora Ática', 'Selo da Ágora'],
     guardian: {
       archetype: 'sunstone',
+      modelUrl: '/assets/v3/guardians/guardian-citadel.glb',
       name: 'Guardião da Ágora',
       title: 'Colosso de Mármore e Bronze',
       colorPrimary: '#38bdf8',
@@ -925,6 +929,7 @@ export const LEVELS_1_TO_5_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Bumerangue Talhado', 'Arenito de Uluru', 'Folha de Eucalipto', 'Opala Australiana', 'Selo do Outback'],
     guardian: {
       archetype: 'sunstone',
+      modelUrl: '/assets/v3/guardians/guardian-monolith.glb',
       name: 'Guardião de Uluru',
       title: 'Monólito do Deserto Vermelho',
       colorPrimary: '#fb923c',
@@ -1104,6 +1109,7 @@ export const LEVELS_1_TO_5_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Caderno de Esboços', 'Luneta de Bronze', 'Pincel de Afresco', 'Compasso Áureo', 'Selo de Florença'],
     guardian: {
       archetype: 'wind',
+      modelUrl: '/assets/v3/guardians/guardian-citadel.glb',
       name: 'Guardião do Afresco',
       title: 'Autômato da Renascença',
       colorPrimary: '#eab308',
@@ -1164,6 +1170,7 @@ export const LEVELS_1_TO_5_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Azulejo Zellige', 'Lanterna de Latão', 'Bússola das Caravanas', 'Ânfora de Açafrão', 'Selo do Atlas'],
     guardian: {
       archetype: 'sunstone',
+      modelUrl: '/assets/v3/guardians/guardian-monolith.glb',
       name: 'Guardião das Dunas',
       title: 'Sentinela do Pátio Azul',
       colorPrimary: '#38bdf8',
@@ -1285,6 +1292,7 @@ export const LEVELS_1_TO_5_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Bússola do Rift', 'Semente de Acácia', 'Tambor Maasai', 'Âmbar do Mara', 'Selo da Migração'],
     guardian: {
       archetype: 'roots',
+      modelUrl: '/assets/v3/guardians/guardian-lion.glb',
       name: 'Guardião da Savana',
       title: 'Espírito das Acácias do Rift',
       colorPrimary: '#f97316',
@@ -1345,6 +1353,7 @@ export const LEVELS_1_TO_5_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Pedra Solar Nórdica', 'Cristal do Fiorde', 'Bússola Ártica', 'Lanterna Boreal', 'Selo das Luzes'],
     guardian: {
       archetype: 'frost',
+      modelUrl: '/assets/v3/guardians/guardian-dragon.glb',
       name: 'Guardião do Fiorde',
       title: 'Sentinela das Luzes do Norte',
       colorPrimary: '#2dd4bf',
@@ -1404,6 +1413,7 @@ export const LEVELS_1_TO_5_MANIFESTS: TerritoryManifest[] = [
     relicNames: ['Lótus Branco', 'Sino Dourado', 'Barco de Teca', 'Lanterna Fluvial', 'Selo de Sião'],
     guardian: {
       archetype: 'wind',
+      modelUrl: '/assets/v3/guardians/guardian-naga.glb',
       name: 'Guardião do Lótus Branco',
       title: 'Espírito Dourado dos Canais',
       colorPrimary: '#fbbf24',

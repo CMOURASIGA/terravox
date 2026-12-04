@@ -13,6 +13,8 @@
 
 ## Marcos Concluídos e Preservados
 
+- **Fundação Modular (CONCLUÍDA):** 8 novos Guardiões PBR não humanoides/temáticos (`frost`, `monolith`, `coral`, `astral`, `lion`, `dragon`, `naga`, `citadel` — contrato de 14 clipes), 11 kits arquitetônicos PBR CC0 + 9 props botânicos/rochosos sob demanda, renderizador modular `Phase2WorldEnvironment.tsx` + `phase2Recipes.ts` para os 16 territórios dos Níveis 2–5 (`lint`, `test:core` 9/9 e `build` PASS).
+
 1. **V3 RC1 (`4c58da7`):** Motor unificado dos 40 territórios (10 níveis), 4 modos físicos, Schema v4, remoção do Lab 3D e operação 100% offline.
 2. **Iara PoC v2 (`5f22557`):** Aprovada pelo PO como base artística — preservada integralmente.
 3. **OS-TVX-004 Fase 0 (`71903d2` / Actions `#47108409327`):** Empacotamento Windows autocontido aprovado pelo PO.
