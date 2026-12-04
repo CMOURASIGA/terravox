@@ -1,3 +1,15 @@
+## Release Candidate RC1 — TVX-FASE-003 (04/12/2026 · Branch `work/terravox-art-direction-reset`)
+
+- **40/40 territórios evoluídos (Níveis 1 a 10 + Templo Final do Saber `#40`)** com 16 Guardiões PBR (14 clipes cada), 22 kits culturais CC0 e vegetação fotogramétrica CC0.
+- **`NC-V3-001` resolvida (`3722d76`):** remoção completa de `window.__terravoxV2` e `?qa=1` do bundle de produção (`0` ocorrências em `dist/assets/*.js`).
+- **`NC-V3-004` resolvida (`3722d76`):** `Shift + WASD` dedicado à corrida (`Run`); `C` / `Alt` / `K` / botão HUD para esquiva (`Dodge`).
+- **`NC-V3-005` resolvida (`3722d76`):** `src/game/territories/territoryMessages.ts` + Diário dinâmico nos 40 territórios (`0` strings fixas do Brasil nos territórios 2–40).
+- **`NC-V3-003` resolvida (`3722d76`):** execução 100% offline comprovada (`0` chamadas externas) + pacote Windows autocontido com 75 GLBs e SHA-256.
+- **Campanha completa (`3722d76`):** recuperação anti-queda em `Forest3D.tsx` e painel integrado de **Encerramento Narrativo & Créditos Finais** ao concluir os 40 territórios.
+- **Status:** **RC1 para homologação externa** (GPU física `BLK-002` + aprovação do PO obrigatórias antes de produção).
+
+---
+
 # RELEASE NOTES — TerraVox V3.0 (Release Candidate — OS-TVX-003)
 
 > **Precedência documental (03/12/2026):** evidência/registro da implementação V3 em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/RELEASE-NOTES.md), não aprovação estética nem método obrigatório. A única direção artística vigente é [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md). Iara e Beija-luz reprovados visualmente; demais personagens e cenários ainda não homologados. A prova única de Iara depende de autorização do PO. As não conformidades técnicas NC-V3-001/002/003 constam do backlog e continuam pendentes.

@@ -1,3 +1,5 @@
+> **Telemetria RC1 — TVX-FASE-003 (04/12/2026 · Commit `3722d76` · VM Linux Ubuntu 24.04 / Chrome Headless SwiftShader):** Carga inicial SPA: `2.887,9 ms` · Carga território 3D (`brasil`): `2.016,3 ms` · JS Heap usado: `129,8 MB` · Chamadas externas: `0` · Erros WebGL/Console/HTTP: `0/0/0`. **Limitação explícita (`BLK-002`):** renderização por software SwiftShader não representa FPS real de GPU física; validação de 60/30 FPS em GPU Windows/Mac deve seguir o roteiro em [`MATRIZ-HOMOLOGACAO-FASE-003.md`](./MATRIZ-HOMOLOGACAO-FASE-003.md).
+
 # RELATÓRIO DE PERFORMANCE — TerraVox V3 (OS-TVX-003)
 
 ## 1. Resumo Executivo e Transparência Metodológica

@@ -1,4 +1,4 @@
-# CHECKPOINT — TerraVox (OS-TVX-004 — Fase 2 Completa — 40/40 Territórios Evoluídos · Aguardando PO)
+# CHECKPOINT — TerraVox (OS-TVX-004 — Fase 3 RC1 Entregue — NCs Críticas Resolvidas · Aguardando Homologação Externa PO)
 
 > Registro histórico da V3 preservado em [4c58da7](https://github.com/CMOURASIGA/terravox/blob/4c58da789046b58b112fd813b6cd98b13b257251/CHECKPOINT.md). Em caso de conflito estético, prevalecem exclusivamente [ART-BIBLE-TERRAVOX.md](./ART-BIBLE-TERRAVOX.md), as 10 referências originais do PO e [AGENTS.md](./AGENTS.md).
 
@@ -13,6 +13,7 @@
 
 ## Marcos Concluídos e Preservados
 
+- **Fase 3 — RC1 (CONCLUÍDA — 04/12/2026 — PARADA AGUARDANDO HOMOLOGAÇÃO EXTERNA PO):** `NC-V3-001` (gancho QA removido do bundle de produção), `NC-V3-004` (`Shift`→`Run`, `C/Alt/K`→`Dodge`), `NC-V3-005` (`territoryMessages.ts` + Diário dinâmico nos 40 territórios) e `NC-V3-003` (`0` chamadas externas offline) resolvidas (`3722d76`); recuperação anti-queda + painel de encerramento narrativo/créditos 40/40; matriz completa em `MATRIZ-HOMOLOGACAO-FASE-003.md` (`HOM-01`..`HOM-18` + 40 territórios). **NO-GO para produção** até homologação externa em GPU física (`BLK-002`) e autorização do PO.
 - **Fase 3 — Etapa 3.1 (CONCLUÍDA — 04/12/2026):** Auditoria da linha de base (`5eda3b6`) concluída em `AUDITORIA-FASE-003.md` (diagnóstico das 5 NCs, 40 territórios, pacote Windows `#47385814099` e 0 dependências externas offline).
 - **Nível 10 + Entrega Consolidada da Fase 2 (CONCLUÍDA — 04/12/2026 — PARADA OBRIGATÓRIA AGUARDANDO PO):** Gelo do Alasca, Vulcões do Havaí, Base Lunar e **Templo Final do Saber (`#40` — Arconte Supremo do Saber)** (`0/0/0` erros WebGL2); refinamento artístico direcionado (`l25_pine_tree`/`l25_snow_pine` fotogramétricos CC0 + clearance de spawn); **40/40 territórios evoluídos** (`mosaico-40-territorios-completo.jpg`, `prancha-guardioes-40-territorios.jpg`, `RELATORIO-CONSOLIDADO-FASE2-40-TERRITORIOS.md` com estimativa das Fases 3–5).
 - **Nível 9 (CONCLUÍDO — 4/4 territórios, `0/0/0` erros WebGL2):** Alpes da Suíça (Castelo Alpino + Coníferas Nevadas CC0), Canais da Holanda (Moinhos + Tulipas + Fênix), Caravelas de Portugal (Torre de Belém + Caravela + Tartaruga Atlântica) e Pampas da Argentina (Fera-Baobá Solar; clearance de câmera corrigido em `Phase2WorldEnvironment.tsx`) — `docs/validation/os-tvx-004-phase2/nivel-09/prancha-nivel-09.jpg`.

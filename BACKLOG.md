@@ -32,8 +32,8 @@
 - [x] Tutorial rápido integrado e roteamento direto dos 40 territórios para a aventura 3D oficial (`BattleScreen.tsx` → `Arena3DPreview.tsx`).
 - [x] Vídeos reais H.264 MP4 produzidos na Fase 1B (Brasil) e Fase 2 Lote 1 (México, Egito e Japão).
 - [ ] **NC-V3-002 (ABERTA):** Validação da campanha completa sem teleporte ou injeção de estado (Fase 3/4).
-- [ ] **NC-V3-004 (ABERTA):** Correção/comprovação funcional da corrida (`Shift` → `Run`) em vídeo e telemetria (Fase 3).
-- [ ] **NC-V3-005 (ABERTA — REGISTRADA 03/12/2026):** Contextualização centralizada das mensagens de gameplay em `Forest3D.tsx` e `GameHUD.tsx` usando os dados do território ativo (Guardião, habilidade elemental, objetivos, combate, purificação, conclusão, conteúdo educacional e recompensas — Fase 3).
+- [x] **NC-V3-004 (RESOLVIDA NA RC1 — `3722d76`):** `Shift + WASD` dedicado à corrida (`Run`), `C/Alt/K` para esquiva (`Dodge`), validado em `characterController` e E2E real.
+- [x] **NC-V3-005 (RESOLVIDA NA RC1 — `3722d76`):** `territoryMessages.ts` + Diário dinâmico (`getActiveEcologyClues`/`getActiveWorldRelics`), `0` vazamentos nos 40 territórios.
 - [ ] **Aguardando PO:** Homologação funcional do GATE 02.
 
 ## Épico 3 — 10 Níveis e 40 Territórios (GATE 03)
